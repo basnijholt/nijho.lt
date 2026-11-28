@@ -1,7 +1,8 @@
 # Reproducing "Designing functions for AI isn't the same as designing them for humans"
 
 Scripts and raw per-trial data behind every chart and benchmark in the post.
-`summarize_results.py` reads only `results/` and runs anywhere with Python 3 and no extra dependencies.
+All three scripts use PEP 723 `uv` shebangs (`#!/usr/bin/env -S uv run --script`) with inline dependencies, so you can run them directly (`./script.py`) without installing MindRoom or setting up a virtualenv.
+None of these scripts import `mindroom`: they read MindRoom's committed golden schema JSON files straight out of git history (`git show <rev>:...`) and call OpenAI-compatible `/chat/completions` endpoints directly so schema shapes are compared without runtime confounds.
 
 ## What is included
 
@@ -26,14 +27,14 @@ Scripts and raw per-trial data behind every chart and benchmark in the post.
 ### 1. Print all summary numbers from the saved data (no checkout or API keys needed)
 
 ```bash
-python3 summarize_results.py
+./summarize_results.py
 ```
 
 ### 2. Recompute catalog, toolkit, `anyOf`, and agent-fixture token counts from git
 
 ```bash
 git clone https://github.com/mindroom-ai/mindroom.git
-uv run --with tiktoken python measure_catalog.py --repo ./mindroom --out results/catalog_metrics.json
+./measure_catalog.py --repo ./mindroom --out results/catalog_metrics.json
 ```
 
 ### 3. Rerun the 400-trial GitHub schema-shape benchmark
@@ -42,7 +43,7 @@ Set `OPENROUTER_API_KEY` for the four OpenRouter models (`qwen/qwen3.5-9b`, `goo
 
 ```bash
 export OPENROUTER_API_KEY="..."
-uv run --with tiktoken python eval_github_shapes.py \
+./eval_github_shapes.py \
   --repo ./mindroom \
   --local-base-url http://127.0.0.1:8000/v1 \
   --local-model-id inkling-2:mini \
@@ -53,7 +54,7 @@ uv run --with tiktoken python eval_github_shapes.py \
 To run only the four OpenRouter models without a local server:
 
 ```bash
-uv run --with tiktoken python eval_github_shapes.py \
+./eval_github_shapes.py \
   --repo ./mindroom \
   --models qwen9b,gemma26b,gemma31b,gpt5mini
 ```

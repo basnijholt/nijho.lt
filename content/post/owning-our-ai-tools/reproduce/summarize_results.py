@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Verify every summary number in the post and charts from the saved CSV/JSON results.
 
 Runs anywhere using only the Python standard library (no git checkout or API keys needed).

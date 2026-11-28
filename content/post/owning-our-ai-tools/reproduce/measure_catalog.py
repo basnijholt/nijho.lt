@@ -1,11 +1,15 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["tiktoken"]
+# ///
 """Reproduce every MindRoom catalog, per-toolkit, agent-fixture, and anyOf token measurement.
 
 Reads directly from a local git checkout of mindroom-ai/mindroom via `git show <rev>:<path>`
 without modifying the working tree. Tokenizes compact JSON with tiktoken `o200k_base`.
 
 Usage:
-    uv run --with tiktoken python measure_catalog.py --repo /path/to/mindroom
+    ./measure_catalog.py --repo /path/to/mindroom
 """
 
 from __future__ import annotations

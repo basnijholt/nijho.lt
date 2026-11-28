@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["tiktoken"]
+# ///
 """Controlled 4-arm GitHub tool-schema experiment (39 vs 5 vs 2 vs 1 functions).
 
 Measures first-try tool-call accuracy, parameter/action error rates, and prompt tokens
