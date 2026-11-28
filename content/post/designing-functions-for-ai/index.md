@@ -6,8 +6,8 @@ subtitle: >-
 summary: >-
   After deleting Agno and redesigning all 155 built-in toolkits in MindRoom, I cut 729 default functions down to 298 and halved the total schema size.
   I learned why it pays to separate reads from writes and test schemas on small local models.
-date: 2026-11-27
-draft: true
+date: 2026-11-28
+draft: false
 featured: false
 authors:
   - admin
@@ -252,7 +252,7 @@ Wrapping a human API straight into tools is quick at first, but you pay for it i
 Designing tools for models instead of humans halved MindRoom's schema size and separated read and write permissions.
 In the cases I tested, the redesign kept them just as reliable for small models at a fraction of the tokens.
 
-The catalog measurement scripts and results, the GitHub benchmark script, tasks, and all 400 trials, and the aggregate 7-day spend breakdown are [on GitHub next to this post's source](https://github.com/basnijholt/nijho.lt/tree/main/content/post/owning-our-ai-tools/reproduce).
+The catalog measurement scripts and results, the GitHub benchmark script, tasks, and all 400 trials, and the aggregate 7-day spend breakdown are [on GitHub next to this post's source](https://github.com/basnijholt/nijho.lt/tree/main/content/post/designing-functions-for-ai/reproduce).
 
 [^waves]: At commit `a0471bd2d` (2026-11-25 14:27 PST), `src/` still had 233 Agno imports across 106 files (87 toolkit modules) and 47 `AGNO_COMPAT:` markers across 30 files (down from 126 reported on Oct 19).
     All dropped to 0 across nine waves in `mindroom-ai/mindroom`: Wave 1 [#4378](https://github.com/mindroom-ai/mindroom/pull/4378) (merged 2026-11-25 22:30 PST), Wave 2 [#4389](https://github.com/mindroom-ai/mindroom/pull/4389), Wave 3 [#4390](https://github.com/mindroom-ai/mindroom/pull/4390) and [#4408](https://github.com/mindroom-ai/mindroom/pull/4408), Wave 4 [#4388](https://github.com/mindroom-ai/mindroom/pull/4388), Wave 5 [#4394](https://github.com/mindroom-ai/mindroom/pull/4394), Wave 6 [#4401](https://github.com/mindroom-ai/mindroom/pull/4401), Wave 7 [#4392](https://github.com/mindroom-ai/mindroom/pull/4392), Wave 8 [#4403](https://github.com/mindroom-ai/mindroom/pull/4403), and Wave 9 [#4419](https://github.com/mindroom-ai/mindroom/pull/4419) (merged 2026-11-26 19:42 PST).
