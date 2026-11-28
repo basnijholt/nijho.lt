@@ -158,11 +158,15 @@ function withInteractiveLegend({ key, items, render, hint = "Click to filter" })
     btn.addEventListener("click", () => {
       if (pinned.has(item.id)) {
         pinned.delete(item.id);
+        hovered = null;
       } else {
         pinned.add(item.id);
       }
       // If user clicked every single item, reset to unfiltered
-      if (pinned.size === items.length) pinned.clear();
+      if (pinned.size === items.length) {
+        pinned.clear();
+        hovered = null;
+      }
       update();
     });
 
@@ -192,10 +196,14 @@ function withInteractiveLegend({ key, items, render, hint = "Click to filter" })
   if (typeof requestAnimationFrame === "function") {
     requestAnimationFrame(() => {
       const parent = wrap.parentElement;
-      if (parent && parent.getAttribute("role") === "img") {
-        const label = parent.getAttribute("aria-label");
+      if (!parent) return;
+      if (parent.getAttribute("role") === "img") {
+        parent.dataset.plotLabel = parent.getAttribute("aria-label") || "";
         parent.removeAttribute("role");
         parent.removeAttribute("aria-label");
+      }
+      const label = parent.dataset.plotLabel;
+      if (label !== undefined) {
         stage.setAttribute("role", "img");
         if (label) stage.setAttribute("aria-label", label);
       }
@@ -758,7 +766,7 @@ export default {
                 y: "model",
                 x: (d) => (d.x1 + d.x2) / 2,
                 text: (d) => (active ? `${d.pct.toFixed(0)}%` : `${Math.round(d.pct)}%`),
-                fill: "#ffffff",
+                fill: (d) => (d.bucket === "Cache write" || d.bucket === "Uncached input" ? "#0f172a" : "#ffffff"),
                 fontWeight: 600,
                 fontSize: 11,
               }

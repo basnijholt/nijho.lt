@@ -1,8 +1,12 @@
 // Auto-playing 4-step proportional schema shrink animation for
 // "Designing functions for AI isn't the same as designing them for humans"
-// Exact per-function o200k_base token counts measured from mindroom-ai/mindroom:
-//   df7f97a04 (2026-11-24 PST): 39 functions, 6,670 o200k_base tokens
-//   295a31a16 (2026-11-27 PST):  5 functions, 1,658 o200k_base tokens (-75.1%)
+// o200k_base counts from mindroom-ai/mindroom, tests/fixtures/agno_parity/tools/schemas.json:
+//   df7f97a04: 39 functions, 6,670 tokens
+//   33d8053ea:  5 functions, 2,431 tokens
+//   c4ea7f762:  5 functions, 2,049 tokens
+//   154614019:  5 functions, 1,658 tokens
+// Individually tokenized functions sum to slightly more than the compact JSON
+// array total because the JSON delimiters share BPE tokens at function boundaries.
 // Works standalone in Hugo (nijho.lt) and inside MindRoom review canvases.
 
 (function initSchemaAnimation() {
@@ -171,6 +175,7 @@
           gap: 0.2rem 0.4rem;
         }
         .td-row-track { grid-column: 1 / -1; }
+        .td-row-tok { grid-row: 1; grid-column: 2; }
       }
       .td-row-label {
         font-size: 0.74rem;
@@ -191,9 +196,10 @@
         font-weight: 600;
       }
       .td-row-track {
+        --td-tile-gap: 2px;
         display: flex;
         align-items: stretch;
-        gap: 2px;
+        gap: var(--td-tile-gap);
         height: 24px;
         width: 100%;
         background: color-mix(in srgb, var(--mr-border, var(--surface-2, #e2e8f0)) 45%, transparent);
@@ -204,6 +210,8 @@
       .td-tile {
         display: flex;
         align-items: center;
+        box-sizing: border-box;
+        flex: none;
         min-width: 4px;
         height: 100%;
         border-radius: 3px;
@@ -221,7 +229,6 @@
       .td-tile.merged {
         background: rgba(22, 163, 74, 0.24);
         border-color: rgba(22, 163, 74, 0.75);
-        flex: none;
       }
       .td-merged-name {
         display: inline-flex;
@@ -273,10 +280,12 @@
       .td-hl-amber { background: rgba(245, 158, 11, 0.22); color: #92400e; border-radius: 3px; padding: 0 2px; }
       .td-hl-green { background: rgba(34, 197, 94, 0.18); color: #166534; border-radius: 3px; padding: 0 2px; }
       @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .td-step-btn.active { color: #0f172a; }
         :root:not([data-theme="light"]) .td-hl-red { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
         :root:not([data-theme="light"]) .td-hl-amber { background: rgba(245, 158, 11, 0.26); color: #fcd34d; }
         :root:not([data-theme="light"]) .td-hl-green { background: rgba(34, 197, 94, 0.26); color: #86efac; }
       }
+      :root[data-theme="dark"] .td-step-btn.active { color: #0f172a; }
       :root[data-theme="dark"] .td-hl-red { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
       :root[data-theme="dark"] .td-hl-amber { background: rgba(245, 158, 11, 0.26); color: #fcd34d; }
       :root[data-theme="dark"] .td-hl-green { background: rgba(34, 197, 94, 0.26); color: #86efac; }
@@ -285,172 +294,179 @@
   }
 
   const BASE_TOK = 6670;
-  const ROW_MAX_TOK = 1871; // Largest group at Step 1 (Read issues & PRs = 1,871 tok)
 
-  // Every single real GitHub function from df7f97a04 -> 295a31a16 with exact o200k_base tokens:
-  // [name, step1Tok, step2Tok (meta desc moved), step3Tok (anyOf unwrapped)]
+  // Per-function counts: before = [name, tokens], afterToks = steps 2 through 4.
   const GROUPS = [
     {
       label: "Read issues/PRs",
       afterName: "github_read_issues_prs",
-      afterTok: 442,
+      afterToks: [633, 532, 442],
       before: [
-        ["list_issues", 204, 181, 171],
-        ["get_issue", 129, 106, 96],
-        ["list_issue_comments", 129, 106, 96],
-        ["get_pull_requests", 254, 231, 221],
-        ["get_pull_request", 141, 118, 108],
-        ["get_pull_request_changes", 146, 123, 113],
-        ["get_pull_request_comments", 167, 144, 134],
-        ["get_pull_request_with_details", 150, 127, 117],
-        ["get_pull_request_count", 219, 196, 186],
-        ["search_issues_and_prs", 332, 309, 299],
+        ["list_issues", 204],
+        ["get_issue", 129],
+        ["list_issue_comments", 129],
+        ["get_pull_requests", 254],
+        ["get_pull_request", 141],
+        ["get_pull_request_changes", 146],
+        ["get_pull_request_comments", 167],
+        ["get_pull_request_with_details", 150],
+        ["get_pull_request_count", 219],
+        ["search_issues_and_prs", 332],
       ],
     },
     {
       label: "Read repos",
       afterName: "github_read_repo",
-      afterTok: 364,
+      afterToks: [523, 427, 364],
       before: [
-        ["list_repositories", 87, 64, 54],
-        ["search_repositories", 251, 228, 218],
-        ["get_repository", 116, 93, 83],
-        ["get_repository_with_stats", 118, 95, 85],
-        ["get_repository_languages", 118, 95, 85],
-        ["get_repository_stars", 120, 97, 87],
-        ["list_branches", 114, 91, 81],
-        ["get_file_content", 172, 149, 139],
-        ["get_directory_content", 177, 154, 144],
-        ["get_branch_content", 142, 119, 109],
-        ["search_code", 214, 191, 181],
+        ["list_repositories", 87],
+        ["search_repositories", 251],
+        ["get_repository", 116],
+        ["get_repository_with_stats", 118],
+        ["get_repository_languages", 118],
+        ["get_repository_stars", 120],
+        ["list_branches", 114],
+        ["get_file_content", 172],
+        ["get_directory_content", 177],
+        ["get_branch_content", 142],
+        ["search_code", 214],
       ],
     },
     {
       label: "Write repos",
       afterName: "github_write_repo",
-      afterTok: 301,
+      afterToks: [465, 391, 301],
       before: [
-        ["create_repository", 200, 177, 167],
-        ["delete_repository", 124, 101, 91],
-        ["create_branch", 167, 144, 134],
-        ["set_default_branch", 144, 121, 111],
-        ["create_file", 203, 180, 170],
-        ["update_file", 227, 204, 194],
-        ["delete_file", 205, 182, 172],
+        ["create_repository", 200],
+        ["delete_repository", 124],
+        ["create_branch", 167],
+        ["set_default_branch", 144],
+        ["create_file", 203],
+        ["update_file", 227],
+        ["delete_file", 205],
       ],
     },
     {
       label: "Write issues",
       afterName: "github_write_issues",
-      afterTok: 244,
+      afterToks: [353, 291, 244],
       before: [
-        ["create_issue", 155, 132, 122],
-        ["edit_issue", 170, 147, 137],
-        ["comment_on_issue", 152, 129, 119],
-        ["close_issue", 126, 103, 93],
-        ["reopen_issue", 129, 106, 96],
-        ["assign_issue", 161, 138, 128],
-        ["label_issue", 158, 135, 125],
+        ["create_issue", 155],
+        ["edit_issue", 170],
+        ["comment_on_issue", 152],
+        ["close_issue", 126],
+        ["reopen_issue", 129],
+        ["assign_issue", 161],
+        ["label_issue", 158],
       ],
     },
     {
       label: "Write PRs",
       afterName: "github_write_pr",
-      afterTok: 310,
+      afterToks: [460, 411, 310],
       before: [
-        ["create_pull_request", 264, 241, 231],
-        ["create_pull_request_comment", 243, 220, 210],
-        ["edit_pull_request_comment", 163, 140, 130],
-        ["create_review_request", 216, 193, 183],
+        ["create_pull_request", 264],
+        ["create_pull_request_comment", 243],
+        ["edit_pull_request_comment", 163],
+        ["create_review_request", 216],
       ],
     },
   ];
 
+  // Reserve room for gaps in the first (widest) row on the shared scale.
+  const ROW_MAX_TOK = GROUPS[0].before.reduce((sum, [, tok]) => sum + tok, 0);
+  const tileWidth = (tok) => `calc((100% - ${GROUPS[0].before.length - 1} * var(--td-tile-gap)) * ${tok / ROW_MAX_TOK})`;
+
+  const READ_ACTION = `"action": {"type": "string", "enum": [
+      "list_issues", "get_issue", "list_issue_comments", "get_pull_requests",
+      "get_pull_request", "get_pull_request_changes", "get_pull_request_comments",
+      "get_pull_request_with_details", "get_pull_request_count", "search_issues_and_prs"
+    ]}`;
+  const NULLABLE_READ_FIELDS = `"repo_name": <span class="td-hl-red">{"anyOf": [{"type": "string"}, {"type": "null"}]}</span>,
+    "number": <span class="td-hl-red">{"anyOf": [{"type": "integer"}, {"type": "null"}]}</span>,
+    "state": <span class="td-hl-red">{"anyOf": [{"type": "string"}, {"type": "null"}]}</span>,
+    "per_page": <span class="td-hl-red">{"anyOf": [{"type": "integer"}, {"type": "null"}]}</span>`;
+
   const STEPS = [
     {
       short: "1. Start",
-      label: "Before: 39 separate functions, each repeating shared arguments, anyOf wrappers, and helper-arg descriptions.",
+      label: "Start with 39 separate GitHub functions that repeat shared arguments and helper descriptions.",
       fns: 39,
       tok: 6670,
-      segs: { core: 1658, wrap: 3725, anyof: 390, meta: 897 },
-      tokIdx: 1,
-      showMetaCap: true,
-      showAnyofCap: true,
+      segs: { core: 1658, anyof: 391, meta: 382, wrap: 4239 },
       merged: false,
-      zoomTitle: "Zoom in on one of the 39 blocks: <code>list_issues</code> (204 tok)",
+      zoomTitle: "Schema excerpt: <code>list_issues</code> (204 tok)",
       code: `{
   "name": "list_issues",
-  "parameters": { "properties": {
+  "parameters": { "type": "object", "properties": {
     "repo_name": {"type": "string", "description": "(str) The full name of the repository (e.g., 'owner/repo')."},
-    "state": {"type": "string", "description": "(str) 'open', 'closed', 'all'. Defaults to 'open'."},
-    "page": {"type": "integer"}, "per_page": {"type": "integer"},
+    "state": {"type": "string", "description": "(str) The state of issues to list ('open', 'closed', 'all'). Defaults to 'open'."},
     "mindroom_output_path": {
-      <span class="td-hl-red">"anyOf": [{"type": "string"}, {"type": "null"}]</span>,
-      <span class="td-hl-amber">"default": null, "description": "Optional workspace-relative path: save the full supported output there and return a short receipt."</span>
+      "anyOf": [{"type": "string"}, {"type": "null"}],
+      "default": null,
+      "description": "Optional workspace-relative path: save the full supported output there and return a short receipt."
     }
   }}
 }`,
     },
     {
-      short: "2. Share meta-params",
-      label: "Explain mindroom_output_path once in the system prompt instead of repeating its description 39 times (-897 tok).",
-      fns: 39,
-      tok: 5773,
-      segs: { core: 1658, wrap: 3725, anyof: 390, meta: 0 },
-      tokIdx: 2,
-      showMetaCap: false,
-      showAnyofCap: true,
-      merged: false,
-      zoomTitle: "Zoom in on one of the 39 blocks: <code>list_issues</code> (181 tok)",
+      short: "2. Read/write pairs",
+      label: "Group the same 39 GitHub actions into five tools with an action parameter.",
+      fns: 5,
+      tok: 2431,
+      segs: { core: 1658, anyof: 391, meta: 382, wrap: 0 },
+      tokIdx: 0,
+      merged: true,
+      zoomTitle: "Schema excerpt: <code>github_read_issues_prs</code> (633 tok, replaces 10 functions)",
       code: `{
-  "name": "list_issues",
-  "parameters": { "properties": {
-    "repo_name": {"type": "string", "description": "(str) The full name of the repository (e.g., 'owner/repo')."},
-    "state": {"type": "string", "description": "(str) 'open', 'closed', 'all'. Defaults to 'open'."},
-    "page": {"type": "integer"}, "per_page": {"type": "integer"},
-    "mindroom_output_path": {<span class="td-hl-red">"anyOf": [{"type": "string"}, {"type": "null"}]</span>}
+  "name": "github_read_issues_prs",
+  "parameters": { "type": "object", "properties": {
+    ${READ_ACTION},
+    ${NULLABLE_READ_FIELDS},
+    "mindroom_output_path": {
+      "anyOf": [{"type": "string"}, {"type": "null"}],
+      <span class="td-hl-amber">"default": null,
+      "description": "Optional workspace-relative path: save full supported output to file and return a receipt."</span>
+    }
   }}
 }`,
     },
     {
-      short: "3. Unwrap anyOf",
-      label: "Unwrap optional Python X | None = None unions into plain JSON types across all 39 functions (-390 tok).",
-      fns: 39,
-      tok: 5383,
-      segs: { core: 1658, wrap: 3725, anyof: 0, meta: 0 },
-      tokIdx: 3,
-      showMetaCap: false,
-      showAnyofCap: false,
-      merged: false,
-      zoomTitle: "Zoom in on one of the 39 blocks: <code>list_issues</code> (171 tok)",
+      short: "3. Trim helper + prose",
+      label: "Move the output helper description to the system prompt and trim tool prose.",
+      fns: 5,
+      tok: 2049,
+      segs: { core: 1658, anyof: 391, meta: 0, wrap: 0 },
+      tokIdx: 1,
+      merged: true,
+      zoomTitle: "Schema excerpt: <code>github_read_issues_prs</code> (532 tok, replaces 10 functions)",
       code: `{
-  "name": "list_issues",
-  "parameters": { "properties": {
-    "repo_name": {"type": "string", "description": "(str) The full name of the repository (e.g., 'owner/repo')."},
-    "state": {"type": "string", "description": "(str) 'open', 'closed', 'all'. Defaults to 'open'."},
-    "page": {"type": "integer"}, "per_page": {"type": "integer"},
-    "mindroom_output_path": <span class="td-hl-green">{"type": "string"}</span>
+  "name": "github_read_issues_prs",
+  "parameters": { "type": "object", "properties": {
+    ${READ_ACTION},
+    ${NULLABLE_READ_FIELDS},
+    "mindroom_output_path": {"anyOf": [{"type": "string"}, {"type": "null"}]}
   }}
 }`,
     },
     {
-      short: "4. Read/write pairs",
-      label: "Collapse all 39 functions into 5 read/write action= tools. Same 39 GitHub actions, 75% fewer tokens on every turn.",
+      short: "4. Unwrap anyOf",
+      label: "Unwrap derived nullable arguments into plain types. The output helper keeps its anyOf wrapper.",
       fns: 5,
       tok: 1658,
-      segs: { core: 1658, wrap: 0, anyof: 0, meta: 0 },
-      tokIdx: 3,
-      showMetaCap: false,
-      showAnyofCap: false,
+      segs: { core: 1658, anyof: 0, meta: 0, wrap: 0 },
+      tokIdx: 2,
       merged: true,
-      zoomTitle: "Zoom in on one of the 5 merged tools: <code>github_read_issues_prs</code> (442 tok, replaces 10 functions)",
+      zoomTitle: "Schema excerpt: <code>github_read_issues_prs</code> (442 tok, replaces 10 functions)",
       code: `{
-  "name": <span class="td-hl-green">"github_read_issues_prs"</span>,
-  "parameters": { "properties": {
-    "action": {"enum": ["list_issues", "get_issue", "list_issue_comments", "get_pull_requests", "get_pull_request", "..."]},
-    "repo_name": {"type": "string"},
-    "number": {"type": "integer"},
-    "state": {"type": "string"}, "page": {"type": "integer"}, "per_page": {"type": "integer"}
+  "name": "github_read_issues_prs",
+  "parameters": { "type": "object", "properties": {
+    ${READ_ACTION},
+    "repo_name": <span class="td-hl-green">{"type": "string"}</span>,
+    "number": <span class="td-hl-green">{"type": "integer"}</span>,
+    "state": <span class="td-hl-green">{"type": "string"}</span>,
+    "per_page": <span class="td-hl-green">{"type": "integer"}</span>,
+    "mindroom_output_path": {"anyOf": [{"type": "string"}, {"type": "null"}]}
   }}
 }`,
     },
@@ -459,30 +475,26 @@
   function renderWall(step) {
     return GROUPS.map((g) => {
       if (step.merged) {
-        const pct = ((g.afterTok / ROW_MAX_TOK) * 100).toFixed(2);
+        const tok = g.afterToks[step.tokIdx];
+        const [paired, trimmed, core] = g.afterToks;
+        const caps =
+          (step.segs.anyof ? `<span class="td-cap-anyof" style="width:${(100 * (trimmed - core)) / tok}%"></span>` : "") +
+          (step.segs.meta ? `<span class="td-cap-meta" style="width:${(100 * (paired - trimmed)) / tok}%"></span>` : "");
         return `
           <div class="td-row">
             <span class="td-row-label">${g.label}</span>
             <div class="td-row-track">
-              <div class="td-tile merged" style="width:${pct}%" title="${g.afterName}: ${g.afterTok} tok (replaces ${g.before.length} functions)"></div>
+              <div class="td-tile merged" style="width:${tileWidth(tok)}" title="${g.afterName}: ${tok} tok (replaces ${g.before.length} functions)"><span class="td-tile-body"></span>${caps}</div>
               <span class="td-merged-name">${g.afterName}<span class="td-merged-sub">(${g.before.length} actions)</span></span>
             </div>
-            <span class="td-row-tok good">${g.afterTok} tok</span>
+            <span class="td-row-tok good">${tok} tok</span>
           </div>`;
       }
-      const rowTok = g.before.reduce((s, f) => s + f[step.tokIdx], 0);
+      const rowTok = g.before.reduce((s, [, tok]) => s + tok, 0);
       const tiles = g.before
-        .map((f) => {
-          const [name, t1, t2, t3] = f;
-          const cur = f[step.tokIdx];
-          const wPct = ((cur / ROW_MAX_TOK) * 100).toFixed(2);
-          const metaPct = step.showMetaCap ? (((t1 - t2) / cur) * 100).toFixed(1) : "0";
-          const anyofPct = step.showAnyofCap ? (((t2 - t3) / cur) * 100).toFixed(1) : "0";
+        .map(([name, tok]) => {
           const focus = name === "list_issues" ? " focus" : "";
-          const caps =
-            (step.showAnyofCap ? `<span class="td-cap-anyof" style="width:${anyofPct}%"></span>` : "") +
-            (step.showMetaCap ? `<span class="td-cap-meta" style="width:${metaPct}%"></span>` : "");
-          return `<div class="td-tile${focus}" style="width:${wPct}%" title="${name}: ${cur} tok"><span class="td-tile-body"></span>${caps}</div>`;
+          return `<div class="td-tile${focus}" style="width:${tileWidth(tok)}" title="${name}: ${tok} tok"></div>`;
         })
         .join("");
       return `
@@ -525,15 +537,15 @@
         </div>
         <div class="td-stack-track">
           <div class="td-seg td-seg-core" data-seg="core"></div>
-          <div class="td-seg td-seg-wrap" data-seg="wrap"></div>
           <div class="td-seg td-seg-anyof" data-seg="anyof"></div>
           <div class="td-seg td-seg-meta" data-seg="meta"></div>
+          <div class="td-seg td-seg-wrap" data-seg="wrap"></div>
         </div>
         <div class="td-legend" data-role="legend"></div>
         <div class="td-wall">
           <div class="td-wall-head">
             <strong data-role="wall-title"></strong>
-            <span>Each block = 1 function, width proportional to tokens (same scale across all steps)</span>
+            <span>Each block is one function, drawn to the same token scale at every step.</span>
           </div>
           <div class="td-rows" data-role="rows"></div>
         </div>
@@ -576,7 +588,11 @@
     function render(i) {
       idx = i;
       const s = STEPS[i];
-      btns.forEach((b, j) => b.classList.toggle("active", j === i));
+      btns.forEach((b, j) => {
+        b.classList.toggle("active", j === i);
+        if (j === i) b.setAttribute("aria-current", "step");
+        else b.removeAttribute("aria-current");
+      });
       captionEl.textContent = s.label;
       metaEl.textContent = `GitHub toolkit: ${s.fns} ${s.fns === 1 ? "function" : "functions"}`;
       const saved = Math.round(((BASE_TOK - s.tok) / BASE_TOK) * 100);
@@ -588,9 +604,9 @@
       }
       const items = [
         ["#16a34a", "Final 5-tool schema", 1658, false],
-        ["#3b82f6", "39-fn wrappers & repeated args", 3725, s.segs.wrap === 0],
-        ["#ef4444", "anyOf null wrappers", 390, s.segs.anyof === 0],
-        ["#f59e0b", "Repeated helper descriptions", 897, s.segs.meta === 0],
+        ["#ef4444", "anyOf null wrappers", 391, s.segs.anyof === 0],
+        ["#f59e0b", "Helper + param prose", 382, s.segs.meta === 0],
+        ["#3b82f6", "39-fn wrappers & repeated args", 4239, s.segs.wrap === 0],
       ];
       legendEl.innerHTML = items
         .map(

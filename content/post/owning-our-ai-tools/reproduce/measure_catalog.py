@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["tiktoken"]
 # ///
-"""Reproduce every MindRoom catalog, per-toolkit, agent-fixture, and anyOf token measurement.
+"""Reproduce the post's MindRoom catalog, toolkit, and agent-fixture measurements.
 
 Reads directly from a local git checkout of mindroom-ai/mindroom via `git show <rev>:<path>`
 without modifying the working tree. Tokenizes compact JSON with tiktoken `o200k_base`.
@@ -19,6 +19,7 @@ import json
 import os
 import subprocess
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,14 @@ ENC = tiktoken.get_encoding("o200k_base")
 REV_BEFORE = "df7f97a04"
 REV_AFTER = "295a31a16"
 REV_ANYOF = "154614019"
+REV_MEGA_SPLIT = "1943198dd"
+REV_PREFIX = "0dbaeb16e"
+SCHEMAS_PATH = "tests/fixtures/agno_parity/tools/schemas.json"
+
+GITHUB_STEPS = (REV_BEFORE, "33d8053ea", "c4ea7f762", REV_ANYOF)
+MEGA_TOOLKITS = ("triggers", "desktop", "browser", "matrix_api", "workflow")
+MEGA_REVISIONS = (REV_BEFORE, f"{REV_MEGA_SPLIT}~1", REV_MEGA_SPLIT, REV_AFTER)
+PREFIX_REVISIONS = (f"{REV_PREFIX}~1", REV_PREFIX)
 
 MICROSOFT_365_TOOLKITS = (
     "outlook_mail",
@@ -42,7 +51,21 @@ MICROSOFT_365_TOOLKITS = (
     "microsoft_people",
 )
 
-PLOT_TOOLKITS = ("github", "gmail", "docker", "google_calendar", "google_sheets", "slack", "spotify")
+PLOT_TOOLKITS = (
+    "github",
+    "gmail",
+    "workflow",
+    "outlook_mail",
+    "outlook_calendar",
+    "docker",
+    "spotify",
+    "microsoft_teams",
+    "google_calendar",
+    "e2b",
+    "atlassian",
+    "slack",
+    "homeassistant",
+)
 
 
 def git_json(repo: str, rev: str, path: str) -> Any:
@@ -62,14 +85,17 @@ def count_anyof(obj: Any) -> int:
     return 0
 
 
+def count_duplicate_names(fns: Iterable[dict[str, Any]]) -> int:
+    name_counts = Counter(fn["name"] for fn in fns)
+    return sum(c > 1 for c in name_counts.values())
+
+
 def summarize_catalog(schemas: dict[str, Any]) -> dict[str, Any]:
     fns = [fn for entry in schemas.values() for fn in entry["functions"]]
-    name_counts = Counter(fn["name"] for fn in fns)
-    duplicates = sorted(name for name, c in name_counts.items() if c > 1)
     return {
         "toolkits": len(schemas),
         "functions": len(fns),
-        "duplicate_function_names": len(duplicates),
+        "duplicate_function_names": count_duplicate_names(fns),
         "anyof_blocks": count_anyof(fns),
         "tokens_o200k_base": tok_len(schemas),
     }
@@ -104,12 +130,12 @@ def main() -> None:
     args = ap.parse_args()
     repo = str(Path(args.repo).expanduser())
 
-    s_before = git_json(repo, REV_BEFORE, "tests/fixtures/agno_parity/tools/schemas.json")
-    s_after = git_json(repo, REV_AFTER, "tests/fixtures/agno_parity/tools/schemas.json")
-    s_all_after = git_json(repo, REV_AFTER, "tests/fixtures/agno_parity/tools/schemas_all_enabled.json")
-
-    s_anyof_before = git_json(repo, f"{REV_ANYOF}~1", "tests/fixtures/agno_parity/tools/schemas.json")
-    s_anyof_after = git_json(repo, REV_ANYOF, "tests/fixtures/agno_parity/tools/schemas.json")
+    revisions = dict.fromkeys((*GITHUB_STEPS, *MEGA_REVISIONS, *PREFIX_REVISIONS, f"{REV_ANYOF}~1"))
+    schemas = {rev: git_json(repo, rev, SCHEMAS_PATH) for rev in revisions}
+    s_before, s_after = schemas[REV_BEFORE], schemas[REV_AFTER]
+    # The optional fixture contains replacements only for toolkits with default-off functions.
+    optional = git_json(repo, REV_AFTER, "tests/fixtures/agno_parity/tools/schemas_all_enabled.json")
+    s_all_after = s_after | optional
 
     agent_before = summarize_agent_fixture(
         git_json(repo, REV_BEFORE, "tests/fixtures/agno_parity/prompts/agent_anthropic.json")
@@ -144,6 +170,26 @@ def main() -> None:
         "delta_pct": round((m365_a_tok - m365_b_tok) / m365_b_tok * 100, 1),
     }
 
+    github_animation_steps = {}
+    for rev in GITHUB_STEPS:
+        fns = schemas[rev]["github"]["functions"]
+        github_animation_steps[rev] = {
+            "functions": len(fns),
+            "functions_tokens_o200k_base": tok_len(fns),
+            "per_function_tokens_o200k_base": {fn["name"]: tok_len(fn) for fn in fns},
+        }
+
+    mega_tool_splits = {}
+    for tk in MEGA_TOOLKITS:
+        mega_tool_splits[tk] = {}
+        for rev in MEGA_REVISIONS:
+            toolkit = schemas[rev][tk]
+            mega_tool_splits[tk][rev] = {
+                "functions": len(toolkit["functions"]),
+                "functions_tokens_o200k_base": tok_len(toolkit["functions"]),
+                "toolkit_tokens_o200k_base": tok_len(toolkit),
+            }
+
     payload = {
         "commits": {
             "before": REV_BEFORE,
@@ -156,14 +202,24 @@ def main() -> None:
         },
         "catalog_all_enabled_after": summarize_catalog(s_all_after),
         "anyof_isolated_pr_4432": {
-            "before": summarize_catalog(s_anyof_before),
-            "after": summarize_catalog(s_anyof_after),
+            "before": summarize_catalog(schemas[f"{REV_ANYOF}~1"]),
+            "after": summarize_catalog(schemas[REV_ANYOF]),
         },
         "agent_anthropic_fixture": {
             "before": agent_before,
             "after": agent_after,
         },
         "per_toolkit": per_toolkit,
+        "github_animation_steps": github_animation_steps,
+        "mega_tool_splits": mega_tool_splits,
+        "prefix_pr_4464": {
+            rev: {
+                "duplicate_function_names": count_duplicate_names(
+                    fn for entry in schemas[rev].values() for fn in entry["functions"]
+                ),
+            }
+            for rev in PREFIX_REVISIONS
+        },
     }
 
     out_path = Path(args.out)

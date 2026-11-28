@@ -474,9 +474,21 @@ def main() -> None:
     ap.add_argument("--local-base-url", default=None, help="OpenAI-compatible base URL for local models (or $LOCAL_OPENAI_BASE_URL)")
     ap.add_argument("--local-api-key", default=None, help="API key for local endpoint (or $LOCAL_OPENAI_API_KEY)")
     ap.add_argument("--local-model-id", default=None, help="Model ID exposed by local endpoint (default: inkling-2:mini)")
-    ap.add_argument("--out", default="results/github_shapes_results.json", help="Output JSON path")
-    ap.add_argument("--out-csv", default="results/github_shapes_trials.csv", help="Output CSV path")
+    ap.add_argument("--out", default=None, help="Output JSON path")
+    ap.add_argument("--out-csv", default=None, help="Output CSV path")
     args = ap.parse_args()
+    benchmark_json = Path("results/github_shapes_results.json")
+    benchmark_csv = Path("results/github_shapes_trials.csv")
+    if args.out is None:
+        args.out = "results/smoke_results.json" if args.smoke else benchmark_json
+    if args.out_csv is None:
+        args.out_csv = "results/smoke_trials.csv" if args.smoke else benchmark_csv
+    if args.smoke:
+        bundle = Path(__file__).resolve().parent
+        protected = {(bundle / path).resolve() for path in (benchmark_json, benchmark_csv)}
+        for output in (args.out, args.out_csv):
+            if output and Path(output).resolve() in protected:
+                ap.error("--smoke cannot overwrite bundled benchmark results")
     REPO = str(Path(args.repo).expanduser())
 
     arms = build_arms()

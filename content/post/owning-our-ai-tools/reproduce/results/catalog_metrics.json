@@ -21,11 +21,11 @@
     }
   },
   "catalog_all_enabled_after": {
-    "toolkits": 67,
-    "functions": 124,
+    "toolkits": 155,
+    "functions": 317,
     "duplicate_function_names": 0,
-    "anyof_blocks": 128,
-    "tokens_o200k_base": 21824
+    "anyof_blocks": 295,
+    "tokens_o200k_base": 74954
   },
   "anyof_isolated_pr_4432": {
     "before": {
@@ -72,33 +72,33 @@
       "after_tok": 1266,
       "delta_pct": -69.7
     },
+    "workflow": {
+      "before_fns": 6,
+      "after_fns": 2,
+      "before_tok": 3454,
+      "after_tok": 2033,
+      "delta_pct": -41.1
+    },
+    "outlook_mail": {
+      "before_fns": 10,
+      "after_fns": 4,
+      "before_tok": 3243,
+      "after_tok": 1540,
+      "delta_pct": -52.5
+    },
+    "outlook_calendar": {
+      "before_fns": 8,
+      "after_fns": 2,
+      "before_tok": 3203,
+      "after_tok": 1183,
+      "delta_pct": -63.1
+    },
     "docker": {
       "before_fns": 24,
       "after_fns": 3,
       "before_tok": 3129,
       "after_tok": 819,
       "delta_pct": -73.8
-    },
-    "google_calendar": {
-      "before_fns": 14,
-      "after_fns": 2,
-      "before_tok": 2564,
-      "after_tok": 788,
-      "delta_pct": -69.3
-    },
-    "google_sheets": {
-      "before_fns": 4,
-      "after_fns": 2,
-      "before_tok": 683,
-      "after_tok": 342,
-      "delta_pct": -49.9
-    },
-    "slack": {
-      "before_fns": 9,
-      "after_fns": 3,
-      "before_tok": 2224,
-      "after_tok": 1163,
-      "delta_pct": -47.7
     },
     "spotify": {
       "before_fns": 18,
@@ -107,12 +107,254 @@
       "after_tok": 820,
       "delta_pct": -73.7
     },
+    "microsoft_teams": {
+      "before_fns": 11,
+      "after_fns": 2,
+      "before_tok": 2808,
+      "after_tok": 923,
+      "delta_pct": -67.1
+    },
+    "google_calendar": {
+      "before_fns": 14,
+      "after_fns": 2,
+      "before_tok": 2564,
+      "after_tok": 788,
+      "delta_pct": -69.3
+    },
+    "e2b": {
+      "before_fns": 19,
+      "after_fns": 4,
+      "before_tok": 2397,
+      "after_tok": 726,
+      "delta_pct": -69.7
+    },
+    "atlassian": {
+      "before_fns": 13,
+      "after_fns": 4,
+      "before_tok": 2384,
+      "after_tok": 1490,
+      "delta_pct": -37.5
+    },
+    "slack": {
+      "before_fns": 9,
+      "after_fns": 3,
+      "before_tok": 2224,
+      "after_tok": 1163,
+      "delta_pct": -47.7
+    },
+    "homeassistant": {
+      "before_fns": 11,
+      "after_fns": 2,
+      "before_tok": 1449,
+      "after_tok": 488,
+      "delta_pct": -66.3
+    },
     "microsoft_365_9_toolkits": {
       "before_fns": 64,
       "after_fns": 18,
       "before_tok": 17408,
       "after_tok": 7168,
       "delta_pct": -58.8
+    }
+  },
+  "github_animation_steps": {
+    "df7f97a04": {
+      "functions": 39,
+      "functions_tokens_o200k_base": 6670,
+      "per_function_tokens_o200k_base": {
+        "search_repositories": 251,
+        "list_repositories": 87,
+        "get_repository": 116,
+        "get_pull_request": 141,
+        "get_pull_request_changes": 146,
+        "create_issue": 155,
+        "create_repository": 200,
+        "delete_repository": 124,
+        "list_branches": 114,
+        "get_repository_languages": 118,
+        "get_pull_request_count": 219,
+        "get_repository_stars": 120,
+        "get_pull_requests": 254,
+        "get_pull_request_comments": 167,
+        "create_pull_request_comment": 243,
+        "edit_pull_request_comment": 163,
+        "get_pull_request_with_details": 150,
+        "get_repository_with_stats": 118,
+        "list_issues": 204,
+        "get_issue": 129,
+        "comment_on_issue": 152,
+        "close_issue": 126,
+        "reopen_issue": 129,
+        "assign_issue": 161,
+        "label_issue": 158,
+        "list_issue_comments": 129,
+        "edit_issue": 170,
+        "create_pull_request": 264,
+        "create_file": 203,
+        "get_file_content": 172,
+        "update_file": 227,
+        "delete_file": 205,
+        "get_directory_content": 177,
+        "get_branch_content": 142,
+        "create_branch": 167,
+        "set_default_branch": 144,
+        "search_code": 214,
+        "search_issues_and_prs": 332,
+        "create_review_request": 216
+      }
+    },
+    "33d8053ea": {
+      "functions": 5,
+      "functions_tokens_o200k_base": 2431,
+      "per_function_tokens_o200k_base": {
+        "github_read_repo": 523,
+        "github_read_issues_prs": 633,
+        "github_write_issues": 353,
+        "github_write_pr": 460,
+        "github_write_repo": 465
+      }
+    },
+    "c4ea7f762": {
+      "functions": 5,
+      "functions_tokens_o200k_base": 2049,
+      "per_function_tokens_o200k_base": {
+        "github_read_repo": 427,
+        "github_read_issues_prs": 532,
+        "github_write_issues": 291,
+        "github_write_pr": 411,
+        "github_write_repo": 391
+      }
+    },
+    "154614019": {
+      "functions": 5,
+      "functions_tokens_o200k_base": 1658,
+      "per_function_tokens_o200k_base": {
+        "github_read_repo": 364,
+        "github_read_issues_prs": 442,
+        "github_write_issues": 244,
+        "github_write_pr": 310,
+        "github_write_repo": 301
+      }
+    }
+  },
+  "mega_tool_splits": {
+    "triggers": {
+      "df7f97a04": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 1459,
+        "toolkit_tokens_o200k_base": 1471
+      },
+      "1943198dd~1": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 1365,
+        "toolkit_tokens_o200k_base": 1377
+      },
+      "1943198dd": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 1469,
+        "toolkit_tokens_o200k_base": 1481
+      },
+      "295a31a16": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 1367,
+        "toolkit_tokens_o200k_base": 1379
+      }
+    },
+    "desktop": {
+      "df7f97a04": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 1795,
+        "toolkit_tokens_o200k_base": 1807
+      },
+      "1943198dd~1": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 1473,
+        "toolkit_tokens_o200k_base": 1485
+      },
+      "1943198dd": {
+        "functions": 3,
+        "functions_tokens_o200k_base": 1664,
+        "toolkit_tokens_o200k_base": 1676
+      },
+      "295a31a16": {
+        "functions": 3,
+        "functions_tokens_o200k_base": 1675,
+        "toolkit_tokens_o200k_base": 1687
+      }
+    },
+    "browser": {
+      "df7f97a04": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 1360,
+        "toolkit_tokens_o200k_base": 1372
+      },
+      "1943198dd~1": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 1010,
+        "toolkit_tokens_o200k_base": 1022
+      },
+      "1943198dd": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 1345,
+        "toolkit_tokens_o200k_base": 1357
+      },
+      "295a31a16": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 1181,
+        "toolkit_tokens_o200k_base": 1193
+      }
+    },
+    "matrix_api": {
+      "df7f97a04": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 735,
+        "toolkit_tokens_o200k_base": 747
+      },
+      "1943198dd~1": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 476,
+        "toolkit_tokens_o200k_base": 488
+      },
+      "1943198dd": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 668,
+        "toolkit_tokens_o200k_base": 680
+      },
+      "295a31a16": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 678,
+        "toolkit_tokens_o200k_base": 690
+      }
+    },
+    "workflow": {
+      "df7f97a04": {
+        "functions": 6,
+        "functions_tokens_o200k_base": 3454,
+        "toolkit_tokens_o200k_base": 3466
+      },
+      "1943198dd~1": {
+        "functions": 1,
+        "functions_tokens_o200k_base": 1989,
+        "toolkit_tokens_o200k_base": 2001
+      },
+      "1943198dd": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 2106,
+        "toolkit_tokens_o200k_base": 2118
+      },
+      "295a31a16": {
+        "functions": 2,
+        "functions_tokens_o200k_base": 2033,
+        "toolkit_tokens_o200k_base": 2045
+      }
+    }
+  },
+  "prefix_pr_4464": {
+    "0dbaeb16e~1": {
+      "duplicate_function_names": 12
+    },
+    "0dbaeb16e": {
+      "duplicate_function_names": 0
     }
   }
 }
