@@ -121,8 +121,24 @@ To evaluate tool schemas properly, you have to pick the dumbest model you can st
 For me, that means self-hosted models that run on typical consumer hardware.
 Lately I've been experimenting a lot with Inkling 2 Mini, which has been great, and before that Qwen 3.8 27B was my go-to local model.
 
-I added a small 12-task evaluation harness ([`evals/tool_calling/`](https://github.com/mindroom-ai/mindroom/tree/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/evals/tool_calling)) that boots a real MindRoom agent with inline tools plus {{< tooltip text="Tools omitted from the main schema list. The model sees a one-line catalog entry and loads full definitions on demand via tool_search and call_tool." >}}deferred tools{{< /tooltip >}} ([docs](https://docs.mindroom.chat/tools/dynamic-tools/)) and runs full multi-turn loops on smaller models.[^eval]
-It caught three mistakes right away.
+To see where consolidation stops helping and starts hurting, I ran a controlled 400-trial benchmark on MindRoom's GitHub toolkit: the same 20 GitHub tasks across five models (`inkling-2:mini`, `qwen3.5-9b`, `gemma-4-26b`, `gemma-4-31b`, and `gpt-5-mini`), tested against four schema shapes covering the exact same 39 operations.[^github-eval]
+
+{{< plot name="githubShapes" caption="Controlled 400-trial GitHub tool-calling benchmark across five models (20 tasks per arm, temperature 0). Top: exact first-try pass rate (thick green line is the five-model average; thin lines are individual models). Bottom: average prompt tokens per call on the same four shapes. Five functions match 39 at a third of the tokens, while 2 or 1 function drops accuracy by 10 to 14 points." >}}
+
+The five read/write functions tied the 39-function REST schema on {{< tooltip text="Scored strictly on the model's very first tool call: right function name, right action, all required arguments present, and no wrong or extra arguments." >}}exact first-try accuracy{{< /tooltip >}} (93/100 each) while using a third of the prompt tokens, and even beat 39 functions on `inkling-2:mini` and `gemma-4-31b`.
+Pushing further down to two functions or one mega-tool barely saved another couple hundred tokens, and dropped average accuracy to 83% and 79%.
+
+Two structural bugs show up in the failure logs whenever you over-merge a tool.
+First, the parameter list swells to the union of every action (42 parameters in the single-tool arm), so smaller models leak wrong-action arguments like passing `branch` instead of `ref` or `issue_number` instead of `number`.
+Second, JSON Schema's `required` list shrinks to the intersection of every action: the moment `create_repository` shares a tool with `edit_pull_request_comment`, you can't mark `repo_name` as required anymore, and models start dropping it.
+Meanwhile, `gpt-5-mini` stayed at 95 to 100% across all four shapes, so if you only tested on strong models, you wouldn't see the 14-point drop.
+
+Across a separate 64-trial live A/B on eleven smaller search and web toolkits I consolidated into tools with an `action` parameter, four small models went from 58/64 to 64/64 passed while cutting prompt tokens by 23%.[^wave24-eval]
+
+### Evals, catalog traps, and CI checks
+
+Alongside those benchmarks, I added a small 12-task evaluation harness ([`evals/tool_calling/`](https://github.com/mindroom-ai/mindroom/tree/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/evals/tool_calling)) that boots a real MindRoom agent with inline tools plus {{< tooltip text="Tools omitted from the main schema list. The model sees a one-line catalog entry and loads full definitions on demand via tool_search and call_tool." >}}deferred tools{{< /tooltip >}} ([docs](https://docs.mindroom.chat/tools/dynamic-tools/)) and runs full multi-turn loops on smaller models.[^eval]
+Running that harness alongside a catalog-wide audit turned up three more mistakes.
 
 **Negative warnings confuse tool search.**
 The [`chat_ui`](https://docs.mindroom.chat/tools/chat-ui/) catalog entry said "never controls the user's browser" to stop models from confusing it with the browser tool.
@@ -138,20 +154,6 @@ Whenever a model forgot to pass `action`, it defaulted to posting a message.
 Before normalizing names, 47 function names collided across the catalog, including `search_web`, `run_sql_query`, `send_email`, and `crawl`.
 Enabling two integrations {{< tooltip text="When two enabled toolkits register functions with the same name, the later one quietly overwrites the earlier one so the model can only call one of them." >}}silently shadowed{{< /tooltip >}} one of them.
 Prefixing integration functions as `<toolkit>_<verb>` took collisions from 47 to zero.[^collisions]
-
-To see where consolidation stops helping and starts hurting, I ran a controlled 400-trial benchmark on MindRoom's GitHub toolkit: the same 20 GitHub tasks across five models (`inkling-2:mini`, `qwen3.5-9b`, `gemma-4-26b`, `gemma-4-31b`, and `gpt-5-mini`), tested against four schema shapes covering the exact same 39 operations.[^github-eval]
-
-{{< plot name="githubShapes" caption="Controlled 400-trial GitHub tool-calling benchmark across five models (20 tasks per arm, temperature 0). Top: exact first-try pass rate (thick green line is the five-model average; thin lines are individual models). Bottom: average prompt tokens per call on the same four shapes. Five functions match 39 at a third of the tokens, while 2 or 1 function drops accuracy by 10 to 14 points." >}}
-
-The five read/write functions tied the 39-function REST schema on {{< tooltip text="Scored strictly on the model's very first tool call: right function name, right action, all required arguments present, and no wrong or extra arguments." >}}exact first-try accuracy{{< /tooltip >}} (93/100 each) while using a third of the prompt tokens, and even beat 39 functions on `inkling-2:mini` and `gemma-4-31b`.
-Pushing further down to two functions or one mega-tool barely saved another couple hundred tokens, and dropped average accuracy to 83% and 79%.
-
-Two structural bugs show up in the failure logs whenever you over-merge a tool.
-First, the parameter list swells to the union of every action (42 parameters in the single-tool arm), so smaller models leak wrong-action arguments like passing `branch` instead of `ref` or `issue_number` instead of `number`.
-Second, JSON Schema's `required` list shrinks to the intersection of every action: the moment `create_repository` shares a tool with `edit_pull_request_comment`, you can't mark `repo_name` as required anymore, and models start dropping it.
-Meanwhile, `gpt-5-mini` stayed at 95 to 100% across all four shapes, so if you only tested on strong models, you wouldn't see the 14-point drop.
-
-Across a separate 64-trial live A/B on eleven smaller search and web toolkits I consolidated into tools with an `action` parameter, four small models went from 58/64 to 64/64 passed while cutting prompt tokens by 23%.[^wave24-eval]
 
 All of those rules now live in [automated CI tests](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/tests/tool_system/test_toolkits.py#L126-L216) and a short [Tool Design Rules](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/AGENTS.md#L59-L70) section in `AGENTS.md`.[^ci-invariants]
 A pull request can't merge if it adds a duplicate function name, an unprefixed integration function, or a mutating default action.
