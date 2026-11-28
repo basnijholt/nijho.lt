@@ -1,7 +1,7 @@
 ---
 title: "Designing functions for AI isn't the same as designing them for humans 🔧"
-subtitle: "Wrapping a REST API into an MCP server one endpoint at a time wastes tokens on every turn. Redesigning 155 toolkits in MindRoom cut 729 functions down to 298, halved our schema size, and improved tool-calling performance without dropping features."
-summary: "A lot of teams convert existing REST APIs straight into MCP servers, exposing one function per endpoint. Designing functions for an AI isn't the same as designing them for a human programmer. After deleting Agno and redesigning all 155 built-in toolkits in MindRoom, we cut 729 default functions down to 298 without losing features, shrank total tool schemas by 50%, and learned why you should split reads from writes and test schemas on small local models."
+subtitle: "Wrapping a REST API into an MCP server one endpoint at a time wastes tokens on every turn. Redesigning 155 toolkits in MindRoom cut 729 functions down to 298, halved the schema size, and improved tool-calling performance without dropping features."
+summary: "A lot of teams convert existing REST APIs straight into MCP servers, exposing one function per endpoint. Designing functions for an AI isn't the same as designing them for a human programmer. After deleting Agno and redesigning all 155 built-in toolkits in MindRoom, I cut 729 default functions down to 298 without losing features, shrank total tool schemas by 50%, and learned why you should split reads from writes and test schemas on small local models."
 date: 2026-11-27
 draft: true
 featured: false
@@ -25,8 +25,8 @@ That's probably the least token-efficient way to give an AI tools.
 Designing functions for an AI isn't the same as designing them for a human programmer.
 
 I learned how much difference that makes this week while redesigning all [155 built-in toolkits](https://docs.mindroom.chat/tools/) in [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)), after deleting the AI framework underneath it.
-Across the whole catalog, we cut {{< tooltip text="Measured across all built-in toolkits in tests/fixtures/agno_parity/tools/schemas.json in default configuration, from Nov 24 to Nov 27, 2026." >}}729 default functions down to 298{{< /tooltip >}} and shrank total tool schemas by 50%.
-We didn't drop capabilities to get there: the redesigned tools support more options, we fixed several bugs along the way, and the fixed per-turn prefix of our representative agent fixture dropped by 57%.
+Across the whole catalog, I cut {{< tooltip text="Measured across all built-in toolkits in tests/fixtures/agno_parity/tools/schemas.json in default configuration, from Nov 24 to Nov 27, 2026." >}}729 default functions down to 298{{< /tooltip >}} and shrank total tool schemas by 50%.
+I didn't drop capabilities to get there: the redesigned tools support more options, I fixed several bugs along the way, and the fixed per-turn prefix of MindRoom's representative agent fixture dropped by 57%.
 
 {{< toc >}}
 
@@ -58,13 +58,13 @@ When I started building MindRoom {{< tooltip text="MindRoom's initial commit (a0
 By late October I'd already replaced Agno's runtime after adding 126 workarounds (which I wrote about in [Roll your own, fork the rest]({{< ref "/post/roll-your-own-fork-the-rest" >}})), and this week I deleted the rest of it in about {{< tooltip text="21 hours 12 minutes from Wave 1 (#4378) to Wave 9 (#4419), deleting 233 Agno imports across 106 source files and all remaining AGNO_COMPAT markers." >}}21 hours{{< /tooltip >}} using my [parallel orchestrator setup]({{< ref "/post/orchestrating-orchestrators" >}}).[^waves]
 
 With today's models, writing those integrations yourself is trivial, because popular APIs show up all over the training data.
-Owning all {{< tooltip text="160 built-in toolkits before the pass; five overlapping ones (confluence, jira, dynamic_workflow, python, web_browser_tools) were merged or retired without losing features, leaving 155." >}}155 toolkits{{< /tooltip >}} also meant we were no longer stuck with Agno's one-function-per-endpoint layout.
+Owning all {{< tooltip text="160 built-in toolkits before the pass; five overlapping ones (confluence, jira, dynamic_workflow, python, web_browser_tools) were merged or retired without losing features, leaving 155." >}}155 toolkits{{< /tooltip >}} also meant I was no longer stuck with Agno's one-function-per-endpoint layout.
 In [my tests on native harness tools]({{< ref "/post/native-harness-tools" >}}), frontier models didn't care much whether tool names matched what they were trained on, while fixed per-request tokens mattered a lot.
 Once MindRoom owned the files, I could redesign the whole catalog around that lesson.
 
 ## Shrink tool counts, then split reads from writes
 
-Before the rewrite, our toolkits looked just like auto-converted REST APIs, with services like GitHub, Gmail, and Docker exposing twenty to forty separate functions each.
+Before the rewrite, MindRoom's toolkits looked just like auto-converted REST APIs, with services like GitHub, Gmail, and Docker exposing twenty to forty separate functions each.
 Grouping related verbs under an `action=` parameter cut default functions across all 155 toolkits from 729 down to 298 and {{< tooltip text="138,470 to 69,233 o200k_base tokens (-50.0%) in compact JSON across all built-in toolkits in schemas.json." >}}halved total schema size{{< /tooltip >}} without dropping features.[^catalog-numbers]
 Often the consolidated tools ended up with cleaner parameters and fewer bugs than the wrappers they replaced.
 
@@ -84,8 +84,8 @@ So I went the other direction on four built-in mega-tools ([`triggers`](https://
 Splitting them didn't even cost extra tokens: each schema got smaller, because the read function no longer documents write arguments and vice versa.
 
 For large APIs, one read/write pair isn't enough.
-Our [GitHub toolkit](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L403-L410) covers 39 actions across dozens of parameters, so collapsing it into two functions would still leave a huge write tool mixing issue comments with repository deletes.
-We split it into five functions instead: two reads (repos and files vs issues and pull requests) and three write tiers (issues, pull requests, and repo mutations), keeping each schema small and separating safe writes from destructive ones.[^github-split]
+MindRoom's [GitHub toolkit](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L403-L410) covers 39 actions across dozens of parameters, so collapsing it into two functions would still leave a huge write tool mixing issue comments with repository deletes.
+I split it into five functions instead: two reads (repos and files vs issues and pull requests) and three write tiers (issues, pull requests, and repo mutations), keeping each schema small and separating safe writes from destructive ones.[^github-split]
 
 ## Two other sources of schema bloat
 
@@ -94,7 +94,7 @@ Looking across all 155 toolkits at once turned up two other sources of extra tok
 
 First, when you annotate a parameter as `limit: int | None = None` in Python, standard JSON-schema generators emit `{"anyOf": [{"type": "integer"}, {"type": "null"}]}` instead of `"type": "integer"`.
 That extra `null` branch is almost always redundant: the parameter is already absent from {{< tooltip text="A standard JSON vocabulary for describing what shape and types a JSON object must have, used by model providers to define tool arguments." >}}JSON Schema{{< /tooltip >}}'s `required` list, so omitting the key passes `None` in Python anyway.
-I changed [our schema generator](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/tool_system/tool_schema.py#L162-L184) to emit plain JSON types for optional parameters defaulting to `None`, while still accepting an explicit `null` at runtime if a model sends one.[^anyof]
+I changed [the schema generator](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/tool_system/tool_schema.py#L162-L184) to emit plain JSON types for optional parameters defaulting to `None`, while still accepting an explicit `null` at runtime if a model sends one.[^anyof]
 In that single commit, `anyOf` blocks across the catalog dropped by {{< tooltip text="With function count held fixed at 315 across schemas.json in PR #4432: 1,037 to 298 anyOf blocks (-71.3%), saving 6,704 tokens (-8.7%)." >}}71%{{< /tooltip >}}, and a five-model A/B check on optional-heavy tool calls scored 40/40 both before and after.
 Parameters where `null` carries real meaning stay untouched, like a SQL `limit: int | None = 10` where passing `null` means "return all rows".
 
@@ -102,12 +102,12 @@ Second, MindRoom adds two optional helper arguments to tools: [`background_after
 Repeating their full descriptions on every function burned nearly a hundred tokens per tool.
 Explaining both once in the system prompt and letting fast local tools opt out cut that overhead by {{< tooltip text="background_after shrank from 47 to 28 tokens and mindroom_output_path from 49 to 24 tokens per function, plus opt-outs for fast built-ins (~72 to 73% total drop)." >}}almost three quarters{{< /tooltip >}}.[^meta-params]
 
-Here's how all three changes shrink all 39 functions of our GitHub toolkit step by step, drawn to token scale (click any step to pause and inspect it, or hover any block to see its function and token count).
+Here's how all three changes shrink all 39 functions of the GitHub toolkit step by step, drawn to token scale (click any step to pause and inspect it, or hover any block to see its function and token count).
 
 <div class="mr-schema-shrinker"></div>
 
 Earlier that same week, before Wave 1 started, I also tightened MindRoom's default {{< tooltip text="The hidden instructions prepended before the conversation that tell the model its role, rules, and available environment." >}}system prompt{{< /tooltip >}} to drop stale instructions and hide sections an agent doesn't use.[^prompt-trim]
-Combined with the tool rewrite, the fixed per-turn prefix of our representative Claude agent fixture (identical config and conversation history) {{< tooltip text="System messages fell from 2,968 to 1,215 tokens (-59.1%) and tool schemas from 3,909 to 1,740 tokens (-55.5%) in agent_anthropic.json (6,877 down to 2,955 tokens, -57.0%)." >}}dropped by more than half{{< /tooltip >}}, and its tool list shrank from 23 functions down to 9.
+Combined with the tool rewrite, the fixed per-turn prefix of MindRoom's representative Claude agent fixture (identical config and conversation history) {{< tooltip text="System messages fell from 2,968 to 1,215 tokens (-59.1%) and tool schemas from 3,909 to 1,740 tokens (-55.5%) in agent_anthropic.json (6,877 down to 2,955 tokens, -57.0%)." >}}dropped by more than half{{< /tooltip >}}, and its tool list shrank from 23 functions down to 9.
 Even the calculator in that fixture went from eight functions (`add`, `subtract`, `multiply`, `divide`, `exponentiate`, `factorial`, `is_prime`, `square_root`) to one ([`calculate`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/calculator.py#L80-L100)).
 
 {{< plot name="agentRequest" caption="Fixed prefix sent on every step of MindRoom's representative Claude agent fixture (identical config and history, Nov 24 vs Nov 27). System prompt fell 59% and tool schemas fell 56%. Hover for exact counts." >}}
@@ -125,7 +125,7 @@ I added a small 12-task evaluation harness ([`evals/tool_calling/`](https://gith
 It caught three mistakes right away.
 
 **Negative warnings confuse tool search.**
-Our [`chat_ui`](https://docs.mindroom.chat/tools/chat-ui/) catalog entry said "never controls the user's browser" to stop models from confusing it with the browser tool.
+The [`chat_ui`](https://docs.mindroom.chat/tools/chat-ui/) catalog entry said "never controls the user's browser" to stop models from confusing it with the browser tool.
 Because [`tool_search`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/dynamic_tools.py#L208-L250) matches keywords, searching for `"browser"` kept ranking `chat_ui` right next to `browser`.
 [Deleting that negative clause](https://github.com/mindroom-ai/mindroom/pull/4467) fixed retrieval.
 
@@ -139,11 +139,11 @@ Before normalizing names, 47 function names collided across the catalog, includi
 Enabling two integrations {{< tooltip text="When two enabled toolkits register functions with the same name, the later one quietly overwrites the earlier one so the model can only call one of them." >}}silently shadowed{{< /tooltip >}} one of them.
 Prefixing integration functions as `<toolkit>_<verb>` took collisions from 47 to zero.[^collisions]
 
-To see where consolidation stops helping and starts hurting, I ran a controlled 400-trial benchmark on our GitHub toolkit: the same 20 GitHub tasks across five models (`inkling-2:mini`, `qwen3.5-9b`, `gemma-4-26b`, `gemma-4-31b`, and `gpt-5-mini`), tested against four schema shapes covering the exact same 39 operations.[^github-eval]
+To see where consolidation stops helping and starts hurting, I ran a controlled 400-trial benchmark on MindRoom's GitHub toolkit: the same 20 GitHub tasks across five models (`inkling-2:mini`, `qwen3.5-9b`, `gemma-4-26b`, `gemma-4-31b`, and `gpt-5-mini`), tested against four schema shapes covering the exact same 39 operations.[^github-eval]
 
 {{< plot name="githubShapes" caption="Controlled 400-trial GitHub tool-calling benchmark across five models (20 tasks per arm, temperature 0). Top: exact first-try pass rate (thick green line is the five-model average; thin lines are individual models). Bottom: average prompt tokens per call on the same four shapes. Five functions match 39 at a third of the tokens, while 2 or 1 function drops accuracy by 10 to 14 points." >}}
 
-Our five read/write functions tied the 39-function REST schema on {{< tooltip text="Scored strictly on the model's very first tool call: right function name, right action, all required arguments present, and no wrong or extra arguments." >}}exact first-try accuracy{{< /tooltip >}} (93/100 each) while using a third of the prompt tokens, and even beat 39 functions on `inkling-2:mini` and `gemma-4-31b`.
+The five read/write functions tied the 39-function REST schema on {{< tooltip text="Scored strictly on the model's very first tool call: right function name, right action, all required arguments present, and no wrong or extra arguments." >}}exact first-try accuracy{{< /tooltip >}} (93/100 each) while using a third of the prompt tokens, and even beat 39 functions on `inkling-2:mini` and `gemma-4-31b`.
 Pushing further down to two functions or one mega-tool barely saved another couple hundred tokens, and dropped average accuracy to 83% and 79%.
 
 Two structural bugs show up in the failure logs whenever you over-merge a tool.
@@ -151,7 +151,7 @@ First, the parameter list swells to the union of every action (42 parameters in 
 Second, JSON Schema's `required` list shrinks to the intersection of every action: the moment `create_repository` shares a tool with `edit_pull_request_comment`, you can't mark `repo_name` as required anymore, and models start dropping it.
 Meanwhile, `gpt-5-mini` stayed at 95 to 100% across all four shapes, so if you only tested on strong models, you wouldn't see the 14-point drop.
 
-Across a separate 64-trial live A/B on eleven smaller search and web toolkits we consolidated into tools with an `action` parameter, four small models went from 58/64 to 64/64 passed while cutting prompt tokens by 23%.[^wave24-eval]
+Across a separate 64-trial live A/B on eleven smaller search and web toolkits I consolidated into tools with an `action` parameter, four small models went from 58/64 to 64/64 passed while cutting prompt tokens by 23%.[^wave24-eval]
 
 All of those rules now live in [automated CI tests](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/tests/tool_system/test_toolkits.py#L126-L216) and a short [Tool Design Rules](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/AGENTS.md#L59-L70) section in `AGENTS.md`.[^ci-invariants]
 A pull request can't merge if it adds a duplicate function name, an unprefixed integration function, or a mutating default action.
@@ -173,22 +173,22 @@ It matters far more on short-to-medium loops, fresh subagents, cold cache writes
 
 ## What owning 155 toolkits costs
 
-When Slack, Gmail, or Spotify changes an endpoint, nobody upstream is going to patch it for us.
+When Slack, Gmail, or Spotify changes an endpoint, nobody upstream is going to patch it for me.
 Most of Agno's {{< tooltip text="87 Agno-backed toolkit modules were rewritten natively in Waves 2 through 8." >}}87 toolkits{{< /tooltip >}} were thin REST wrappers around [httpx](https://github.com/encode/httpx), and MindRoom still uses official vendor SDKs where the protocol is complex, so I think the trade is worth it.
 It's still more code to maintain.
 
 Merging and renaming 729 functions down to 298 can also break existing configs without warning.
 If someone has an approval rule on an old write function like `slack_post`, upgrading could let the renamed `slack_send` run unapproved.
 So MindRoom carries a {{< tooltip text="Refusing to start with an explicit error when configuration is ambiguous or outdated, rather than silently continuing with weaker permissions." >}}fail-closed{{< /tooltip >}} [rename table](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/config/retired_tool_renames.py#L1070) that rejects retired tool names in approval configs at startup and prints the replacement name.[^collisions]
-That migration layer is extra code we wouldn't need if we'd never changed the names.
+That migration layer is extra code I wouldn't need if I'd never changed the names.
 
-And we measured tokens across all 155 toolkits, not live accuracy across all 155.
-We tested accuracy on GitHub (400 trials), our Wave 2 and 4 search/web consolidation (64 trials), and our `anyOf` change (80 trials), not every integration in the catalog.
+And I measured tokens across all 155 toolkits, not live accuracy across all 155.
+I tested accuracy on GitHub (400 trials), the Wave 2 and 4 search/web consolidation (64 trials), and the `anyOf` change (80 trials), not every integration in the catalog.
 
 ## Takeaways
 
 Wrapping a human API straight into tools is quick at first, but you pay for it in tokens on every turn.
-Designing tools for models instead of humans halved our schema size, separated read and write permissions, and made our tools easier for small local models to call reliably.
+Designing tools for models instead of humans halved MindRoom's schema size, separated read and write permissions, and made the tools easier for small local models to call reliably.
 
 [^waves]: At commit `a0471bd2d` (2026-11-25 14:27 PST), `src/` still had 233 Agno imports across 106 files (87 toolkit modules) and 47 `AGNO_COMPAT:` markers across 30 files (down from 126 reported on Oct 19). All dropped to 0 across nine waves in `mindroom-ai/mindroom`: Wave 1 [#4378](https://github.com/mindroom-ai/mindroom/pull/4378) (merged 2026-11-25 22:30 PST), Wave 2 [#4389](https://github.com/mindroom-ai/mindroom/pull/4389), Wave 3 [#4390](https://github.com/mindroom-ai/mindroom/pull/4390) and [#4408](https://github.com/mindroom-ai/mindroom/pull/4408), Wave 4 [#4388](https://github.com/mindroom-ai/mindroom/pull/4388), Wave 5 [#4394](https://github.com/mindroom-ai/mindroom/pull/4394), Wave 6 [#4401](https://github.com/mindroom-ai/mindroom/pull/4401), Wave 7 [#4392](https://github.com/mindroom-ai/mindroom/pull/4392), Wave 8 [#4403](https://github.com/mindroom-ai/mindroom/pull/4403), and Wave 9 [#4419](https://github.com/mindroom-ai/mindroom/pull/4419) (merged 2026-11-26 19:42 PST).
 
@@ -196,7 +196,7 @@ Designing tools for models instead of humans halved our schema size, separated r
 
 [^mega-split]: PR [#4458](https://github.com/mindroom-ai/mindroom/pull/4458) (`1943198dd`) and cleanup PR [#4471](https://github.com/mindroom-ai/mindroom/pull/4471), measured against `df7f97a04`: `triggers` 1 to 2 functions (-6.3% tokens), `desktop` 1 to 3 (`desktop_read`, `desktop_control`, `run_desktop_shell`, -6.7%), `browser` 1 to 2 (-13.2%), `matrix_api` 1 to 2 (-7.8%), and `workflow` 6 to 2 (-41.1%, consolidated to 1 in PR [#4436](https://github.com/mindroom-ai/mindroom/pull/4436) then split to read/write in #4458).
 
-[^github-split]: On `main`, the 39 GitHub actions span 43 unique parameters (20 across reads, 29 across writes). The five functions in `src/mindroom/custom_tools/github.py` are [`github_read_repo`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L711) (11 actions, 13 parameters), [`github_read_issues_prs`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1104) (10 actions, 16 parameters), [`github_write_issues`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1252) (7 actions, 8 parameters), [`github_write_pr`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1386) (4 actions, 16 parameters), and [`github_write_repo`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1544) (7 actions, 14 parameters, including `delete_repository` and `delete_file`). We chose five from parameter overlap and approval risk tiers rather than sweeping 4 vs 5 vs 6, then benchmarked 39 vs 5 vs 2 vs 1 functions below.
+[^github-split]: On `main`, the 39 GitHub actions span 43 unique parameters (20 across reads, 29 across writes). The five functions in `src/mindroom/custom_tools/github.py` are [`github_read_repo`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L711) (11 actions, 13 parameters), [`github_read_issues_prs`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1104) (10 actions, 16 parameters), [`github_write_issues`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1252) (7 actions, 8 parameters), [`github_write_pr`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1386) (4 actions, 16 parameters), and [`github_write_repo`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/github.py#L1544) (7 actions, 14 parameters, including `delete_repository` and `delete_file`). I chose five from parameter overlap and approval risk tiers rather than sweeping 4 vs 5 vs 6, then benchmarked 39 vs 5 vs 2 vs 1 functions below.
 
 [^anyof]: PR [#4432](https://github.com/mindroom-ai/mindroom/pull/4432) (`154614019`), measured directly against parent `154614019~1` on `schemas.json` (315 functions in both): `anyOf` dropped from 1,037 to 298 (-71.3%) and tokens from 77,143 to 70,439 (-8.7%). Plain JSON types are emitted only for derived two-member nullable unions defaulting to `None` ([`tool_schema.py`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/tool_system/tool_schema.py#L162-L184)), and OpenAI Responses serialization sets `strict: false` automatically when optional fields are present ([`responses_wire.py`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/providers/openai/responses_wire.py#L356-L374)) so omitted arguments aren't rejected. A live 5-model A/B eval on 8 optional-heavy tool cases (80 trials across `gemma-4-26b-a4b-it`, `gemma-4-31b-it`, `qwen3.5-9b`, `gpt-5-mini`, and local `inkling-2:mini`) scored 40/40 in both arms (100% accuracy parity) while cutting prompt tokens by 5% to 19%.
 
