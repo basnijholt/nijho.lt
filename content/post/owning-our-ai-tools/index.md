@@ -184,7 +184,7 @@ Pushing further down to two functions or one mega-tool barely saved another coup
 
 Wrong-operation calls doubled from four in each of the 39-function and five-function arms to eight in the two-function arm.
 The failure logs also showed two structural schema bugs.
-First, the parameter list swells to the union of every action (42 parameters in the single-tool arm), so smaller models leak wrong-action arguments like passing `branch` instead of `ref` or `issue_number` instead of `number`.
+First, the parameter list grows to the union of every action (42 parameters in the single-tool arm), so smaller models start passing wrong-action arguments like `branch` instead of `ref` or `issue_number` instead of `number`.
 Second, JSON Schema's `required` list shrinks to the intersection of every action: the moment `create_repository` shares a tool with `edit_pull_request_comment`, you can't mark `repo_name` as required anymore, and models start dropping it.
 Meanwhile, `gpt-5-mini`, the strongest model in the set, stayed at 95 to 100% across all four shapes, so if I'd only tested on it, I'd have missed the 14-point average drop.
 
