@@ -17,6 +17,7 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
+      .td-card, .td-card * { box-sizing: border-box; }
       .td-card {
         margin: 1.4rem 0;
         padding: 1rem 1.05rem;
@@ -138,6 +139,7 @@
         flex: none;
       }
       .td-wall {
+        position: relative;
         border: 1px solid var(--mr-border, var(--line, #cbd5e1));
         border-radius: 8px;
         background: var(--mr-bg, var(--bg, #ffffff));
@@ -208,6 +210,10 @@
         overflow: hidden;
       }
       .td-tile {
+        appearance: none;
+        padding: 0;
+        margin: 0;
+        font: inherit;
         display: flex;
         align-items: center;
         box-sizing: border-box;
@@ -219,8 +225,16 @@
         background: rgba(59, 130, 246, 0.22);
         border: 1px solid rgba(59, 130, 246, 0.45);
         position: relative;
-        transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, border-color 0.3s ease;
-        cursor: default;
+        transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, border-color 0.15s ease;
+        cursor: pointer;
+      }
+      .td-tile:hover,
+      .td-tile:focus-visible,
+      .td-tile.is-active {
+        background: rgba(59, 130, 246, 0.44);
+        border-color: var(--mr-accent, var(--accent, #2563eb));
+        box-shadow: 0 0 0 1px var(--mr-accent, var(--accent, #2563eb));
+        outline: none;
       }
       .td-tile.focus {
         border-color: var(--mr-accent, var(--accent, #2563eb));
@@ -230,6 +244,33 @@
         background: rgba(22, 163, 74, 0.24);
         border-color: rgba(22, 163, 74, 0.75);
       }
+      .td-tile.merged:hover,
+      .td-tile.merged:focus-visible,
+      .td-tile.merged.is-active {
+        background: rgba(22, 163, 74, 0.4);
+      }
+      .td-tip {
+        position: absolute;
+        z-index: 10;
+        pointer-events: none;
+        padding: 0.28rem 0.55rem;
+        border-radius: 6px;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 0.73rem;
+        line-height: 1.3;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      }
+      .td-tip code {
+        font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: inherit;
+        background: none;
+        padding: 0;
+      }
+      .td-tip-sep { opacity: 0.7; margin: 0 0.3rem; }
       .td-merged-name {
         display: inline-flex;
         align-items: center;
@@ -281,11 +322,13 @@
       .td-hl-green { background: rgba(34, 197, 94, 0.18); color: #166534; border-radius: 3px; padding: 0 2px; }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) .td-step-btn.active { color: #0f172a; }
+        :root:not([data-theme="light"]) .td-tip { background: #e6edf3; color: #0f172a; }
         :root:not([data-theme="light"]) .td-hl-red { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
         :root:not([data-theme="light"]) .td-hl-amber { background: rgba(245, 158, 11, 0.26); color: #fcd34d; }
         :root:not([data-theme="light"]) .td-hl-green { background: rgba(34, 197, 94, 0.26); color: #86efac; }
       }
       :root[data-theme="dark"] .td-step-btn.active { color: #0f172a; }
+      :root[data-theme="dark"] .td-tip { background: #e6edf3; color: #0f172a; }
       :root[data-theme="dark"] .td-hl-red { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
       :root[data-theme="dark"] .td-hl-amber { background: rgba(245, 158, 11, 0.26); color: #fcd34d; }
       :root[data-theme="dark"] .td-hl-green { background: rgba(34, 197, 94, 0.26); color: #86efac; }
@@ -484,7 +527,7 @@
           <div class="td-row">
             <span class="td-row-label">${g.label}</span>
             <div class="td-row-track">
-              <div class="td-tile merged" style="width:${tileWidth(tok)}" title="${g.afterName}: ${tok} tok (replaces ${g.before.length} functions)"><span class="td-tile-body"></span>${caps}</div>
+              <button type="button" class="td-tile merged" style="width:${tileWidth(tok)}" data-fn="${g.afterName}" data-tok="${tok}" data-meta="${g.before.length} actions" aria-label="${g.afterName}: ${tok} tokens, ${g.before.length} actions"><span class="td-tile-body"></span>${caps}</button>
               <span class="td-merged-name">${g.afterName}<span class="td-merged-sub">(${g.before.length} actions)</span></span>
             </div>
             <span class="td-row-tok good">${tok} tok</span>
@@ -494,7 +537,7 @@
       const tiles = g.before
         .map(([name, tok]) => {
           const focus = name === "list_issues" ? " focus" : "";
-          return `<div class="td-tile${focus}" style="width:${tileWidth(tok)}" title="${name}: ${tok} tok"></div>`;
+          return `<button type="button" class="td-tile${focus}" style="width:${tileWidth(tok)}" data-fn="${name}" data-tok="${tok}" aria-label="${name}: ${tok} tokens"></button>`;
         })
         .join("");
       return `
@@ -542,12 +585,13 @@
           <div class="td-seg td-seg-wrap" data-seg="wrap"></div>
         </div>
         <div class="td-legend" data-role="legend"></div>
-        <div class="td-wall">
+        <div class="td-wall" data-role="wall">
           <div class="td-wall-head">
             <strong data-role="wall-title"></strong>
-            <span>Each block is one function, drawn to the same token scale at every step.</span>
+            <span>Hover or tap any block to inspect its function and token count.</span>
           </div>
           <div class="td-rows" data-role="rows"></div>
+          <div class="td-tip" data-role="tip" role="tooltip" hidden></div>
         </div>
         <div class="td-zoom-head" data-role="zoom-head"></div>
         <pre class="td-code" data-role="code"></pre>
@@ -558,6 +602,8 @@
     const toggleBtn = el.querySelector('[data-role="toggle"]');
     const replayBtn = el.querySelector('[data-role="replay"]');
     const captionEl = el.querySelector('[data-role="caption"]');
+    const barRowEl = el.querySelector(".td-bar-row");
+    const cardEl = el.querySelector(".td-card");
     const metaEl = el.querySelector('[data-role="meta"]');
     const numEl = el.querySelector('[data-role="num"]');
     const segEls = {
@@ -567,10 +613,74 @@
       meta: el.querySelector('[data-seg="meta"]'),
     };
     const legendEl = el.querySelector('[data-role="legend"]');
+    const wallEl = el.querySelector('[data-role="wall"]');
+    const wallHeadEl = el.querySelector(".td-wall-head");
     const wallTitleEl = el.querySelector('[data-role="wall-title"]');
     const rowsEl = el.querySelector('[data-role="rows"]');
+    const tipEl = el.querySelector('[data-role="tip"]');
     const zoomHeadEl = el.querySelector('[data-role="zoom-head"]');
     const codeEl = el.querySelector('[data-role="code"]');
+    let activeTile = null;
+    let hoveringWall = false;
+    let inView = true;
+
+    function hideTip() {
+      if (activeTile) activeTile.classList.remove("is-active");
+      activeTile = null;
+      tipEl.hidden = true;
+    }
+
+    function showTip(tile) {
+      if (!tile) return;
+      if (activeTile && activeTile !== tile) activeTile.classList.remove("is-active");
+      activeTile = tile;
+      tile.classList.add("is-active");
+      const fn = tile.dataset.fn || "";
+      const tok = Number(tile.dataset.tok || 0).toLocaleString();
+      const meta = tile.dataset.meta || "";
+      tipEl.innerHTML = `<code>${fn}</code><span class="td-tip-sep">&middot;</span>${tok} tok${meta ? `<span class="td-tip-sep">&middot;</span>${meta}` : ""}`;
+      tipEl.hidden = false;
+      const wallRect = wallEl.getBoundingClientRect();
+      const tileRect = tile.getBoundingClientRect();
+      const tipRect = tipEl.getBoundingClientRect();
+      const center = tileRect.left - wallRect.left + tileRect.width / 2;
+      const left = Math.max(6, Math.min(center - tipRect.width / 2, wallRect.width - tipRect.width - 6));
+      let top = tileRect.top - wallRect.top - tipRect.height - 6;
+      if (top < 4) top = tileRect.bottom - wallRect.top + 6;
+      tipEl.style.left = `${left}px`;
+      tipEl.style.top = `${top}px`;
+    }
+
+    rowsEl.addEventListener("mouseover", (e) => {
+      const tile = e.target.closest(".td-tile");
+      if (tile) showTip(tile);
+    });
+    rowsEl.addEventListener("focusin", (e) => {
+      const tile = e.target.closest(".td-tile");
+      if (tile) showTip(tile);
+    });
+    rowsEl.addEventListener("click", (e) => {
+      const tile = e.target.closest(".td-tile");
+      if (tile) {
+        stop();
+        showTip(tile);
+      }
+    });
+    wallEl.addEventListener("mouseenter", () => {
+      hoveringWall = true;
+      clearTimeout(timer);
+    });
+    wallEl.addEventListener("mouseleave", () => {
+      hoveringWall = false;
+      hideTip();
+      if (playing) schedule();
+    });
+    rowsEl.addEventListener("focusout", (e) => {
+      if (!rowsEl.contains(e.relatedTarget)) hideTip();
+    });
+    rowsEl.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideTip();
+    });
 
     const btns = STEPS.map((s, i) => {
       const b = document.createElement("button");
@@ -619,18 +729,54 @@
         ? "All 5 merged GitHub functions (same token scale)"
         : "All 39 GitHub functions grouped by target tool";
       rowsEl.innerHTML = renderWall(s);
+      hideTip();
       zoomHeadEl.innerHTML = s.zoomTitle;
       codeEl.innerHTML = s.code;
     }
 
     function schedule() {
       clearTimeout(timer);
-      if (!playing) return;
+      if (!playing || hoveringWall || !inView) return;
       const delay = idx === STEPS.length - 1 ? 4500 : 3200;
       timer = setTimeout(() => {
         render((idx + 1) % STEPS.length);
         schedule();
       }, delay);
+    }
+
+    function syncHeights() {
+      const savedIdx = idx;
+      captionEl.style.minHeight = "";
+      barRowEl.style.minHeight = "";
+      wallHeadEl.style.minHeight = "";
+      zoomHeadEl.style.minHeight = "";
+      codeEl.style.minHeight = "";
+      cardEl.style.minHeight = "";
+      let maxCap = 0;
+      let maxBar = 0;
+      let maxHead = 0;
+      let maxZoom = 0;
+      let maxCode = 0;
+      let maxCard = 0;
+      for (let i = 0; i < STEPS.length; i++) {
+        render(i);
+        maxCap = Math.max(maxCap, Math.ceil(captionEl.getBoundingClientRect().height));
+        maxBar = Math.max(maxBar, Math.ceil(barRowEl.getBoundingClientRect().height));
+        maxHead = Math.max(maxHead, Math.ceil(wallHeadEl.getBoundingClientRect().height));
+        maxZoom = Math.max(maxZoom, Math.ceil(zoomHeadEl.getBoundingClientRect().height));
+        maxCode = Math.max(maxCode, Math.ceil(codeEl.getBoundingClientRect().height));
+      }
+      if (maxCap) captionEl.style.minHeight = `${maxCap}px`;
+      if (maxBar) barRowEl.style.minHeight = `${maxBar}px`;
+      if (maxHead) wallHeadEl.style.minHeight = `${maxHead}px`;
+      if (maxZoom) zoomHeadEl.style.minHeight = `${maxZoom}px`;
+      if (maxCode) codeEl.style.minHeight = `${maxCode}px`;
+      for (let i = 0; i < STEPS.length; i++) {
+        render(i);
+        maxCard = Math.max(maxCard, Math.ceil(cardEl.getBoundingClientRect().height));
+      }
+      if (maxCard) cardEl.style.minHeight = `${maxCard}px`;
+      render(savedIdx);
     }
 
     function setToggle(isPlaying) {
@@ -661,7 +807,35 @@
     });
 
     render(0);
-    if (playing) schedule();
+    syncHeights();
+    if (typeof ResizeObserver === "function") {
+      let lastWidth = el.clientWidth;
+      new ResizeObserver(() => {
+        const w = el.clientWidth;
+        if (w && w !== lastWidth) {
+          lastWidth = w;
+          syncHeights();
+        }
+      }).observe(el);
+    }
+    if (typeof IntersectionObserver === "function") {
+      inView = false;
+      new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((entry) => entry.isIntersecting);
+          if (visible === inView) return;
+          inView = visible;
+          if (inView) {
+            if (playing && !hoveringWall) schedule();
+          } else {
+            clearTimeout(timer);
+          }
+        },
+        { threshold: 0.1 }
+      ).observe(el);
+    } else if (playing) {
+      schedule();
+    }
   }
 
   function boot() {

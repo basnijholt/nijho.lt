@@ -173,7 +173,7 @@ If all your tests score 10/10 or 20/20, you have no signal.
 
 To evaluate tool schemas properly, you have to pick the dumbest model you can still reasonably do useful work with, and see where it starts failing.
 For me, that means self-hosted models that run on typical consumer hardware.
-Lately I've been experimenting a lot with Inkling 2 Mini, which has been great, and before that Qwen 3.8 27B was my go-to local model.
+Lately I've been experimenting a lot with [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), which has been great, and before that [Qwen 3.8 27B](https://huggingface.co/Qwen/Qwen3.8-27B) was my go-to local model.
 
 To see where consolidation stops helping and starts hurting, I ran a controlled 400-trial benchmark on MindRoom's GitHub toolkit: the same 20 GitHub tasks across four consumer-scale open-weight models (local `inkling-2:mini` plus `qwen3.5-9b`, `gemma-4-26b`, and `gemma-4-31b` via OpenRouter) and `gpt-5-mini` as a stronger hosted reference, tested against four schema shapes covering the exact same 39 operations.[^github-eval]
 
