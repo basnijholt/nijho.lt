@@ -63,7 +63,7 @@ function ensureLegendStyles() {
       font-weight: 600;
     }
     .pl-pill.is-dim {
-      opacity: 0.42;
+      opacity: 0.62;
     }
     .pl-swatch {
       width: 9px;
@@ -575,7 +575,7 @@ export default {
               textAnchor: "middle",
               fontWeight: 700,
               fontSize: 11.5,
-              fill: COLORS[singleModel],
+              fill: "currentColor",
               stroke: "var(--bg, var(--mr-bg, #ffffff))",
               strokeWidth: 4,
               paintOrder: "stroke",
@@ -591,7 +591,7 @@ export default {
               textAnchor: "middle",
               fontWeight: 700,
               fontSize: 12,
-              fill: "#16a34a",
+              fill: "currentColor",
               stroke: "var(--bg, var(--mr-bg, #ffffff))",
               strokeWidth: 4,
               paintOrder: "stroke",
@@ -677,7 +677,7 @@ export default {
               dy: -7,
               fontSize: 11.5,
               fontWeight: (d) => (d.arm === "5 fns" || d.arm === "39 fns" ? 700 : 500),
-              fill: (d) => (d.arm === "5 fns" ? "#16a34a" : d.arm === "39 fns" ? "#ef4444" : "currentColor"),
+              fill: "currentColor",
             }),
             Plot.ruleY([0]),
           ],

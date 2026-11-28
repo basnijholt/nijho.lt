@@ -130,7 +130,7 @@
         gap: 0.3rem;
         transition: opacity 0.3s ease;
       }
-      .td-leg-item.gone { opacity: 0.38; text-decoration: line-through; }
+      .td-leg-item.gone { opacity: 0.65; text-decoration: line-through; }
       .td-dot {
         width: 8px;
         height: 8px;

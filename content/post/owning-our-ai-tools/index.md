@@ -2,7 +2,7 @@
 title: "Designing functions for AI isn't the same as designing them for humans 🔧"
 subtitle: >-
   Wrapping a REST API into an MCP server one endpoint at a time wastes tokens on every turn.
-  Redesigning 155 toolkits in MindRoom cut 729 functions down to 298, halved the schema size, and matched or improved tool-calling performance without dropping features.
+  Redesigning 155 toolkits in MindRoom cut 729 functions down to 298, halved the schema size, and matched or improved tool-calling performance across the tested tasks.
 summary: >-
   After deleting Agno and redesigning all 155 built-in toolkits in MindRoom, I cut 729 default functions down to 298 and halved the total schema size.
   I learned why it pays to separate reads from writes and test schemas on small local models.
@@ -69,7 +69,7 @@ Once MindRoom owned the files, I could redesign the whole catalog around that le
 ## Shrink tool counts, then split reads from writes
 
 Before the rewrite, MindRoom's toolkits looked just like auto-converted REST APIs, with services like GitHub, Gmail, and Docker exposing twenty to forty separate functions each.
-Grouping related verbs under an `action=` parameter cut default functions across all 155 toolkits from 729 down to 298 and {{< tooltip text="138,470 to 69,233 o200k_base tokens (-50.0%) in compact JSON across all built-in toolkits in schemas.json." >}}halved total schema size{{< /tooltip >}} without dropping features.[^catalog-numbers]
+Grouping related verbs under an `action=` parameter cut default functions across all 155 toolkits from 729 down to 298 and {{< tooltip text="138,470 to 69,233 o200k_base tokens (-50.0%) in compact JSON across all built-in toolkits in schemas.json." >}}halved total schema size{{< /tooltip >}}, keeping operations like all 39 GitHub actions intact.[^catalog-numbers]
 Often the consolidated tools ended up with cleaner parameters and more consistent validation than the wrappers they replaced.
 
 {{< plot name="catalogReduction" caption="Schema token reduction across major MindRoom toolkits from Nov 24 to Nov 27 (o200k_base tokens, compact JSON). Labels show function counts before and after plus percentage drops. Hover for exact values." >}}

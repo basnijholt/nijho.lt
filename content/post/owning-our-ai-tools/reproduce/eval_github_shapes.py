@@ -477,18 +477,32 @@ def main() -> None:
     ap.add_argument("--out", default=None, help="Output JSON path")
     ap.add_argument("--out-csv", default=None, help="Output CSV path")
     args = ap.parse_args()
+    all_models = ("inkling", "qwen9b", "gemma26b", "gemma31b", "gpt5mini")
+    selected = [m.strip() for m in args.models.split(",") if m.strip()]
+    is_subset = set(selected) != set(all_models)
     benchmark_json = Path("results/github_shapes_results.json")
     benchmark_csv = Path("results/github_shapes_trials.csv")
     if args.out is None:
-        args.out = "results/smoke_results.json" if args.smoke else benchmark_json
+        if args.smoke:
+            args.out = "results/smoke_results.json"
+        elif is_subset:
+            args.out = "results/subset_results.json"
+        else:
+            args.out = benchmark_json
     if args.out_csv is None:
-        args.out_csv = "results/smoke_trials.csv" if args.smoke else benchmark_csv
-    if args.smoke:
+        if args.smoke:
+            args.out_csv = "results/smoke_trials.csv"
+        elif is_subset:
+            args.out_csv = "results/subset_trials.csv"
+        else:
+            args.out_csv = benchmark_csv
+    if args.smoke or is_subset:
         bundle = Path(__file__).resolve().parent
         protected = {(bundle / path).resolve() for path in (benchmark_json, benchmark_csv)}
         for output in (args.out, args.out_csv):
             if output and Path(output).resolve() in protected:
-                ap.error("--smoke cannot overwrite bundled benchmark results")
+                mode = "--smoke" if args.smoke else "partial --models"
+                ap.error(f"{mode} runs cannot overwrite bundled benchmark results")
     REPO = str(Path(args.repo).expanduser())
 
     arms = build_arms()
@@ -507,7 +521,6 @@ def main() -> None:
         "gemma31b": ("google/gemma-4-31b-it", "https://openrouter.ai/api/v1", or_key, "google/gemma-4-31b-it", False, 8),
         "gpt5mini": ("openai/gpt-5-mini", "https://openrouter.ai/api/v1", or_key, "openai/gpt-5-mini", True, 8),
     }
-    selected = [m.strip() for m in args.models.split(",") if m.strip()]
     tasks = TASKS[:1] if args.smoke else TASKS
     arm_names = ["5_fns"] if args.smoke else ["39_fns", "5_fns", "2_fns", "1_fn"]
 
