@@ -211,7 +211,7 @@ At the start of the week, 47 function names collided across the catalog, includi
 Enabling two integrations {{< tooltip text="When two enabled toolkits register functions with the same name, the later one quietly overwrites the earlier one so the model can only call one of them." >}}silently shadowed{{< /tooltip >}} one of them.
 Consolidating the catalog and prefixing integration functions as `<toolkit>_<verb>` took collisions from 47 to zero.[^collisions]
 
-All of those rules now live in [automated CI tests](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/tests/tool_system/test_toolkits.py#L126-L216) and a short [Tool Design Rules](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/AGENTS.md#L59-L70) section in `AGENTS.md`.[^ci-invariants]
+All of those rules now live in [automated CI tests](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/tests/tool_system/test_toolkits.py#L126-L216) and a short [Tool Design Rules](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/AGENTS.md#tool-design-rules) section in `AGENTS.md`.[^ci-invariants]
 A pull request can't merge if it adds a duplicate function name, an unprefixed integration function, or a mutating default action.
 
 ## Prompt caching doesn't make input tokens free
@@ -303,6 +303,6 @@ The catalog measurement scripts and results, the GitHub benchmark script, tasks,
     For `Claude Fable 5.2`, the shares were 28.3% / 24.6% / 7.4% / 39.6%.
     For `Gemini 4 Neon`, the shares were 24.8% / 0.0% / 58.1% / 17.1%.
 
-[^ci-invariants]: [`tests/tool_system/test_toolkits.py`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/tests/tool_system/test_toolkits.py#L126-L216) and [`AGENTS.md`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/AGENTS.md#L59-L70) Tool Design Rules (PRs [#4464](https://github.com/mindroom-ai/mindroom/pull/4464), [#4473](https://github.com/mindroom-ai/mindroom/pull/4473), and [#4477](https://github.com/mindroom-ai/mindroom/pull/4477)).
+[^ci-invariants]: [`tests/tool_system/test_toolkits.py`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/tests/tool_system/test_toolkits.py#L126-L216) and [`AGENTS.md`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/AGENTS.md#tool-design-rules) Tool Design Rules (PRs [#4464](https://github.com/mindroom-ai/mindroom/pull/4464), [#4473](https://github.com/mindroom-ai/mindroom/pull/4473), and [#4477](https://github.com/mindroom-ai/mindroom/pull/4477)).
 
 <script src="tools-demo.js" defer></script>
