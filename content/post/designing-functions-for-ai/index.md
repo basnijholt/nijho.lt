@@ -9,6 +9,10 @@ summary: >-
 date: 2026-11-28
 draft: false
 featured: false
+image:
+  caption: "Designing functions for AI: 39 REST-style GitHub functions (6,670 tokens) vs 5 read/write action= tools (1,658 tokens)"
+  focal_point: ""
+  preview_only: true
 authors:
   - admin
 tags:

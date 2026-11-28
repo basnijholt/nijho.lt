@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1018"/>
+      <stop offset="55%" stop-color="#101826"/>
+      <stop offset="100%" stop-color="#0d1522"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="76%" cy="24%" r="42%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-green" cx="78%" cy="78%" r="42%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background & ambient glows -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow-blue)"/>
+  <rect width="1200" height="630" fill="url(#glow-green)"/>
+
+  <!-- Subtle dot grid on left -->
+  <g fill="#94a3b8" opacity="0.08">
+    <circle cx="44" cy="44" r="1.4"/><circle cx="44" cy="80" r="1.4"/><circle cx="44" cy="116" r="1.4"/><circle cx="44" cy="152" r="1.4"/><circle cx="44" cy="188" r="1.4"/><circle cx="44" cy="224" r="1.4"/><circle cx="44" cy="260" r="1.4"/><circle cx="44" cy="296" r="1.4"/><circle cx="44" cy="332" r="1.4"/><circle cx="44" cy="368" r="1.4"/><circle cx="44" cy="404" r="1.4"/><circle cx="44" cy="440" r="1.4"/><circle cx="44" cy="476" r="1.4"/><circle cx="44" cy="512" r="1.4"/><circle cx="44" cy="548" r="1.4"/><circle cx="44" cy="584" r="1.4"/><circle cx="80" cy="44" r="1.4"/><circle cx="80" cy="80" r="1.4"/><circle cx="80" cy="116" r="1.4"/><circle cx="80" cy="152" r="1.4"/><circle cx="80" cy="188" r="1.4"/><circle cx="80" cy="224" r="1.4"/><circle cx="80" cy="260" r="1.4"/><circle cx="80" cy="296" r="1.4"/><circle cx="80" cy="332" r="1.4"/><circle cx="80" cy="368" r="1.4"/><circle cx="80" cy="404" r="1.4"/><circle cx="80" cy="440" r="1.4"/><circle cx="80" cy="476" r="1.4"/><circle cx="80" cy="512" r="1.4"/><circle cx="80" cy="548" r="1.4"/><circle cx="80" cy="584" r="1.4"/><circle cx="116" cy="44" r="1.4"/><circle cx="116" cy="80" r="1.4"/><circle cx="116" cy="116" r="1.4"/><circle cx="116" cy="152" r="1.4"/><circle cx="116" cy="188" r="1.4"/><circle cx="116" cy="224" r="1.4"/><circle cx="116" cy="260" r="1.4"/><circle cx="116" cy="296" r="1.4"/><circle cx="116" cy="332" r="1.4"/><circle cx="116" cy="368" r="1.4"/><circle cx="116" cy="404" r="1.4"/><circle cx="116" cy="440" r="1.4"/><circle cx="116" cy="476" r="1.4"/><circle cx="116" cy="512" r="1.4"/><circle cx="116" cy="548" r="1.4"/><circle cx="116" cy="584" r="1.4"/><circle cx="152" cy="44" r="1.4"/><circle cx="152" cy="80" r="1.4"/><circle cx="152" cy="116" r="1.4"/><circle cx="152" cy="152" r="1.4"/><circle cx="152" cy="188" r="1.4"/><circle cx="152" cy="224" r="1.4"/><circle cx="152" cy="260" r="1.4"/><circle cx="152" cy="296" r="1.4"/><circle cx="152" cy="332" r="1.4"/><circle cx="152" cy="368" r="1.4"/><circle cx="152" cy="404" r="1.4"/><circle cx="152" cy="440" r="1.4"/><circle cx="152" cy="476" r="1.4"/><circle cx="152" cy="512" r="1.4"/><circle cx="152" cy="548" r="1.4"/><circle cx="152" cy="584" r="1.4"/><circle cx="188" cy="44" r="1.4"/><circle cx="188" cy="80" r="1.4"/><circle cx="188" cy="116" r="1.4"/><circle cx="188" cy="152" r="1.4"/><circle cx="188" cy="188" r="1.4"/><circle cx="188" cy="224" r="1.4"/><circle cx="188" cy="260" r="1.4"/><circle cx="188" cy="296" r="1.4"/><circle cx="188" cy="332" r="1.4"/><circle cx="188" cy="368" r="1.4"/><circle cx="188" cy="404" r="1.4"/><circle cx="188" cy="440" r="1.4"/><circle cx="188" cy="476" r="1.4"/><circle cx="188" cy="512" r="1.4"/><circle cx="188" cy="548" r="1.4"/><circle cx="188" cy="584" r="1.4"/><circle cx="224" cy="44" r="1.4"/><circle cx="224" cy="80" r="1.4"/><circle cx="224" cy="116" r="1.4"/><circle cx="224" cy="152" r="1.4"/><circle cx="224" cy="188" r="1.4"/><circle cx="224" cy="224" r="1.4"/><circle cx="224" cy="260" r="1.4"/><circle cx="224" cy="296" r="1.4"/><circle cx="224" cy="332" r="1.4"/><circle cx="224" cy="368" r="1.4"/><circle cx="224" cy="404" r="1.4"/><circle cx="224" cy="440" r="1.4"/><circle cx="224" cy="476" r="1.4"/><circle cx="224" cy="512" r="1.4"/><circle cx="224" cy="548" r="1.4"/><circle cx="224" cy="584" r="1.4"/><circle cx="260" cy="44" r="1.4"/><circle cx="260" cy="80" r="1.4"/><circle cx="260" cy="116" r="1.4"/><circle cx="260" cy="152" r="1.4"/><circle cx="260" cy="188" r="1.4"/><circle cx="260" cy="224" r="1.4"/><circle cx="260" cy="260" r="1.4"/><circle cx="260" cy="296" r="1.4"/><circle cx="260" cy="332" r="1.4"/><circle cx="260" cy="368" r="1.4"/><circle cx="260" cy="404" r="1.4"/><circle cx="260" cy="440" r="1.4"/><circle cx="260" cy="476" r="1.4"/><circle cx="260" cy="512" r="1.4"/><circle cx="260" cy="548" r="1.4"/><circle cx="260" cy="584" r="1.4"/><circle cx="296" cy="44" r="1.4"/><circle cx="296" cy="80" r="1.4"/><circle cx="296" cy="116" r="1.4"/><circle cx="296" cy="152" r="1.4"/><circle cx="296" cy="188" r="1.4"/><circle cx="296" cy="224" r="1.4"/><circle cx="296" cy="260" r="1.4"/><circle cx="296" cy="296" r="1.4"/><circle cx="296" cy="332" r="1.4"/><circle cx="296" cy="368" r="1.4"/><circle cx="296" cy="404" r="1.4"/><circle cx="296" cy="440" r="1.4"/><circle cx="296" cy="476" r="1.4"/><circle cx="296" cy="512" r="1.4"/><circle cx="296" cy="548" r="1.4"/><circle cx="296" cy="584" r="1.4"/><circle cx="332" cy="44" r="1.4"/><circle cx="332" cy="80" r="1.4"/><circle cx="332" cy="116" r="1.4"/><circle cx="332" cy="152" r="1.4"/><circle cx="332" cy="188" r="1.4"/><circle cx="332" cy="224" r="1.4"/><circle cx="332" cy="260" r="1.4"/><circle cx="332" cy="296" r="1.4"/><circle cx="332" cy="332" r="1.4"/><circle cx="332" cy="368" r="1.4"/><circle cx="332" cy="404" r="1.4"/><circle cx="332" cy="440" r="1.4"/><circle cx="332" cy="476" r="1.4"/><circle cx="332" cy="512" r="1.4"/><circle cx="332" cy="548" r="1.4"/><circle cx="332" cy="584" r="1.4"/><circle cx="368" cy="44" r="1.4"/><circle cx="368" cy="80" r="1.4"/><circle cx="368" cy="116" r="1.4"/><circle cx="368" cy="152" r="1.4"/><circle cx="368" cy="188" r="1.4"/><circle cx="368" cy="224" r="1.4"/><circle cx="368" cy="260" r="1.4"/><circle cx="368" cy="296" r="1.4"/><circle cx="368" cy="332" r="1.4"/><circle cx="368" cy="368" r="1.4"/><circle cx="368" cy="404" r="1.4"/><circle cx="368" cy="440" r="1.4"/><circle cx="368" cy="476" r="1.4"/><circle cx="368" cy="512" r="1.4"/><circle cx="368" cy="548" r="1.4"/><circle cx="368" cy="584" r="1.4"/><circle cx="404" cy="44" r="1.4"/><circle cx="404" cy="80" r="1.4"/><circle cx="404" cy="116" r="1.4"/><circle cx="404" cy="152" r="1.4"/><circle cx="404" cy="188" r="1.4"/><circle cx="404" cy="224" r="1.4"/><circle cx="404" cy="260" r="1.4"/><circle cx="404" cy="296" r="1.4"/><circle cx="404" cy="332" r="1.4"/><circle cx="404" cy="368" r="1.4"/><circle cx="404" cy="404" r="1.4"/><circle cx="404" cy="440" r="1.4"/><circle cx="404" cy="476" r="1.4"/><circle cx="404" cy="512" r="1.4"/><circle cx="404" cy="548" r="1.4"/><circle cx="404" cy="584" r="1.4"/><circle cx="440" cy="44" r="1.4"/><circle cx="440" cy="80" r="1.4"/><circle cx="440" cy="116" r="1.4"/><circle cx="440" cy="152" r="1.4"/><circle cx="440" cy="188" r="1.4"/><circle cx="440" cy="224" r="1.4"/><circle cx="440" cy="260" r="1.4"/><circle cx="440" cy="296" r="1.4"/><circle cx="440" cy="332" r="1.4"/><circle cx="440" cy="368" r="1.4"/><circle cx="440" cy="404" r="1.4"/><circle cx="440" cy="440" r="1.4"/><circle cx="440" cy="476" r="1.4"/><circle cx="440" cy="512" r="1.4"/><circle cx="440" cy="548" r="1.4"/><circle cx="440" cy="584" r="1.4"/><circle cx="476" cy="44" r="1.4"/><circle cx="476" cy="80" r="1.4"/><circle cx="476" cy="116" r="1.4"/><circle cx="476" cy="152" r="1.4"/><circle cx="476" cy="188" r="1.4"/><circle cx="476" cy="224" r="1.4"/><circle cx="476" cy="260" r="1.4"/><circle cx="476" cy="296" r="1.4"/><circle cx="476" cy="332" r="1.4"/><circle cx="476" cy="368" r="1.4"/><circle cx="476" cy="404" r="1.4"/><circle cx="476" cy="440" r="1.4"/><circle cx="476" cy="476" r="1.4"/><circle cx="476" cy="512" r="1.4"/><circle cx="476" cy="548" r="1.4"/><circle cx="476" cy="584" r="1.4"/><circle cx="512" cy="44" r="1.4"/><circle cx="512" cy="80" r="1.4"/><circle cx="512" cy="116" r="1.4"/><circle cx="512" cy="152" r="1.4"/><circle cx="512" cy="188" r="1.4"/><circle cx="512" cy="224" r="1.4"/><circle cx="512" cy="260" r="1.4"/><circle cx="512" cy="296" r="1.4"/><circle cx="512" cy="332" r="1.4"/><circle cx="512" cy="368" r="1.4"/><circle cx="512" cy="404" r="1.4"/><circle cx="512" cy="440" r="1.4"/><circle cx="512" cy="476" r="1.4"/><circle cx="512" cy="512" r="1.4"/><circle cx="512" cy="548" r="1.4"/><circle cx="512" cy="584" r="1.4"/><circle cx="548" cy="44" r="1.4"/><circle cx="548" cy="80" r="1.4"/><circle cx="548" cy="116" r="1.4"/><circle cx="548" cy="152" r="1.4"/><circle cx="548" cy="188" r="1.4"/><circle cx="548" cy="224" r="1.4"/><circle cx="548" cy="260" r="1.4"/><circle cx="548" cy="296" r="1.4"/><circle cx="548" cy="332" r="1.4"/><circle cx="548" cy="368" r="1.4"/><circle cx="548" cy="404" r="1.4"/><circle cx="548" cy="440" r="1.4"/><circle cx="548" cy="476" r="1.4"/><circle cx="548" cy="512" r="1.4"/><circle cx="548" cy="548" r="1.4"/><circle cx="548" cy="584" r="1.4"/><circle cx="584" cy="44" r="1.4"/><circle cx="584" cy="80" r="1.4"/><circle cx="584" cy="116" r="1.4"/><circle cx="584" cy="152" r="1.4"/><circle cx="584" cy="188" r="1.4"/><circle cx="584" cy="224" r="1.4"/><circle cx="584" cy="260" r="1.4"/><circle cx="584" cy="296" r="1.4"/><circle cx="584" cy="332" r="1.4"/><circle cx="584" cy="368" r="1.4"/><circle cx="584" cy="404" r="1.4"/><circle cx="584" cy="440" r="1.4"/><circle cx="584" cy="476" r="1.4"/><circle cx="584" cy="512" r="1.4"/><circle cx="584" cy="548" r="1.4"/><circle cx="584" cy="584" r="1.4"/>
+  </g>
+
+  <!-- Left column: Editorial Typography -->
+  <rect x="64" y="64" width="44" height="4" rx="2" fill="url(#accent-line)"/>
+  <text x="122" y="71" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" letter-spacing="0.14em" fill="#94a3b8">NIJHO.LT</text>
+
+  <text x="64" y="158" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">Designing functions</text>
+  <text x="64" y="216" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc"><tspan fill="#60a5fa">for AI</tspan> isn't the same</text>
+  <text x="64" y="274" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">as designing them</text>
+  <text x="64" y="332" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">for humans</text>
+
+  <text x="64" y="390" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#94a3b8">Group related actions, split reads from writes,</text>
+  <text x="64" y="420" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="20" fill="#94a3b8">and test schemas on small local models.</text>
+
+  <!-- Bottom-left key metrics strip -->
+  <g transform="translate(64, 488)">
+    <rect x="0" y="0" width="150" height="78" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="18" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" fill="#f8fafc">729 → 298</text>
+    <text x="18" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">default functions</text>
+
+    <rect x="166" y="0" width="150" height="78" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="184" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" fill="#4ade80">-50%</text>
+    <text x="184" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">schema tokens</text>
+
+    <rect x="332" y="0" width="158" height="78" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="350" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" fill="#60a5fa">93 / 100</text>
+    <text x="350" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">accuracy matched</text>
+  </g>
+
+  <!-- Right column: Before -> After GitHub visual (true proportional scale) -->
+  <!-- BEFORE card -->
+  <rect x="626" y="62" width="504" height="226" rx="14" fill="#151d29" stroke="#334155" stroke-width="1.5"/>
+  <text x="650" y="95" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#e2e8f0">Before: 1 function per REST endpoint</text>
+  <rect x="944" y="76" width="162" height="26" rx="13" fill="#ef4444" fill-opacity="0.18" stroke="#f87171" stroke-opacity="0.5"/>
+  <text x="1025" y="93.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#fca5a5">39 fns · 6,670 tok</text>
+  <text x="650" y="117" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8">Each block is one GitHub function, drawn to token scale</text>
+  <rect x="650" y="132" width="456" height="20" rx="4" fill="#1e293b" opacity="0.7"/>
+    <rect x="650.0" y="133" width="46.8" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="699.8" y="133" width="29.6" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="732.4" y="133" width="29.6" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="764.9" y="133" width="58.2" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="826.2" y="133" width="32.3" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="861.5" y="133" width="33.5" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="898.0" y="133" width="38.3" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="939.3" y="133" width="34.4" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="976.7" y="133" width="50.2" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="1029.9" y="133" width="76.1" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+  <rect x="650" y="159" width="456" height="20" rx="4" fill="#1e293b" opacity="0.7"/>
+    <rect x="650.0" y="160" width="19.9" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="672.9" y="160" width="57.6" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="733.5" y="160" width="26.6" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="763.1" y="160" width="27.1" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="793.2" y="160" width="27.1" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="823.2" y="160" width="27.5" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="853.7" y="160" width="26.1" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="882.9" y="160" width="39.4" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="925.3" y="160" width="40.6" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="968.9" y="160" width="32.6" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="1004.4" y="160" width="49.1" height="18" rx="3" fill="#3b82f6" fill-opacity="0.34" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="1"/>
+  <rect x="650" y="186" width="456" height="20" rx="4" fill="#1e293b" opacity="0.7"/>
+    <rect x="650.0" y="187" width="45.9" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="698.9" y="187" width="28.4" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="730.3" y="187" width="38.3" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="771.6" y="187" width="33.0" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="807.6" y="187" width="46.5" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="857.1" y="187" width="52.0" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="912.2" y="187" width="47.0" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+  <rect x="650" y="213" width="456" height="20" rx="4" fill="#1e293b" opacity="0.7"/>
+    <rect x="650.0" y="214" width="35.5" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="688.5" y="214" width="39.0" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="730.5" y="214" width="34.9" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="768.4" y="214" width="28.9" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="800.3" y="214" width="29.6" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="832.8" y="214" width="36.9" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="872.8" y="214" width="36.2" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+  <rect x="650" y="240" width="456" height="20" rx="4" fill="#1e293b" opacity="0.7"/>
+    <rect x="650.0" y="241" width="60.5" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="713.5" y="241" width="55.7" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="772.2" y="241" width="37.4" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+    <rect x="812.6" y="241" width="49.5" height="18" rx="3" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-opacity="0.72" stroke-width="1"/>
+
+  <!-- Transition arrow + pill -->
+  <line x1="878" y1="288" x2="878" y2="338" stroke="#4ade80" stroke-width="2.5"/>
+  <polygon points="870,332 886,332 878,345" fill="#4ade80"/>
+  <rect x="736" y="297" width="284" height="28" rx="14" fill="#0f291e" stroke="#4ade80" stroke-width="1.3"/>
+  <text x="878" y="315.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#86efac">Same 39 actions · 75% fewer tokens</text>
+
+  <!-- AFTER card -->
+  <rect x="626" y="348" width="504" height="236" rx="14" fill="#151d29" stroke="#22c55e" stroke-opacity="0.65" stroke-width="1.6"/>
+  <text x="650" y="381" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#f8fafc">After: 5 read/write action= tools</text>
+  <rect x="950" y="362" width="156" height="26" rx="13" fill="#22c55e" fill-opacity="0.18" stroke="#4ade80" stroke-opacity="0.55"/>
+  <text x="1028" y="379.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#86efac">5 fns · 1,658 tok</text>
+  <rect x="650" y="408" width="456" height="21" rx="4" fill="#1e293b" opacity="0.65"/>
+    <rect x="650" y="409" width="101.3" height="19" rx="3.5" fill="#3b82f6" fill-opacity="0.45" stroke="#60a5fa" stroke-width="1.2"/>
+    <text x="766" y="422.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#dbeafe">github_read_issues_prs</text>
+    <text x="1100" y="422.5" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">442 tok</text>
+  <rect x="650" y="435" width="456" height="21" rx="4" fill="#1e293b" opacity="0.65"/>
+    <rect x="650" y="436" width="83.5" height="19" rx="3.5" fill="#3b82f6" fill-opacity="0.45" stroke="#60a5fa" stroke-width="1.2"/>
+    <text x="766" y="449.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#dbeafe">github_read_repo</text>
+    <text x="1100" y="449.5" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">364 tok</text>
+    <line x1="650" y1="471" x2="1106" y2="471" stroke="#f87171" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <rect x="790" y="460" width="176" height="21" rx="4" fill="#151d29"/>
+    <text x="878" y="474.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.08em" fill="#f87171">PERMISSION BOUNDARY</text>
+  <rect x="650" y="486" width="456" height="21" rx="4" fill="#1e293b" opacity="0.65"/>
+    <rect x="650" y="487" width="71.1" height="19" rx="3.5" fill="#22c55e" fill-opacity="0.42" stroke="#4ade80" stroke-width="1.2"/>
+    <text x="766" y="500.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#dcfce7">github_write_pr</text>
+    <text x="1100" y="500.5" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">310 tok</text>
+  <rect x="650" y="513" width="456" height="21" rx="4" fill="#1e293b" opacity="0.65"/>
+    <rect x="650" y="514" width="69.0" height="19" rx="3.5" fill="#22c55e" fill-opacity="0.42" stroke="#4ade80" stroke-width="1.2"/>
+    <text x="766" y="527.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#dcfce7">github_write_repo</text>
+    <text x="1100" y="527.5" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">301 tok</text>
+  <rect x="650" y="540" width="456" height="21" rx="4" fill="#1e293b" opacity="0.65"/>
+    <rect x="650" y="541" width="55.9" height="19" rx="3.5" fill="#22c55e" fill-opacity="0.42" stroke="#4ade80" stroke-width="1.2"/>
+    <text x="766" y="554.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#dcfce7">github_write_issues</text>
+    <text x="1100" y="554.5" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">244 tok</text>
+</svg>
