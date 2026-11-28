@@ -239,6 +239,9 @@ If someone has an approval rule on an old write function like `slack_post`, upgr
 So MindRoom carries a {{< tooltip text="Refusing to start with an explicit error when configuration is ambiguous or outdated, rather than silently continuing with weaker permissions." >}}fail-closed{{< /tooltip >}} [rename table](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/config/retired_tool_renames.py#L1070) that rejects retired tool names in approval configs at startup and prints the replacement name.[^collisions]
 That migration layer is extra code I wouldn't need if I'd never changed the names.
 
+More broadly, I worry a lot less about breaking config compatibility than I used to, because I don't expect a human to do the upgrade by hand anyway.
+An agent runs the upgrade, and because MindRoom ships with [`mindroom config validate`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/cli/config.py#L912-L919) and [`mindroom doctor`](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/cli/doctor.py#L72) ([CLI docs](https://docs.mindroom.chat/cli/)), the error messages point straight at the fix and the user probably never even notices.
+
 And I measured tokens across all 155 toolkits, not live accuracy across all 155.
 I tested accuracy on GitHub (400 trials), the search and web consolidation (128 trials), and the `anyOf` change (80 trials), not every integration in the catalog.
 
