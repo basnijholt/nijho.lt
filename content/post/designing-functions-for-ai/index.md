@@ -230,8 +230,8 @@ Those "cheap" cache reads alone added up to 25% to 40% of the bill across models
 And that's in a harness that goes to great lengths to keep the prompt cache warm: MindRoom [holds the system prompt prefix fixed](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/providers/pipeline/prompt_hold.py) even when the prompt or memory changes (injecting only a diff later in the thread), and [reuses the warm cached prefix during compaction](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/history/summary_fork.py), which many open-source harnesses don't do.
 
 That doesn't mean smaller schemas will cut your whole bill in half.
-In long coding threads (my median request size over that week was nearly 100k tokens), conversation history and tool outputs make up most of that cached prefix, so trimming a few thousand schema tokens is a small slice of the total.
-It matters far more on short-to-medium loops, fresh subagents, cold cache writes, and local models where every extra thousand tokens slows down {{< tooltip text="The forward pass where a model processes all input tokens (prompt, schemas, and history) before generating the first output token. On local GPUs, prefill latency grows directly with input length." >}}prefill{{< /tooltip >}} directly.
+In long coding threads (my median request size over that week was nearly 100k tokens), conversation history and tool outputs make up most of that cached prefix, so trimming a few thousand schema tokens is a small percentage of that thread's total cost, even though you still pay the cache-read fee for those schemas on every single turn.
+As a share of the bill, smaller schemas make the biggest difference on shorter loops, fresh subagents, cold cache writes, and local models where every extra thousand tokens slows down {{< tooltip text="The forward pass where a model processes all input tokens (prompt, schemas, and history) before generating the first output token. On local GPUs, prefill latency grows directly with input length." >}}prefill{{< /tooltip >}} directly.
 
 ## What owning 155 toolkits costs
 
