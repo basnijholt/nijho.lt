@@ -10,6 +10,7 @@ The benchmark calls OpenAI-compatible `/chat/completions` endpoints directly to 
 - `measure_catalog.py`: reads `mindroom-ai/mindroom` directly via `git show` at the exact before/after commits and reproduces the schema and agent-fixture measurements in `results/catalog_metrics.json`.
 - `eval_github_shapes.py`: runs the controlled 400-trial GitHub schema-shape experiment (20 tasks x 4 schema shapes covering the same 39 operations x 5 models, temperature 0 where supported) and writes per-trial JSON and CSV outputs.
 - `summarize_results.py`: checks and summarizes the bundled catalog measurements, GitHub trials, and spend shares.
+- `make_social_card.py` and `social-card.svg`: source generator and vector source for `../featured.png` (2400x1260 OpenGraph / social preview card, rasterized via `rsvg-convert`).
 - `results/catalog_metrics.json`: measured MindRoom catalog, per-toolkit, isolated PR `#4432` `anyOf`, and `agent_anthropic.json` fixture counts (`o200k_base` tokens, compact JSON).
 - `results/github_shapes_results.json` and `results/github_shapes_trials.csv`: all 400 trial rows from the GitHub schema-shape benchmark (model, arm, task, pass/fail, failure reason, prompt/completion tokens, latency).
 - `results/spend_breakdown_shares.json`: aggregate 7-day spend and token percentage shares across 345,924 OpenRouter-priced MindRoom requests (Nov 20 to 27, 2026) valued at published OpenRouter `/api/v1/models` list prices.
