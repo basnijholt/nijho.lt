@@ -46,15 +46,65 @@ For a lot of people, {{< tooltip text="The host program wrapping a model API: it
 Really, all the magic is in the models.
 
 Every request an agent sends to an AI API is mostly freeform natural language text, plus a block of structured data.
-That structured data is a list of {{< tooltip text="JSON descriptions of each tool's name, purpose, argument names, and argument types so the model knows what it can call." >}}tool schemas{{< /tooltip >}} describing every tool the model is allowed to call.
-When the model wants to use one, it replies with the tool name and arguments, and the harness executes the code on your own machine and sends the result back.
+That structured data is a list of {{< tooltip text="JSON descriptions of each tool's name, purpose, argument names, and argument types so the model knows what it can call." >}}tool schemas{{< /tooltip >}} describing every tool the model is allowed to call, from basics like reading a file (`read_file(path)`) or running a shell command (`bash(command)`) to integrations like GitHub or email.
+When the model wants to use one, it replies with the tool name and arguments (for example `bash` with `ls data/`), and the harness runs the code on your own machine and sends the result back.
 Any AI harness is just that loop: hand the model a prompt and tool schemas, run the tools it asks for, and repeat.
+
+<figure class="harness-diagram" style="max-width: 460px; margin: 2rem auto;">
+<svg viewBox="0 0 380 470" role="img" aria-label="One request holds the system prompt, the tool definitions, and the conversation so far. The model answers with a tool call, the harness runs it, adds the result to the conversation, and sends the whole request again." style="width: 100%; height: auto; font-family: system-ui, sans-serif;">
+<defs><marker id="harness-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+<rect x="10" y="10" width="250" height="210" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+<text x="22" y="32" font-size="14" font-weight="700" fill="currentColor">One request to the model</text>
+<rect x="22" y="44" width="226" height="48" rx="6" fill="#97bbf5" fill-opacity="0.45"/>
+<text x="34" y="64" font-size="13" font-weight="600" fill="currentColor">System prompt</text>
+<text x="34" y="81" font-size="11" fill="currentColor" fill-opacity="0.8">who the agent is, how it should work</text>
+<rect x="22" y="100" width="226" height="48" rx="6" fill="#97bbf5" fill-opacity="0.45"/>
+<text x="34" y="120" font-size="13" font-weight="600" fill="currentColor">Tool definitions</text>
+<text x="34" y="137" font-size="11" fill="currentColor" fill-opacity="0.8">name, description, and arguments</text>
+<rect x="22" y="156" width="226" height="52" rx="6" fill="#4269d0" fill-opacity="0.35"/>
+<text x="34" y="177" font-size="13" font-weight="600" fill="currentColor">Conversation so far</text>
+<text x="34" y="194" font-size="11" fill="currentColor" fill-opacity="0.8">the task, every tool call, every result</text>
+<path d="M268 46 h6 v100 h-6" fill="none" stroke="currentColor" stroke-opacity="0.6"/>
+<text x="281" y="88" font-size="11" fill="currentColor">the same on</text>
+<text x="281" y="102" font-size="11" fill="currentColor">every request</text>
+<path d="M268 158 h6 v48 h-6" fill="none" stroke="currentColor" stroke-opacity="0.6"/>
+<text x="281" y="170" font-size="11" fill="currentColor">grows with</text>
+<text x="281" y="184" font-size="11" fill="currentColor">every step</text>
+<line x1="135" y1="220" x2="135" y2="246" stroke="currentColor" marker-end="url(#harness-arrow)"/>
+<rect x="85" y="250" width="100" height="40" rx="20" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.45"/>
+<text x="135" y="275" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">Model</text>
+<line x1="186" y1="270" x2="214" y2="270" stroke="currentColor" stroke-opacity="0.6" marker-end="url(#harness-arrow)"/>
+<text x="220" y="274" font-size="11" fill="currentColor" fill-opacity="0.8">or a final answer</text>
+<line x1="135" y1="290" x2="135" y2="318" stroke="currentColor" marker-end="url(#harness-arrow)"/>
+<rect x="35" y="322" width="200" height="46" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+<text x="47" y="341" font-size="13" font-weight="600" fill="currentColor">A tool call</text>
+<text x="47" y="358" font-size="11" fill="currentColor" fill-opacity="0.8" font-family="ui-monospace, monospace">Bash: ls data/</text>
+<line x1="135" y1="368" x2="135" y2="394" stroke="currentColor" marker-end="url(#harness-arrow)"/>
+<rect x="35" y="398" width="200" height="46" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+<text x="47" y="417" font-size="13" font-weight="600" fill="currentColor">The harness runs it</text>
+<text x="47" y="434" font-size="11" fill="currentColor" fill-opacity="0.8">and adds the result</text>
+<path d="M235 421 H355 V199 H264" fill="none" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#harness-arrow)"/>
+<text x="347" y="300" font-size="11" fill="currentColor" text-anchor="middle" transform="rotate(-90 347 300)">sent again, all of it</text>
+</svg>
+<figcaption>What an AI harness sends on every step. The light parts are the same every time, and only the conversation grows.</figcaption>
+</figure>
 
 Because those schemas travel along with the conversation on every turn, their shape has a direct cost.
 If you define tools the way you'd write normal Python functions or wrap a REST API into MCP, you end up very verbose.
 For email alone, you might expose separate functions like `read_email`, `write_email`, `save_draft`, `star_email`, and `archive_email`.
 Every one of those functions repeats shared arguments like `to`, `message_id`, or `subject`, burning {{< tooltip text="Chunks of text a model reads and writes, about three quarters of a word each. Providers count them on every turn." >}}tokens{{< /tooltip >}} on every turn.
 Instead, you can describe the same capability as one `email(action, to, message_id, subject, ...)` tool where `action` is `read`, `write`, `draft`, `star`, or `archive`, and pay for the shared arguments once.
+
+### Why a shell tool alone isn't enough
+
+A common reaction here is that once you give an agent a shell tool, you have all the harness you really need.
+For pure coding tasks, that's often true, and in [my tests on native harness tools]({{< ref "/post/native-harness-tools" >}}) a single-shell minimal agent used far fewer tokens than a full toolset.
+It stops being enough as soon as you care about permissions and authentication.
+
+Once you hand an agent a shell, it's very hard to say "you can read my email, but you need my approval before sending an email."
+You can try to enforce that with narrow {{< tooltip text="Fine-grained permission flags attached to an API token or OAuth grant (for example gmail.readonly vs gmail.send) that restrict which endpoints a credential can call." >}}API scopes{{< /tooltip >}}, which gets messy fast across dozens of services.
+Authentication is also painful from a shell: you can share a raw API token with your AI, though that's not as nice (or as safe) as signing in once with {{< tooltip text="Single Sign-On: logging in once through a provider like Google or Microsoft so the harness manages OAuth tokens behind the scenes instead of pasting raw API keys into an agent's shell." >}}SSO{{< /tooltip >}} and letting the harness hold the credentials while gating individual tools.
+That's why dedicated tool schemas still matter, and why their design matters.
 
 ## Why deleting Agno unlocked the redesign
 
@@ -63,7 +113,7 @@ By late October I'd already replaced Agno's runtime after adding 126 workarounds
 
 With today's models, writing thin API wrappers yourself is straightforward because popular APIs show up all over the training data.
 Owning all {{< tooltip text="160 built-in toolkits before the pass; five overlapping ones (confluence, jira, dynamic_workflow, python, web_browser_tools) were merged or retired, leaving 155." >}}155 toolkits{{< /tooltip >}} also meant I was no longer stuck with Agno's one-function-per-endpoint layout.
-In [my tests on native harness tools]({{< ref "/post/native-harness-tools" >}}), frontier models didn't care much whether tool names matched what they were trained on, while fixed per-request tokens mattered a lot.
+In those same native-harness tests, frontier models didn't care much whether tool names matched what they were trained on, while fixed per-request tokens mattered a lot.
 Once MindRoom owned the files, I could redesign the whole catalog around that lesson.
 
 ## Shrink tool counts, then split reads from writes
