@@ -223,6 +223,7 @@ I checked my own MindRoom usage over the past seven days across {{< tooltip text
 
 Across all models combined, 91.8% of all tokens were cache reads, and yet input and cache tokens still accounted for 81% of total spend while output was only 19%.
 Those "cheap" cache reads alone added up to 25% to 40% of the bill across models, and 74% to 87% once you include cache writes for GPT-6.2 Sol, GPT-6.2 Astra, and Claude Opus 5.5.
+And that's in a harness that goes to great lengths to keep the prompt cache warm: MindRoom [holds the system prompt prefix fixed](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/providers/pipeline/prompt_hold.py) even when the prompt or memory changes (injecting only a diff later in the thread), and [reuses the warm cached prefix during compaction](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/history/summary_fork.py), which many open-source harnesses don't do.
 
 That doesn't mean smaller schemas will cut your whole bill in half.
 In long coding threads (my median request size over that week was nearly 100k tokens), conversation history and tool outputs make up most of that cached prefix, so trimming a few thousand schema tokens is a small slice of the total.
