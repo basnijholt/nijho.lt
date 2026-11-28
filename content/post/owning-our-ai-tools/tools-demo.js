@@ -62,6 +62,9 @@
       }
       .td-ctrl {
         appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
         border: 1px solid var(--mr-border, var(--line, #cbd5e1));
         background: var(--mr-bg, var(--bg, #ffffff));
         color: var(--mr-text, var(--text, #1e293b));
@@ -70,6 +73,12 @@
         font: inherit;
         font-size: 0.76rem;
         cursor: pointer;
+      }
+      .td-ico {
+        width: 11px;
+        height: 11px;
+        flex: none;
+        display: block;
       }
       .td-ctrl:hover { border-color: var(--mr-accent, var(--accent, #3b82f6)); }
       .td-caption {
@@ -485,6 +494,15 @@
     }).join("");
   }
 
+  const ICONS = {
+    pause:
+      '<svg class="td-ico" viewBox="0 0 16 16" aria-hidden="true" style="fill:currentColor"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>',
+    play:
+      '<svg class="td-ico" viewBox="0 0 16 16" aria-hidden="true" style="fill:currentColor"><path d="M4 2.75a.75.75 0 0 1 1.14-.64l8.25 5.25a.75.75 0 0 1 0 1.28l-8.25 5.25A.75.75 0 0 1 4 13.25V2.75z"/></svg>',
+    replay:
+      '<svg class="td-ico" viewBox="0 0 16 16" aria-hidden="true" style="fill:none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.4-3.55L2.5 6.1"/><path d="M2.5 2.7v3.4h3.4"/></svg>',
+  };
+
   function mountShrinker(el) {
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let idx = 0;
@@ -496,8 +514,8 @@
         <div class="td-top">
           <div class="td-steps" data-role="steps"></div>
           <div class="td-controls">
-            <button type="button" class="td-ctrl" data-role="toggle">${playing ? "Pause" : "Play"}</button>
-            <button type="button" class="td-ctrl" data-role="replay">Replay</button>
+            <button type="button" class="td-ctrl" data-role="toggle">${playing ? ICONS.pause + "<span>Pause</span>" : ICONS.play + "<span>Play</span>"}</button>
+            <button type="button" class="td-ctrl" data-role="replay">${ICONS.replay}<span>Replay</span></button>
           </div>
         </div>
         <p class="td-caption" data-role="caption"></p>
@@ -599,10 +617,14 @@
       }, delay);
     }
 
+    function setToggle(isPlaying) {
+      toggleBtn.innerHTML = (isPlaying ? ICONS.pause : ICONS.play) + (isPlaying ? "<span>Pause</span>" : "<span>Play</span>");
+    }
+
     function stop() {
       playing = false;
       clearTimeout(timer);
-      toggleBtn.textContent = "Play";
+      setToggle(false);
     }
 
     toggleBtn.addEventListener("click", () => {
@@ -610,14 +632,14 @@
         stop();
       } else {
         playing = true;
-        toggleBtn.textContent = "Pause";
+        setToggle(true);
         schedule();
       }
     });
 
     replayBtn.addEventListener("click", () => {
       playing = true;
-      toggleBtn.textContent = "Pause";
+      setToggle(true);
       render(0);
       schedule();
     });
