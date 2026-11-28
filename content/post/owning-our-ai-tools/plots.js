@@ -433,10 +433,10 @@ export default {
     const mr = narrow ? 16 : 24;
     const ORDER = ["1 fn", "2 fns", "5 fns", "39 fns"];
     const ARMS = [
-      { arm: "1 fn", fns: 1, avgTok: 1649, schemaTok: 1258, maxParams: 42, pass: 79, leaked: 7, missing: 9, passLabel: "79%" },
-      { arm: "2 fns", fns: 2, avgTok: 1751, schemaTok: 1338, maxParams: 28, pass: 83, leaked: 1, missing: 8, passLabel: "83%" },
-      { arm: "5 fns", fns: 5, avgTok: 1971, schemaTok: 1488, maxParams: 15, pass: 93, leaked: 0, missing: 3, passLabel: narrow ? "93%" : "93% avg" },
-      { arm: "39 fns", fns: 39, avgTok: 5710, schemaTok: 4480, maxParams: 10, pass: 93, leaked: 0, missing: 3, passLabel: "93%" },
+      { arm: "1 fn", fns: 1, avgTok: 1649, schemaTok: 1258, maxParams: 42, pass: 79, wrongOp: 5, leaked: 7, missing: 9, passLabel: "79%" },
+      { arm: "2 fns", fns: 2, avgTok: 1751, schemaTok: 1338, maxParams: 28, pass: 83, wrongOp: 8, leaked: 1, missing: 8, passLabel: "83%" },
+      { arm: "5 fns", fns: 5, avgTok: 1971, schemaTok: 1488, maxParams: 15, pass: 93, wrongOp: 4, leaked: 0, missing: 3, passLabel: narrow ? "93%" : "93% avg" },
+      { arm: "39 fns", fns: 39, avgTok: 5710, schemaTok: 4480, maxParams: 10, pass: 93, wrongOp: 4, leaked: 0, missing: 3, passLabel: "93%" },
     ];
     const MODEL_POINTS = [
       { model: "gpt-5-mini", arm: "1 fn", avgTok: 1235, pass: 100, n: "20/20" },
@@ -608,7 +608,7 @@ export default {
                 x: "arm",
                 y: "pass",
                 title: (d) =>
-                  `${d.arm} (5-model avg: ${d.pass}/100)\nSchema: ${d.schemaTok.toLocaleString()} tok (max ${d.maxParams} params/fn)\nAvg prompt: ${d.avgTok.toLocaleString()} tok/call\nLeaked args: ${d.leaked} | Missing args: ${d.missing}`,
+                  `${d.arm} (5-model avg: ${d.pass}/100)\nSchema: ${d.schemaTok.toLocaleString()} tok (max ${d.maxParams} params/fn)\nAvg prompt: ${d.avgTok.toLocaleString()} tok/call\nWrong op: ${d.wrongOp} | Leaked args: ${d.leaked} | Missing args: ${d.missing}`,
               })
             )
           );
@@ -766,7 +766,7 @@ export default {
                 y: "model",
                 x: (d) => (d.x1 + d.x2) / 2,
                 text: (d) => (active ? `${d.pct.toFixed(0)}%` : `${Math.round(d.pct)}%`),
-                fill: (d) => (d.bucket === "Cache write" || d.bucket === "Uncached input" ? "#0f172a" : "#ffffff"),
+                fill: (d) => (d.bucket === "Cache read" ? "#ffffff" : "#0f172a"),
                 fontWeight: 600,
                 fontSize: 11,
               }

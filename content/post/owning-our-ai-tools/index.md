@@ -70,7 +70,7 @@ Once MindRoom owned the files, I could redesign the whole catalog around that le
 
 Before the rewrite, MindRoom's toolkits looked just like auto-converted REST APIs, with services like GitHub, Gmail, and Docker exposing twenty to forty separate functions each.
 Grouping related verbs under an `action=` parameter cut default functions across all 155 toolkits from 729 down to 298 and {{< tooltip text="138,470 to 69,233 o200k_base tokens (-50.0%) in compact JSON across all built-in toolkits in schemas.json." >}}halved total schema size{{< /tooltip >}} without dropping features.[^catalog-numbers]
-Often the consolidated tools ended up with cleaner parameters and consistent validation than the wrappers they replaced.
+Often the consolidated tools ended up with cleaner parameters and more consistent validation than the wrappers they replaced.
 
 {{< plot name="catalogReduction" caption="Schema token reduction across major MindRoom toolkits from Nov 24 to Nov 27 (o200k_base tokens, compact JSON). Labels show function counts before and after plus percentage drops. Hover for exact values." >}}
 
@@ -157,7 +157,7 @@ Whenever a model forgot to pass `action`, it defaulted to posting a message.
 [Making `action` required](https://github.com/mindroom-ai/mindroom/blob/295a31a164c3e1e36b9e168daa5dd13be4a1f63b/src/mindroom/custom_tools/matrix_message.py#L132-L135) prevented accidental sends.[^explicit-action]
 
 **Silent name collisions across toolkits.**
-Before normalizing names, 47 function names collided across the catalog, including `search_web`, `run_sql_query`, `send_email`, and `crawl`.
+At the start of the week, 47 function names collided across the catalog, including `search_web`, `run_sql_query`, `send_email`, and `crawl`.
 Enabling two integrations {{< tooltip text="When two enabled toolkits register functions with the same name, the later one quietly overwrites the earlier one so the model can only call one of them." >}}silently shadowed{{< /tooltip >}} one of them.
 Consolidating the catalog and prefixing integration functions as `<toolkit>_<verb>` took collisions from 47 to zero.[^collisions]
 
