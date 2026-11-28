@@ -1,0 +1,118 @@
+{
+  "commits": {
+    "before": "df7f97a04",
+    "after": "295a31a16",
+    "anyof_pr_4432": "154614019"
+  },
+  "catalog_default": {
+    "before": {
+      "toolkits": 160,
+      "functions": 729,
+      "duplicate_function_names": 47,
+      "anyof_blocks": 1088,
+      "tokens_o200k_base": 138470
+    },
+    "after": {
+      "toolkits": 155,
+      "functions": 298,
+      "duplicate_function_names": 0,
+      "anyof_blocks": 275,
+      "tokens_o200k_base": 69233
+    }
+  },
+  "catalog_all_enabled_after": {
+    "toolkits": 67,
+    "functions": 124,
+    "duplicate_function_names": 0,
+    "anyof_blocks": 128,
+    "tokens_o200k_base": 21824
+  },
+  "anyof_isolated_pr_4432": {
+    "before": {
+      "toolkits": 155,
+      "functions": 315,
+      "duplicate_function_names": 12,
+      "anyof_blocks": 1037,
+      "tokens_o200k_base": 77143
+    },
+    "after": {
+      "toolkits": 155,
+      "functions": 315,
+      "duplicate_function_names": 12,
+      "anyof_blocks": 298,
+      "tokens_o200k_base": 70439
+    }
+  },
+  "agent_anthropic_fixture": {
+    "before": {
+      "system_tokens": 2968,
+      "tool_functions": 23,
+      "tool_schema_tokens": 3909,
+      "fixed_prefix_tokens": 6877
+    },
+    "after": {
+      "system_tokens": 1215,
+      "tool_functions": 9,
+      "tool_schema_tokens": 1740,
+      "fixed_prefix_tokens": 2955
+    }
+  },
+  "per_toolkit": {
+    "github": {
+      "before_fns": 39,
+      "after_fns": 5,
+      "before_tok": 6670,
+      "after_tok": 1658,
+      "delta_pct": -75.1
+    },
+    "gmail": {
+      "before_fns": 26,
+      "after_fns": 5,
+      "before_tok": 4180,
+      "after_tok": 1266,
+      "delta_pct": -69.7
+    },
+    "docker": {
+      "before_fns": 24,
+      "after_fns": 3,
+      "before_tok": 3129,
+      "after_tok": 819,
+      "delta_pct": -73.8
+    },
+    "google_calendar": {
+      "before_fns": 14,
+      "after_fns": 2,
+      "before_tok": 2564,
+      "after_tok": 788,
+      "delta_pct": -69.3
+    },
+    "google_sheets": {
+      "before_fns": 4,
+      "after_fns": 2,
+      "before_tok": 683,
+      "after_tok": 342,
+      "delta_pct": -49.9
+    },
+    "slack": {
+      "before_fns": 9,
+      "after_fns": 3,
+      "before_tok": 2224,
+      "after_tok": 1163,
+      "delta_pct": -47.7
+    },
+    "spotify": {
+      "before_fns": 18,
+      "after_fns": 4,
+      "before_tok": 3123,
+      "after_tok": 820,
+      "delta_pct": -73.7
+    },
+    "microsoft_365_9_toolkits": {
+      "before_fns": 64,
+      "after_fns": 18,
+      "before_tok": 17408,
+      "after_tok": 7168,
+      "delta_pct": -58.8
+    }
+  }
+}
