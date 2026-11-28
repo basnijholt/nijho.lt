@@ -281,7 +281,13 @@
 
     & ol {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-xs);
+    }
+
+    & li {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     & li::marker {

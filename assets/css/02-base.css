@@ -1,4 +1,5 @@
 html {
+  overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 10px);
 }
