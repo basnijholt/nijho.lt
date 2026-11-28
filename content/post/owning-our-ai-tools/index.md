@@ -127,8 +127,8 @@ Often the consolidated tools ended up with cleaner parameters and more consisten
 At first I considered collapsing every toolkit into a single mega-tool, which turned out to be a bad idea.
 
 Permissions and [human approvals](https://docs.mindroom.chat/tool-approval/) live at the function boundary.
-If you want a read-only agent, the cleanest guard isn't a prompt asking it not to write.
-It's never giving it the write function in the first place.
+If you want a read-only agent, you don't want to rely on faith and a prompt asking it not to write.
+You want to enforce it in code by never giving it the write function in the first place.
 When reads and writes share one `action=` tool, a read-only agent still sees every write argument in its schema.
 Your approval layer also has to parse arguments on every call just to tell a lookup from a delete.
 
