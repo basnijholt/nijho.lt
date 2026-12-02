@@ -115,7 +115,7 @@ The obvious approach, which is what MindRoom itself did before this audit, is to
 That saves a few bytes at the front and forces the provider to re-cache 200,000 tokens behind it.
 
 MindRoom now uses [system-prompt holds](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/providers/pipeline/prompt_hold.py) and [frozen `MEMORY.md` snapshots](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/memory/_entrypoint_snapshots.py).
-While a thread's cache is warm, MindRoom keeps sending the original leading system prompt unchanged and appends a compact unified diff after the newest user message.
+While a thread's cache is warm, MindRoom keeps sending the original leading system prompt unchanged and appends a compact unified diff {{< tooltip text="Anthropic only accepts a mid-conversation system message directly after a user message (before the next assistant reply). Placing it before the new user message triggers HTTP 400 on the direct API, and OpenRouter silently downgrades it to plain user text." >}}after the newest user message{{< /tooltip >}}.
 Once the cache goes cold, or if a single diff grows past 8,000 characters, MindRoom drops the hold and starts fresh from the updated prompt.
 
 I tested whether Claude Opus obeys instructions tucked into a tail diff across 15 consecutive `AGENTS.md` edits (16 rule states including three reverts) over three threads, plus a stress test adding one rule per turn with deletions every fourth turn, and dedicated `MEMORY.md` edit and deletion tests.
