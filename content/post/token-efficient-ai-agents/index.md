@@ -37,7 +37,20 @@ Last week I wrote about cutting MindRoom's static tool-schema overhead in half i
 Tool schemas are only Layer 0.
 Once a conversation is running, token efficiency becomes a dynamic systems problem across four runtime layers: freezing the prefix, pruning on a clock, compacting while warm, and keeping raw bulk out of the prompt in the first place.
 
-{{< figure src="context-layers.svg" width="560" alt="Four layers of context management in MindRoom, ordered from the front of the prompt to the back: Layer 0 compact tool schemas, Layer 1 freeze the system prompt, Layer 2 prune on the cache clock, Layer 3 compact while warm, and Layer 4 keep bulk out of the prompt." caption="MindRoom's four runtime layers of context management, ordered from the start of the prompt to the end. The closer a change sits to byte zero, the more cached history it invalidates." >}}
+<div class="mr-context-layers" role="group" aria-label="Four layers of context management">
+<noscript>
+  <p><strong>Start of prompt: changes here cost the most</strong></p>
+  <ol start="0">
+    <li><a href="/post/designing-functions-for-ai/">Compact tool schemas</a>: Fewer, smaller tool definitions (previous post). 50% smaller.</li>
+    <li><a href="#layer-1-freeze-the-system-prompt">Freeze the system prompt</a>: While the cache is warm, send edits as a diff. 99% cached.</li>
+    <li><a href="#layer-2-prune-on-the-cache-clock">Prune on the cache clock</a>: Trim old tool output in batches, or once cold. 10 to 2 batches.</li>
+    <li><a href="#layer-3-compact-while-the-cache-is-still-warm">Compact while warm</a>: Summarize history before the cache expires. 64% to 80% less input.</li>
+    <li><a href="#layer-4-keep-bulk-out-of-the-prompt">Keep bulk out of the prompt</a>: Big outputs go to files, loops run in code. 31% smaller MCP.</li>
+  </ol>
+  <p><strong>End of prompt: changes here cost the least</strong></p>
+  <p>The closer a change sits to byte zero, the more cached history it invalidates.</p>
+</noscript>
+</div>
 
 {{< toc >}}
 
@@ -58,7 +71,17 @@ When the timer expires, or when a single character changes near the front, the c
 On Claude Opus with one-hour extended caching, writing a token into cache costs {{< tooltip text="At MindRoom's configured Opus 5.5 list prices, one-hour cache writes cost 2x base input while cache reads cost 0.05x base input, a 40:1 per-token ratio." >}}40 times more than reading it from cache{{< /tooltip >}}.
 That asymmetry shapes every layer in this post.
 
-{{< figure src="prefix-cache.svg" width="560" alt="Three request strips showing how a prompt cache matches from the front: with nothing edited only the new tail is written, editing AGENTS.md in place rewrites 94.2 percent of the request, and holding the prompt with an appended diff keeps 99 percent cached." caption="Schematic, not to scale. Row 2 is the real trace from the intro (12,934 tokens read, 210,982 written). Row 3 is a live test on a smaller prompt." >}}
+<div class="mr-prefix-cache" role="group" aria-label="A prompt cache matches from the front">
+<noscript>
+  <p><strong>A prompt cache matches from the front</strong></p>
+  <ol>
+    <li><strong>Warm next turn, nothing edited:</strong> About 99% read from cache. Only the new message is written. Tools, system prompt, and history all hit the warm cache.</li>
+    <li><strong>AGENTS.md edited in place:</strong> 5.8% read (12,934 tokens), 94.2% written cold (210,982 tokens). One reply rule changed near the top of AGENTS.md. Tools stayed cached, but all 195 messages behind it were written cold.</li>
+    <li><strong>Prompt held, edit appended as a diff:</strong> 98.6% to 99.0% read from cache, with about 1% for the tail and diff. The leading system prompt stays byte-identical while warm; a compact diff rides after the new user message. 48/48 turns obeyed.</li>
+  </ol>
+  <p>Step 2 shows the real 15-second trace (12,934 read, 210,982 written), and Step 3 shows the live Opus hold test across 15 edits.</p>
+</noscript>
+</div>
 
 ## What broke my prompt cache
 
@@ -223,3 +246,5 @@ Once you treat prompt-cache warmth as first-class state rather than an API flag,
   Google's Gemini API currently offers no plain-call native compaction endpoint.
 [^idle-prior-art]: Idle compaction before cache expiry is not unique to MindRoom; coding harnesses such as Claude Code also implement gated idle-compaction paths.
   MindRoom pairs it with fixed-TTL route detection (`PromptCachePolicy.fixed_ttl`) so elastic caches are skipped automatically.
+
+<script type="module" src="context-diagrams.js"></script>
