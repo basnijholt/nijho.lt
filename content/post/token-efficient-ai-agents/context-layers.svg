@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-labelledby="layers-title layers-desc">
+  <title id="layers-title">MindRoom's four runtime layers of context management</title>
+  <desc id="layers-desc">Four stacked layers showing how MindRoom manages context on top of Layer 0 tool schemas: keep tokens out, freeze the warm prefix, prune on the cache clock, and compact without going cold.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; }
+    .hdr { font-size: 13px; font-weight: 700; fill: #0f172a; }
+    .sub { font-size: 11px; fill: #475569; }
+    .pill-txt { font-size: 11px; font-weight: 700; fill: #ffffff; }
+    .body { font-size: 11.5px; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+    .box0 { fill: #f1f5f9; stroke: #94a3b8; stroke-dasharray: 4 3; }
+    .box1 { fill: #ecfdf5; stroke: #10b981; }
+    .box2 { fill: #eff6ff; stroke: #3b82f6; }
+    .box3 { fill: #fffbeb; stroke: #f59e0b; }
+    .box4 { fill: #f5f3ff; stroke: #8b5cf6; }
+  </style>
+  <rect class="bg" x="1" y="1" width="758" height="328" rx="10"/>
+  <text class="hdr" x="20" y="26">MindRoom's Context Lifecycle: Four Runtime Layers on Top of Tool Schemas</text>
+  <text class="sub" x="20" y="42">Every layer answers one question before tokens hit the provider.</text>
+
+  <!-- Layer 1 -->
+  <rect class="box1" x="20" y="54" width="720" height="52" rx="7"/>
+  <rect x="30" y="65" width="96" height="22" rx="11" fill="#059669"/>
+  <text class="pill-txt" x="78" y="80" text-anchor="middle">1. Never load it</text>
+  <text class="body" x="140" y="75" font-weight="600">Keep raw bloat out of the window from the start</text>
+  <text class="sub" x="140" y="94">50 KiB auto-spill + mindroom_output_path  |  Monty Code Mode + defer: code_mode  |  Minimal subagents  |  AX/browser diffs  |  Zero-LLM watch_script</text>
+
+  <!-- Layer 2 -->
+  <rect class="box2" x="20" y="114" width="720" height="52" rx="7"/>
+  <rect x="30" y="125" width="96" height="22" rx="11" fill="#2563eb"/>
+  <text class="pill-txt" x="78" y="140" text-anchor="middle">2. Never break it</text>
+  <text class="body" x="140" y="135" font-weight="600">Freeze the warm prefix across edits and concurrent threads</text>
+  <text class="sub" x="140" y="154">Prompt holds + MEMORY.md snapshots with append-only diffs  |  stable vs. volatile transient context  |  4-marker cache ladder  |  Static call_tool search</text>
+
+  <!-- Layer 3 -->
+  <rect class="box3" x="20" y="174" width="720" height="52" rx="7"/>
+  <rect x="30" y="185" width="96" height="22" rx="11" fill="#d97706"/>
+  <text class="pill-txt" x="78" y="200" text-anchor="middle">3. Prune smart</text>
+  <text class="body" x="140" y="195" font-weight="600">Trim history on the cache clock, not on every step</text>
+  <text class="sub" x="140" y="214">Cold-only sticky tool-output pruning + read_tool_output  |  Hysteresis screenshot batching  |  One-shot voice audio  |  50 KiB attachment caps</text>
+
+  <!-- Layer 4 -->
+  <rect class="box4" x="20" y="234" width="720" height="52" rx="7"/>
+  <rect x="30" y="245" width="96" height="22" rx="11" fill="#7c3aed"/>
+  <text class="pill-txt" x="78" y="260" text-anchor="middle">4. Compact warm</text>
+  <text class="body" x="140" y="255" font-weight="600">Summarize while the prefix is still cached</text>
+  <text class="sub" x="140" y="274">Warm-cache fork compaction  |  Mid-turn auto + compact_context  |  Native checkpoints (Anthropic/OpenAI)  |  Fixed-TTL idle compaction</text>
+
+  <!-- Layer 0 foundation -->
+  <rect class="box0" x="20" y="294" width="720" height="24" rx="5"/>
+  <text class="foot" x="380" y="310" text-anchor="middle">Layer 0 (previous post: designing-functions-for-ai): compact action= tool schemas, read/write splits, and eval-tested definitions</text>
+</svg>
