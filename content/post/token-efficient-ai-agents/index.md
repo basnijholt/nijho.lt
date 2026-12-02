@@ -1,9 +1,9 @@
 ---
 title: "Making AI agents token-efficient: four layers most tools ignore 🧱"
 subtitle: >-
-  How MindRoom manages context end-to-end: keeping bloat out of the window, freezing warm prefixes with append-only diffs, pruning on the cache clock, and compacting without going cold.
+  How MindRoom manages context from the front of the prompt to the back: freezing warm system prompts with append-only diffs, pruning on the cache clock, compacting while warm, and keeping bulk output out of the conversation.
 summary: >-
-  An audit of my own agent traffic showed 66% of cold prompt-cache writes came from self-inflicted prefix edits and only 14% from cache expiry.
+  An audit of my own agent traffic showed 66% of cold prompt-cache write cost came from self-inflicted prefix edits and only 14% from cache expiry.
   Here is the four-layer context architecture I built in MindRoom in response.
 date: 2026-12-02
 draft: true
@@ -23,205 +23,189 @@ categories:
   - level:intermediate
 ---
 
-The most expensive part of editing a prompt is often the text I didn't change.
+The most expensive part of editing an AI agent's instructions is often the text I didn't change.
 
-Two of my requests to Claude went out 15 seconds apart on a route with a one-hour {{< tooltip text="Prompt caching reuses the provider's computed KV state for an identical byte-for-byte prefix across requests. Changing one character near the front invalidates everything after it." >}}prompt cache{{< /tooltip >}}.
+Two of my requests to Claude went out 15 seconds apart on a route with a one-hour {{< tooltip text="A server-side memory of earlier requests that share the same starting text. Re-reading cached text costs a tiny fraction of processing it fresh." >}}prompt cache{{< /tooltip >}}.
 Same model, same tools, 195 messages growing to 198.
 One reply rule near the top of `AGENTS.md` had changed.
-The second request read 12,934 tokens from cache and wrote 210,982 tokens cold.
+The second request read 12,934 {{< tooltip text="The small word fragments that language models read, write, and bill by. In English prose, 1,000 tokens is roughly 750 words." >}}tokens{{< /tooltip >}} from cache and wrote 210,982 tokens cold.
 
-In a single coding terminal, an occasional cache miss is annoying.
-In a personal multi-agent harness like [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)), where I routinely run twenty concurrent threads that all share `AGENTS.md`, `MEMORY.md`, and a skill catalog, one edit makes every open thread pay on its next turn.
+In a standalone coding terminal, an occasional cache miss is a minor annoyance.
+In a personal multi-agent {{< tooltip text="The host program wrapping a model API: it assembles the prompt, sends tool definitions, runs tool calls, and feeds results back." >}}harness{{< /tooltip >}} like [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)), where I routinely run dozens of concurrent threads sharing `AGENTS.md`, `MEMORY.md`, and a skill catalog, one edit makes every active thread pay on its next turn.
 
 Last week I wrote about cutting MindRoom's static tool-schema overhead in half in [Designing functions for AI isn't the same as designing them for humans]({{< ref "/post/designing-functions-for-ai" >}}).
 Tool schemas are only Layer 0.
-Once a thread is actually running, token efficiency becomes a dynamic systems problem across four runtime layers: what enters context, what changes in the prefix, when old payloads get pruned, and how history gets compacted.
+Once a conversation is running, token efficiency becomes a dynamic systems problem across four runtime layers: freezing the prefix, pruning on a clock, compacting while warm, and keeping raw bulk out of the prompt in the first place.
 
-This post is the reference for how MindRoom handles all four layers, and why a lot of naive context optimizations quietly backfire.
-
-{{< figure src="context-layers.svg" alt="MindRoom's four runtime layers of context management on top of Layer 0 tool schemas" caption="MindRoom's four runtime layers of context management on top of compact tool schemas." >}}
+{{< figure src="context-layers.svg" width="560" alt="Four layers of context management in MindRoom, ordered from the front of the prompt to the back: Layer 0 compact tool schemas, Layer 1 freeze the system prompt, Layer 2 prune on the cache clock, Layer 3 compact while warm, and Layer 4 keep bulk out of the prompt." caption="MindRoom's four runtime layers of context management, ordered from the start of the prompt to the end. The closer a change sits to byte zero, the more cached history it invalidates." >}}
 
 {{< toc >}}
 
 {{% callout note %}}
-**TL;DR:** A prompt cache is shared state with a clock, which means the *longer* prompt is often cheaper than rewriting a shorter prefix at the front.
-In an audit of my own agent traffic, 66% of cold cache writes were self-inflicted prefix breaks while true cache expiry was only 14%.
-MindRoom treats context management as one connected system: keep raw bloat out with auto-spilling and Code Mode, freeze warm prefixes with append-only diffs, prune old tool outputs and screenshots on the cache clock rather than on every step, and compact warm instead of cold.
+**TL;DR:** Because prompt caches match from the first byte, appending a small diff at the end of a conversation is often far cheaper than rewriting a shorter instruction near the front.
+In an audit of my own agent traffic, 66% of cold cache-write cost came from prefix edits MindRoom made itself, against 14% from cache expiry.
+MindRoom now treats context management as four connected layers from the front of the prompt to the back: freeze warm system prompts with append-only diffs, prune old tool output in batches or once cold, compact while the cache is still warm, and keep bulky outputs out of chat through file spilling and Code Mode.
 {{% /callout %}}
 
-## What actually broke my prompt cache
+## How a prompt cache works
+
+Every time an AI agent takes a {{< tooltip text="One user message plus all the tool calls and model requests the agent runs to produce its reply." >}}turn{{< /tooltip >}}, the harness sends the whole conversation again as one long byte stream: tool definitions first, then the {{< tooltip text="The standing instructions prepended before the conversation, including the agent's role, rules, and any preloaded memory files." >}}system prompt{{< /tooltip >}}, then every earlier message and tool result, and finally the new user message.
+
+Processing all of that text from scratch on every tool call would be slow and expensive, so model providers cache the leading {{< tooltip text="The exact leading sequence of bytes shared between an earlier request and a new one, starting from tool definitions and the system prompt." >}}prefix{{< /tooltip >}} for a {{< tooltip text="Time to live: how long a provider keeps a cached prefix in memory before evicting it, such as 5 minutes or 1 hour." >}}TTL{{< /tooltip >}} of five minutes to an hour or more.
+When the next request starts with the same bytes and arrives before that timer runs out, the cache is {{< tooltip text="The provider still holds the earlier prefix in memory, so matching tokens are billed at the cheap cache-read rate." >}}warm{{< /tooltip >}} and only the newly added tail is written.
+When the timer expires, or when a single character changes near the front, the cache goes {{< tooltip text="The provider cannot reuse the earlier prefix, so everything after the first changed byte is processed and billed fresh." >}}cold{{< /tooltip >}} from the mismatch onward.
+
+On Claude Opus with one-hour extended caching, writing a token into cache costs {{< tooltip text="At MindRoom's configured Opus 5.5 list prices, one-hour cache writes cost 2x base input while cache reads cost 0.05x base input, a 40:1 per-token ratio." >}}40 times more than reading it from cache{{< /tooltip >}}.
+That asymmetry shapes every layer in this post.
+
+{{< figure src="prefix-cache.svg" width="560" alt="Three request strips showing how a prompt cache matches from the front: with nothing edited only the new tail is written, editing AGENTS.md in place rewrites 94.2 percent of the request, and holding the prompt with an appended diff keeps 99 percent cached." caption="Schematic, not to scale. Row 2 is the real trace from the intro (12,934 tokens read, 210,982 written). Row 3 is a live test on a smaller prompt." >}}
+
+## What broke my prompt cache
 
 Before changing any code, I pulled the numbers from my own usage ledger and wire logs.
-Across 34,166 Opus requests in a 2.7-day window, {{< tooltip text="Measured across all priced agent session DBs over Nov 15 to Nov 17, 2026 on Opus 5.5 with 1h extended prompt caching configured." >}}59% of Opus spend went to cache writes{{< /tooltip >}}.
-The median request ingested 105,000 input tokens to emit just 363 output tokens, with p90 input at 249,000 tokens and p99 at 358,000.
-On a loop like that, one cold write costs roughly twenty warm steps.
+Across 34,166 Opus requests in a 2.7-day window, {{< tooltip text="Measured across priced agent session databases from Nov 15 to Nov 17, 2026 on Opus 5.5 with one-hour extended caching enabled." >}}59% of Opus spend went to cache writes{{< /tooltip >}}.
+The median request read 105,000 input tokens to write 363 output tokens, with p90 input at 249,000 tokens and p99 at 358,000.
 
-My first guess was that the one-hour cache TTL wasn't holding up.
-A quick check of request pairs ruled that out: mid-run requests separated by 15 to 60 minutes stayed warm 122 out of 123 times, and all 28,651 paired requests hit the exact same upstream provider.
-The misses weren't happening inside turns; they were happening at turn boundaries.
+My first guess was that the one-hour TTL wasn't holding up.
+Checking 28,651 consecutive large request pairs from server logs ruled that out.
+Mid-run pauses of 15 to 60 minutes stayed warm 122 out of 123 times, and every pair hit the same upstream provider.
+Inside a turn, the one-hour cache held; at turn boundaries, where MindRoom rebuilt the prompt, a third to two thirds of requests went cold.
 
-To see why, I hashed the wire payloads of 204 cold requests (input over 20,000 tokens, cache read below 50%) from a 2.57-hour peak sample across 114 sessions, comparing each one to its best-matching earlier request in the same session within an hour.[^sample-scope]
+{{< plot name="turnBoundary" caption="Share of large Claude requests that went cold, by the pause since the previous request and by whether a new turn had started (28,651 consecutive request pairs over 20,000 input tokens). Inside a turn the one-hour cache held. At turn boundaries, where MindRoom rebuilds the prompt, a third to two thirds went cold. Hover for counts." >}}
 
-{{< figure src="cold-write-causes.svg" alt="Horizontal bar chart of cold cache-write causes across 204 cold requests: 50% AGENTS.md and skill catalog, 10% MEMORY.md and volatile context, 6% fork tool schema mismatch, 14% idle or first start, 11% unexplained, 9% other" caption="Share of cold cache-write cost by first mismatching block in a 2.57-hour peak wire sample (204 cold requests). Self-inflicted prefix changes accounted for 66%, versus 14% for idle expiry or first starts." >}}
+To see what changed at those turn boundaries, I hashed the wire payloads of 204 cold requests (input over 20,000 tokens, cache read below 50%) from a 2.57-hour peak sample across 114 sessions, comparing each one to its best-matching earlier request in the same session within an hour.[^audit-cuts]
 
-Three self-inflicted causes accounted for **66% of cold cache-write cost**, while true idle gaps or first starts were only **14%**:
+{{< plot name="coldWriteCauses" caption="Where the cost of cold cache writes came from in a 2.57-hour sample of 204 cold requests (Nov 17, 2026), by the first part of the request that differed from the best-matching earlier one. Three causes MindRoom created itself add up to 66%, against 14% for a cache that had expired or never existed. Shares are rounded and sum to 99%. Hover for request counts." >}}
 
-1. **System part 0 wasn't actually stable (50%).**
-   That block holds my agent role, `AGENTS.md`, and the skill catalog.
-   Every time a skill-learning pass or tool added a single reference filename to a skill's `<references>` list, the catalog changed for every open thread of that agent.
-   Eight distinct catalog versions appeared in 2.57 hours, each one forcing warm 100k to 250k token threads to rewrite their entire history.
-2. **`MEMORY.md` reloads and volatile turn context (10%).**
-   Editing a line in `MEMORY.md` mutated the second system block, which sat *before* all 100+ conversation messages.
-   Worse, per-conversation `MEMORY.md` snapshots originally lived only in process RAM: a single backend restart rewrote roughly 1.2 million cached tokens across seven warm threads within 90 seconds.
-   Volatile per-turn items like `silent_schedule_delivery` or `thread_worktree` appearing and disappearing in that same block broke prefixes in the exact same way.
-3. **Background forks drifting on tool schemas (6%).**
-   Post-turn skill reviews tried to fork the conversation's cache, but omitted a single tool parameter (`background_after`) from the tool definitions.
-   Same 24 tool names in the same order, slightly different JSON schemas, and 16 out of 16 forks went cold.
+Three causes MindRoom created itself added up to **66% of cold cache-write cost**, while true idle expiry or first starts accounted for only **14%**.
+Half of all cold-write cost came from edits to the leading system block (`AGENTS.md` and the skill catalog): every time a background skill review added a reference filename to a skill, the catalog changed for every open thread, producing eight distinct catalog versions in 2.57 hours.
+Another 10% came from `MEMORY.md` reloads and volatile per-turn context sitting before the conversation history, including one backend restart that rewrote roughly 1.2 million cached tokens across seven warm threads within two and a half minutes because snapshots lived only in RAM.
+The last 6% came from post-turn skill-learning {{< tooltip text="A side request that replays the conversation's existing prefix to perform a secondary task, like summarization or skill extraction, without altering the main thread." >}}forks{{< /tooltip >}} omitting one tool parameter (`background_after`) from their tool definitions, sending 16 of 16 forks cold despite identical tool names.
 
-Another 11% had an exact local prefix match yet still missed upstream (sibling writes still in flight, marker placement, or upstream normalization).
-Even accounting for that noise, the diagnosis was clear: tuning TTLs wouldn't fix a harness that kept mutating its own prefix.
+Another 11% matched locally byte-for-byte yet still missed upstream, possibly from sibling writes still in flight, marker placement, or upstream normalization.
+Even setting that aside, the diagnosis was unambiguous: tuning TTLs wouldn't fix a harness that kept mutating its own prefix.
 
-## Freeze the prompt, append the diff
+## Layer 1: Freeze the system prompt
 
-Prefix caching hashes from byte zero.
-That leads to a counter-intuitive rule for agent harnesses: **sometimes the longer prompt is the cheaper one.**
+Because prefix caching hashes from byte zero, **the longer prompt is often the cheaper one**.
+The obvious approach, which is what MindRoom itself did before this audit, is to rebuild the system prompt whenever `AGENTS.md` or `MEMORY.md` changes.
+That saves a few bytes at the front and forces the provider to re-cache 200,000 tokens behind it.
 
-When `AGENTS.md` or `MEMORY.md` changes while a conversation's cache is warm, naive harnesses rebuild the system prompt in place.
-You save a few dozen bytes at the front and pay to re-cache 200,000 tokens behind it.
+MindRoom now uses [system-prompt holds](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/providers/pipeline/prompt_hold.py) and [frozen `MEMORY.md` snapshots](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/memory/_entrypoint_snapshots.py).
+While a thread's cache is warm, MindRoom keeps sending the original leading system prompt unchanged and appends a compact unified diff after the newest user message.
+Once the cache goes cold, or if a single diff grows past 8,000 characters, MindRoom drops the hold and starts fresh from the updated prompt.
 
-MindRoom does the opposite with **system-prompt holds** and **frozen `MEMORY.md` snapshots**.
-While a thread's cache is still warm, MindRoom keeps sending the original leading system prompt byte-for-byte unchanged.
-Instead of rewriting the front, it appends a compact unified diff (`MindRoom system prompt update`) after the newest user message.
-Once the cache actually goes cold, or if a single diff grows past 8,000 characters, MindRoom drops the hold and starts cleanly from the fresh system prompt.
+I tested whether Claude Opus obeys instructions tucked into a tail diff across 15 consecutive `AGENTS.md` edits (16 rule states including three reverts) over three threads, plus a stress test adding one rule per turn with deletions every fourth turn, and dedicated `MEMORY.md` edit and deletion tests.
+On one-line edits, 48 out of 48 turns obeyed the latest rule (including 9 of 9 reverts) while reading 98.6% to 99.0% of each request's input tokens from cache.
+On `MEMORY.md` edits and deletions, 5 of 5 returned the new value and 5 of 5 recognized a deleted line was gone, with zero extra file reads.
+On the growing rule list, 32 of 32 turns obeyed, sliding gradually from 97% to 88% cache read as the restated diff grew, until turn 13 crossed the 8,000-character cap and triggered one clean rewrite (17% cache read) before climbing back above 96%.
 
-{{< figure src="hold-vs-rewrite.svg" alt="Comparison between naive edit in place (12,934 cached read vs 210,982 cold write tokens) and MindRoom prompt hold with append-only diff (99.6% to 99.99% cache read and 48/48 rule obedience)" caption="Rewriting a warm prefix in place vs. holding the leading system prompt and appending a small unified diff." >}}
+{{< plot name="holdVsRewrite" caption="Share of each request read from cache while I edited the system prompt before every turn (live test, Claude Opus, one-hour cache). With one-line edits it stayed at 99% for 15 edits in a row. With a rule list that grew every turn it slid to 88%, until the diff passed 8,000 characters and the hold started over with one full rewrite. The dashed line is the in-place edit from the intro. Hover for token counts." >}}
 
-Does the model actually obey updates tucked into a tail diff, or does the frozen prefix win?
-I tested this live on a throwaway deployment with Opus across 16 consecutive `AGENTS.md` state changes (including three reverts back to earlier states) over three threads, plus dedicated `MEMORY.md` edit and deletion tests:
+There are two real tradeoffs.
+Deleting a line from `MEMORY.md` quotes the removed line inside the diff until the hold resets, so prompt holds are a cache optimization rather than a redaction boundary.
+And a long run of multi-line edits pays a growing per-turn write toll (up to about 3,200 total tokens written on turn 12 of the stress test) before the 8,000-character cap resets it, which is still far cheaper than rewriting a 28,000-token test prefix or a 200,000-token coding thread.
 
-- **16 consecutive `AGENTS.md` updates:** **48/48 turns obeyed** the latest rule (including 9/9 reverts) while keeping the exact same system hash and a `0.996+` cache-read ratio (`0.9999` on single-update turns).
-- **`MEMORY.md` edits and deletions:** **5/5** returned the updated door code and **5/5** recognized a deleted line was removed, all at `0.9999` cache read and zero extra file reads.
-- **Additive rules hitting the cap:** **32/32 turns obeyed** across 16 turns with deletions at turns 4, 8, 12, and 16, triggering one clean reset when the diff passed 8,000 characters on turn 13.
+Three companion guards keep the rest of the prefix stable.
+Live enrichments such as GPS location and room activity are tagged volatile and rendered in a transient block on the latest turn so they are never cache-marked and never mutate earlier history.[^volatile-policy]
+Deferred tools use native loading on Anthropic and a [portable BM25 `tool_search` plus `call_tool` wrapper](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/llm/tool_search.py) everywhere else, keeping the wire tool list byte-static so discovering a tool mid-turn never breaks the cache.
+Finally, MindRoom places Anthropic's four cache breakpoints through a [cache ladder](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/providers/cache_ladder.py) (last non-deferred tool, stable system prompt, and two trailing message rungs), sends per-agent cache routing keys on OpenAI and OpenRouter routes, and keeps identical tool schemas on background skill-learning forks.
 
-There are two honest tradeoffs here.
-First, if you delete a line from `MEMORY.md`, the diff literally quotes `- old line` until the hold resets, so a prompt hold is a cache optimization, not a redaction boundary.
-Second, if an agent makes many multi-line edits in a single warm session, every update restates the diff from the held base until the 8,000-character cap resets it.
-Even at turn 12 of that stress test, writing ~3,200 diff tokens was still nearly an order of magnitude cheaper than rewriting a ~28,000-token prefix (let alone a 200,000-token coding thread).
+## Layer 2: Prune on the cache clock
 
-Four quieter prefix guards sit alongside prompt holds:
+Once a thread is warm, mutating an earlier message inside the conversation history breaks the prefix just as surely as editing `AGENTS.md`.
+A real desktop-control turn from my logs shows why naive pruning backfires: across 74 sequential model calls, 63 screenshots (about 10 MB of base64) stayed in context, burning 13.16 million input tokens and slowing each step from about 7 seconds to 18 seconds.
 
-- **Stable vs. volatile context separation:** Every hook enrichment declares `cache_policy="stable"` or `"volatile"`.
-  Live values like GPS location and recent room activity land in `<mindroom_transient_context>` on the latest turn, which is never cache-marked and never mutates earlier history.
-- **Cache-safe portable tool discovery:** On Anthropic routes, deferred tools use native `defer_loading`.
-  On every other provider, MindRoom runs a portable BM25 `tool_search` plus a `call_tool` wrapper that keeps the wire `tools` array byte-static, replaying past deferred calls through `call_tool` so discovering a tool mid-turn never busts the prompt cache.
-- **Four-marker cache ladder + routing keys:** MindRoom places Anthropic's four `cache_control` breakpoints deliberately (last non-deferred tool, stable system prompt, and two trailing message rungs, skipping rebuilt blocks and transient text) so consecutive tool-loop steps always share a warm boundary, and sends hashed per-agent `prompt_cache_key` values on OpenAI and OpenRouter routes.
-- **Identical schemas on background forks:** Post-turn skill-learning forks now preserve the exact wire tool definitions so the review hits the finished turn's warm cache, stubbing out non-skill calls instead of stripping parameters.
+The obvious fix is a sliding window that drops the oldest screenshot on every step.
+That turns every step into a cache miss, because step *N* edits an earlier message, step *N+1* edits another one, and nothing behind the oldest remaining screenshot ever stays cached.
 
-## Compaction is a cache decision
+MindRoom puts pruning on the same [prompt-cache warmth clock](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/llm/prompt_cache.py) that governs prompt holds.
+For in-turn screenshots, [batch image pruning](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/message_content.py) uses hysteresis: screenshots accumulate up to 10, then older seen images drop down to the newest 2 in one batch, so most consecutive steps stay warm between batches.
+For bulky text results (2 KiB or larger), [sticky tool-output pruning](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/tool_pruning.py) waits until a turn is already cold, or until the context window is about to force compaction, then replaces old outputs stickily so subsequent replays stay byte-identical.
+Nothing is deleted from storage: each placeholder embeds a handle for [`read_tool_output`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/custom_tools/read_tool_output.py) (capped at 14,000 bytes per paged read) so the model can fetch back any omitted line range on demand.
 
-Almost every agent harness eventually hits the context limit and has to compact history.
-How it compacts turns out to be a cache decision as much as a summarization problem.
+Three smaller boundary rules follow the same logic.
+Inline voice audio stays in the prompt only until the model has answered it, after which it becomes a byte-stable attachment note so implicit caches stay warm across later tool steps.
+After a 2.1 MB JSON attachment (roughly 694,000 tokens) once auto-inlined into an 800,000-token request, MindRoom capped auto-inlined text attachments at 50 KiB and all auto-inlined files at half of remaining context headroom.
+And MindRoom's optional model-downgrade judge only considers switching a simple thread to a cheaper model once the current model's cache is already cold, when switching wastes zero cached prefix.
 
-There are four ways to compact a conversation, and they have very different cost and quality profiles:
+## Layer 3: Compact while the cache is still warm
 
-1. **Detached compaction (cold).**
-   Take the conversation transcript, wrap it in a standalone summarization prompt, and send it as a brand-new request.
-   Harnesses like Pi do this deliberately (`cacheRetention: "none"`).
-   When the conversation's prompt cache is *already cold*, detached compaction is completely reasonable and lets you route the summary to a cheaper model.
-   When the cache is *warm*, detached compaction throws away the entire cached prefix and pays full uncached input rates to re-read every turn, while also losing provider-replayable reasoning traces that the client never sees in plain text.
-2. **Warm-cache fork compaction.**
-   Instead of starting a fresh call, MindRoom forks the exact warm wire prefix (same model, identical tools, identical system prompt, identical messages) and appends a `SYSTEM DIRECTIVE: CONTEXT COMPACTION` follow-up inside transient context.
-   Because the prefix matches byte-for-byte, the compaction call hits the warm prompt cache and inherits the provider's replayable reasoning state.
-   The subtle catch is prompt drafting: because the model is still wearing its agent persona with all tools attached, a sloppy prompt makes it copy `AGENTS.md` into the handoff summary or try to call a tool.
-   MindRoom's fork directive explicitly suspends persona, rules, and tool use, and fails closed to detached XML compaction if the cache is cold, oversized, or attempts a tool call.
-   In live A/B tests across four routes, warm-fork compaction hit **90% to 99.99% cache reads** and cut compaction input cost by **64% to 80%**.
-   In blind, position-swapped quality evaluations across 10 real multi-tool sessions, warm-fork summaries edged out detached XML summaries **63 to 57** with **0/30** stray tool-call attempts.
-3. **Mid-turn compaction (automatic and agent-triggered).**
-   Long debugging loops can exhaust the context window halfway through a single turn.
-   MindRoom checks every provider request inside a tool loop against `replay_window - reserve_tokens` and also exposes a `compact_context` tool so an agent can compact proactively right after finishing a big phase or before a long wait.
-   Mid-turn compaction rewrites the active loop to `[system, current prompt, summary]`, keeping the system and tool-schema prefix cached.
-4. **Native provider compaction.**
-   Anthropic (`compact_20260112` / `compact-2026-09-04`) and OpenAI Responses (`context_management`) offer server-side compaction that reuses the warm cache and internal reasoning state directly.
-   MindRoom stores native compaction checkpoints non-destructively on assistant messages instead of deleting canonical history, so switching models mid-thread still falls back cleanly, and Claude checkpoints can even seed later portable text compaction.[^provider-quirks]
+Long conversations eventually hit the context limit and need {{< tooltip text="Replacing older messages in a conversation with a concise summary or provider checkpoint so the thread can continue within the model's context window." >}}compaction{{< /tooltip >}}.
+How a harness compacts turns out to be a cache decision as much as a summarization problem.
 
-### Compacting before the cache expires (and when it doesn't pay)
+The standard pattern is detached compaction: take the transcript, wrap it in a standalone summarization prompt, and send a fresh request.
+Coding harnesses like Pi do this deliberately (`cacheRetention: "none"`, with the comment *"Avoid cache writes for one-off summaries"*).
+When a thread's cache is already cold, detached compaction makes complete sense and lets you summarize with a cheaper model.
+When the cache is warm, detached compaction throws away the cached prefix, pays full uncached input rates to re-read every turn, and drops provider-replayable reasoning traces.
 
-Once a harness tracks prompt-cache warmth as a first-class state (`PromptCacheState`, using conservative `[warm_ttl, cold_ttl]` bounds per route), one more optimization falls straight out: **warm-cache idle auto-compaction**.
+MindRoom chooses based on cache warmth.
+When the cache is warm, [warm-cache fork compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/summary_fork.py) replays the same model, tool definitions, system prompt, and messages byte-for-byte, appending a transient handoff directive at the end.
+The prompt-drafting subtlety is that the model is still wearing its agent persona with all tools attached, so the directive must suspend persona, rules, and tool use or the model copies `AGENTS.md` into the handoff or tries to call a tool.
+If the cache is cold, oversized, or attempts a tool call, MindRoom falls back cleanly to detached XML compaction.
+In live A/B tests across four routes, warm-fork compaction achieved **90% to 99.99% cache hits** and cut compaction input cost by **64% to 80%**.
+Across 120 blind, position-swapped pairwise judgments over 10 multi-tool sessions, warm-fork summaries matched detached XML summaries overall (63 to 57 pooled: 29 to 19 on the 4 tuning sessions, 34 to 38 on the 6 held-out sessions) with 0 of 30 stray tool-call attempts.
 
-If an active, unresolved thread crosses its compaction threshold and goes quiet, waiting until the user replies two hours later forces a cold re-read of the entire uncompacted conversation.
-Instead, MindRoom schedules an idle sweep right before conservative cache expiry (about 3 minutes 24 seconds on a 5-minute Claude cache, or 50 minutes on a 1-hour cache), compacting via a native checkpoint where supported or a warm-cache fork otherwise, and skipping resolved or already-cold threads with zero provider calls.
+Two other compaction paths handle active loops and provider-native APIs.
+Inside a long tool loop, [mid-turn compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/mid_turn_compaction.py) checks every request against the replay budget and also exposes a `compact_context` tool so an agent can compact proactively after finishing a large phase, keeping `[system, current prompt, summary]` so the system and tool prefix stay cached.
+Where the provider supports it, MindRoom uses native server-side compaction (Anthropic and OpenAI Responses), storing checkpoints non-destructively on assistant messages so canonical history remains intact if you switch models mid-thread.[^provider-quirks]
 
-Two real caveats came out of building this:
+### Compacting before the cache expires
 
-- **The unused-summary bet:** If you never come back to the thread, you paid for a warm compaction nobody ever read.
-  Skipping resolved threads and requiring the thread to already be large enough to justify compacting narrows that downside, though it doesn't eliminate it.
-- **It only pays on fixed-TTL caches:** On RAM-only implicit caches like Gemini 4 through Google AI Studio, server memory pressure can evict large 200k to 386k token prefixes around 120 seconds (in my live logs, cache hits stayed at 95% to 100% through 115 seconds, then dropped to 50% at 120 seconds and 20% between 180 and 240 seconds).
-  Running an idle timer calibrated to 5 minutes on an elastic cache just triggers a cold write for nothing.
-  MindRoom therefore auto-schedules idle compaction strictly on routes with explicit fixed TTLs (Anthropic 5m/1h, OpenAI/Codex `24h` retention, or Ollama with a positive `keep_alive`) and skips elastic caches before even opening SQLite.
+Because MindRoom already tracks conservative cache expiry bounds per route, [idle auto-compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/idle_compaction.py) closes one more leak.
+If an unresolved thread has crossed its compaction threshold and goes quiet, waiting until I reply hours later forces a cold re-read of the entire uncompacted conversation.
+Instead, MindRoom schedules an idle sweep right before conservative cache expiry (about 3 minutes 24 seconds on a 5-minute route, or 50 minutes on a 1-hour route), compacting via a native checkpoint where supported or a warm fork otherwise, and skipping resolved or already-cold threads with zero provider calls.[^idle-prior-art]
 
-## Prune on the cache clock, not on every step
+Building this exposed two real limits.
+First, if I never return to the thread, I paid for a warm summary nobody read; skipping resolved threads and requiring a sizable history narrows that waste without eliminating it.
+Second, idle timers only pay on **fixed-TTL caches**.
+On RAM-only implicit caches such as Gemini 4 through Google AI Studio, server memory pressure evicts large prefixes unpredictably, with live cache hits dropping sharply around two minutes.
+Scheduling a five-minute idle sweep on an elastic cache just triggers a cold write for nothing, so MindRoom gates automatic idle compaction strictly to routes with explicit fixed TTLs (Anthropic 5-minute or 1-hour, OpenAI 24-hour retention, or Ollama with a positive keep-alive) and skips elastic routes before even opening SQLite.
 
-Cache warmth also changes how you should prune old payloads during a long run.
+## Layer 4: Keep bulk out of the prompt
 
-Here is a real failure mode from my own logs: a 74-call desktop-control turn kept old screenshots in context until **63 screenshots (~10 MB of base64)** were being re-sent on every single step.
-The turn burned 13.16 million input tokens and slowed from ~7 seconds per step to 18 seconds.
-
-The obvious fix is a sliding window that drops the oldest screenshot on every new step.
-That fix is a cache trap: mutating an earlier message on step *N* invalidates the prompt cache for everything after it on step *N*, and then again on step *N+1*, and again on step *N+2*.
-
-MindRoom solves this by putting every pruning mechanism on the cache clock:
-
-- **Hysteresis batch-pruning for in-turn tool images:** Instead of evicting one image per step, MindRoom lets screenshots accumulate to a high watermark and then prunes older seen images down to a low watermark in a single batch.
-  Between batches, consecutive steps keep hitting the warm cache.
-- **Lossless sticky tool-output pruning + on-demand `read_tool_output`:** Shortening yesterday's 15 KiB grep output while today's cache is warm costs *more* than leaving it alone.
-  MindRoom only prunes bulky tool outputs (2 KiB or larger) **on cold turns** (when the prefix is already cold) or as Tier-1 relief right before triggering a full compaction.
-  Pruned tool call IDs are recorded stickily and versioned so subsequent replays stay byte-identical.
-  Crucially, nothing is deleted from storage: each placeholder embeds the exact `read_tool_output(tool_call_id=..., message_id=...)` lookup handle (with line paging and search, capped at 14 KiB per read) so the model can pull back any omitted output if it actually needs it later.
-- **One-shot voice audio:** Inline voice attachments stay in the prompt only until the model has answered them, after which they become a byte-stable note naming the attachment.
-  That stops multi-step tool loops from re-sending audio and keeps implicit caches like Gemini's from missing on every tool step.
-- **Proactive file-attachment caps:** After a 2.1 MB JSON attachment (~694,000 tokens) once got auto-inlined into an 800,000-token request, MindRoom capped auto-inlined text files at 50 KiB and all auto-inlined files combined at half of remaining context headroom.
-- **Cold-cache model downgrades:** An optional judgment hook only considers switching a simple thread to a cheaper model once the current model's cache is *already cold*, when switching wastes zero cached prefix.
-
-## Keep tokens out of context in the first place
-
+Even a spotless prompt cache cannot save you if a model runs `cat` on a 400 KiB log file and permanently inflates every remaining turn of the thread.
 The cheapest token is still the one the model never reads.
-Even with a spotless prompt cache, letting a model `cat` a 400 KiB log file or pull five raw JSON pages into chat permanently bloats every remaining turn of the thread.
 
-Five mechanisms in MindRoom stop bloat before it enters the message list:
+MindRoom stops raw bloat at the source through [unified output auto-spilling](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/tool_system/output_files.py): any tool or shell result over 50 KiB (or 2,000 shell lines) spills atomically to disk, returning an 8 KiB preview, the saved path, and a hint to inspect ranges with `read_file` or `grep`.
+When an agent already expects bulky output, it can pass `mindroom_output_path` up front to write directly to disk and keep the entire payload out of context.
 
-- **Unified output auto-spilling + `mindroom_output_path`:** Models constantly forget to pipe noisy commands through `head` or `tail`.
-  In MindRoom, any tool or shell output over **50 KiB** (51,200 bytes) or **2,000 shell lines** spills atomically to disk under `mindroom_tool_outputs/`, returning only an **8 KiB preview**, the file path, and a hint to inspect ranges with `read_file` or `grep`.
-  For calls where the agent already expects large output, tools accept a `mindroom_output_path` parameter that writes raw bytes or JSON directly to disk and returns a tiny receipt.
-- **Code Mode (turn-scoped Monty Python REPL) and `defer: code_mode`:** When a task needs to call an API in a loop, paginate, or filter a huge response, pulling every intermediate result through the LLM wastes both tokens and turns.
-  MindRoom offers `code_mode`, a shell-free sandboxed Python REPL (backed by Monty) whose variables, functions, and imports persist across calls within a turn, alongside `mindroom-agent python` in shell mode.
-  The agent runs `tool()`, `batch()`, or `foreach()`, filters gigabytes of intermediate JSON in Python, and prints only the 10-line summary into LLM context.
-  On top of that, per-tool `defer: code_mode` lets me authorize heavy toolkits so they remain discoverable (`search_tools()`, `describe_tool()`) and callable inside Python while occupying **zero tokens** on the provider's wire tool list.
-- **Minimal subagents:** As I covered in [Native harness tools]({{< ref "/post/native-harness-tools" >}}), bounded worker tasks don't need a full agent persona and twenty tool schemas.
-  MindRoom's minimal mode spawns a child with a ~200-token bootstrap prompt and a single Bash tool, while still reaching every authorized toolkit, skill, and context file on demand through `mindroom-agent`.
-  One real audit surprise here: 57% of my memory-recall judge calls (64% of its tokens) were being spent on minimal subagents that never even injected recalled memory into their prompts, so minimal mode now skips eager memory recall outright.
-- **Diffing noisy UI surfaces:** Desktop accessibility trees and browser DOM snapshots are notoriously verbose.
-  MindRoom condenses and diffs both desktop AX trees and browser snapshots across repeated reads so the model only sees what changed, and supports declarative action batching plus `observation="none"` when an intermediate step needs no fresh snapshot at all.
-- **Zero-LLM scheduled checks (`watch_script`):** Polling an API or PR status with an LLM every five minutes burns tokens even when nothing happened.
-  MindRoom's `watch_script` triggers run durable Python checks with persistent JSON state on a schedule and spend **zero LLM tokens** until a condition actually fires.
+For tasks that loop over APIs, paginate, or filter large responses, [Code Mode](https://docs.mindroom.chat/tools/code-mode/) ([`code_mode`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/custom_tools/code_mode.py)) runs a shell-free, turn-scoped persistent Python REPL (backed by Monty, alongside `mindroom-agent python` in shell mode).
+The agent batches tool calls in Python, filters the raw responses in memory, and prints only a short summary into context.
+In a 5-model, 40-run reliability benchmark against Pi's code mode, both tied at 38/40 pass rate.
+Per-tool `defer: code_mode` goes one step further: authorized heavy toolkits stay discoverable and callable inside Python while occupying zero tokens on the provider's wire tool list.
 
-## The whole map, and what I check now
+Three more source-level filters round out Layer 4.
+As I covered in [Native harness tools]({{< ref "/post/native-harness-tools" >}}), bounded worker tasks run in minimal subagents with a tiny bootstrap prompt and one Bash tool, skipping eager memory recall after an audit showed 57% of memory-recall judge calls (64% of its tokens) were being spent on minimal children that never injected recalled memory into their prompts.
+Both desktop accessibility trees and browser snapshots are condensed and diffed across repeated reads so the model sees only what changed, alongside declarative action batching and screenshot-free steps.
+And scheduled `watch_script` triggers poll external APIs or pull requests in durable Python scripts, spending zero LLM tokens until a condition fires.
 
-Putting all four layers side by side shows why context management isn't one feature you bolt on at the end:
+## The whole map, and what to check first
 
-| Layer | MindRoom mechanism | Why naive harnesses miss it | Status |
-|---|---|---|---|
-| **0. Tool schemas** | `action=` consolidation, read/write splits, small-model evals | Mirror REST endpoints 1:1 into MCP | Measured (50% smaller schemas; [previous post]({{< ref "/post/designing-functions-for-ai" >}})) |
-| **1. Keep junk out** | 50 KiB auto-spill, `mindroom_output_path`, Monty `code_mode` + `defer: code_mode`, minimal subagents, AX/browser diffs, `watch_script` | Dump full stdout, raw API responses, and full DOM trees straight into chat | Shipped (minimal recall cut 57% of judge calls; Code Mode 38/40 parity vs. Pi) |
-| **2. Freeze warm prefix** | Unified-diff prompt holds, frozen `MEMORY.md` snapshots, `stable` vs. `volatile` context, 4-marker ladder, static `call_tool` search | Rebuild system prompt and inlined files in place on every edit | Measured (48/48 obeyed at `0.996+` cache read; audit showed 66% self-inflicted misses) |
-| **3. Prune on the clock** | Cold-only sticky tool pruning + `read_tool_output`, hysteresis image batching, one-shot voice audio, 50 KiB file caps | Drop one item per step, busting the cache on every turn | Shipped (fixed 63-screenshot / 13.16M-token desktop bloat and 800k-token JSON inline) |
-| **4. Compact warm** | Warm-cache fork compaction, mid-turn auto + `compact_context`, native checkpoints, fixed-TTL idle compaction | Compact via cold standalone prompts or schedule timers on elastic caches | Fork measured (64% to 80% lower input cost, 63 vs. 57 blind quality); native + idle newly shipped |
+Putting all four runtime layers next to Layer 0 shows what is empirically measured today and what landed too recently to claim long-run production numbers:
 
-Notice that last column.
-Several pieces of this stack (prompt holds, warm-fork compaction, the prefix-miss audit, minimal-mode recall waste) have hard before-and-after measurements behind them; newer pieces (sticky cold-turn pruning and fixed-TTL native idle compaction) landed this week and still need multi-week production curves before I claim exact long-run percentages for them.
+| Layer | MindRoom mechanism | Measured vs. newly shipped |
+|---|---|---|
+| 0. Tool schemas | `action=` consolidation, read/write splits, small-model evals | Measured: 50% smaller schemas ([previous post]({{< ref "/post/designing-functions-for-ai" >}})) |
+| 1. Freeze prefix | Prompt holds + `MEMORY.md` diffs, volatile context split, static `call_tool` search, cache ladder | Measured: 48/48 obeyed at 98.6% to 99.0% cache read; audit found 66% self-inflicted write cost |
+| 2. Prune on clock | Hysteresis screenshot batching (10 to 2), cold-only sticky tool pruning + `read_tool_output`, one-shot audio, 50 KiB file caps | Shipped: fixed 63-screenshot / 13.16M-token desktop bloat and 800k-token JSON inline; long-run pruning share unmeasured |
+| 3. Compact warm | Warm-cache fork compaction, mid-turn auto + `compact_context`, native checkpoints, fixed-TTL idle compaction | Fork measured: 64% to 80% lower input cost, matched blind quality (63 vs. 57 pooled, 34 vs. 38 held-out); native + idle newly shipped |
+| 4. Keep bulk out | 50 KiB auto-spill + `mindroom_output_path`, Monty `code_mode` + `defer: code_mode`, minimal subagents, AX/browser diffs, `watch_script` | Shipped: minimal-mode skip cut 57% of memory-recall judge calls; end-to-end Code Mode token savings not yet benchmarked |
 
-If you build or run an agent harness and want one practical takeaway to try tomorrow, start with the diagnostic that started all of this for me: log the wire bodies of two large requests that went cold seconds apart in the same session, and diff the **first mismatching byte** across tools, system prompt, and messages before you touch a single TTL setting.
+As a rough directional check, Opus cache writes sat at 59% of spend in the Nov 15 to 17 pre-hold window here, versus 35.7% in the Nov 20 to 27 window from my [previous post]({{< ref "/post/designing-functions-for-ai" >}}).
+Those are different workload weeks with schema cuts and prompt holds landing in between, and I have not yet rerun the per-cause wire-log audit, so treat that drop as encouraging rather than a controlled before-and-after.
 
-That single habit turned prompt caching in MindRoom from a checkbox into an architectural invariant, and it is why almost every new feature I add now starts with the same question: does this belong in context, and what does it do to the cache clock?
+If you build or operate an AI agent harness and want one concrete habit to adopt tomorrow, start with the check that uncovered all of this for me: log the wire bodies of two large requests that went cold seconds apart in the same session, and diff the first mismatching byte across tools, system prompt, and messages before touching a single TTL setting.
+Once you treat prompt-cache warmth as first-class state rather than an API flag, every new feature starts with the same two questions: does this belong in context at all, and what does it do to the cache clock?
 
-[^sample-scope]: Two separate windows appear in this audit and shouldn't be mixed: the 59% cache-write share comes from 34,166 priced Opus requests over 2.7 days (Nov 15 to 17, 2026), while the 66% self-inflicted vs. 14% idle breakdown comes from a 2.57-hour peak wire-log slice (204 cold requests across 114 sessions on Nov 17, 2026, a day with frequent `AGENTS.md` and skill edits). Exact shares vary from day to day; the point is that application-level prefix churn dominated TTL expiry by a wide margin.
-[^provider-quirks]: Provider support for native compaction has sharp edges worth knowing if you wire it up yourself: OpenRouter supports native compaction on its Anthropic Messages (`/api/v1/messages`) and OpenAI Responses endpoints, not on Chat Completions (where Claude still performs and bills compaction without returning the checkpoint block to the client), and Google's Gemini API currently offers no plain-call native compaction endpoint.
+[^audit-cuts]: Four distinct log cuts appear in this section and shouldn't be mixed.
+  The 59% cache-write share covers 34,166 priced Opus requests over 2.7 days (Nov 15 to 17, 2026).
+  The 122 of 123 mid-run warm-pair check and the 28,651 consecutive-pair turn-boundary chart come from seven days of server usage logs on Opus.
+  The 204-request cold-write breakdown comes from a 2.57-hour peak wire-log slice across 114 sessions on Nov 17, 2026 (covering both Opus and Fable, on a day with frequent `AGENTS.md` and skill edits).
+  Exact shares vary from day to day, but application-level prefix churn dominated TTL expiry by a wide margin.
+[^volatile-policy]: In code, hook enrichments declare `cache_policy="stable"` or `cache_policy="volatile"`; volatile entries render inside `<mindroom_transient_context>` on the newest turn only, and Anthropic's cache ladder explicitly skips transient blocks.
+[^provider-quirks]: Native compaction (Anthropic `compact_20260112` / `compact-2026-09-04` and OpenAI Responses `context_management`) has sharp routing edges.
+  OpenRouter supports native compaction on its Anthropic Messages (`/api/v1/messages`) and OpenAI Responses endpoints, not on Chat Completions, where Claude still performs and bills compaction without returning the checkpoint block to the client.
+  Google's Gemini API currently offers no plain-call native compaction endpoint.
+[^idle-prior-art]: Idle compaction before cache expiry is not unique to MindRoom; coding harnesses such as Claude Code also implement gated idle-compaction paths.
+  MindRoom pairs it with fixed-TTL route detection (`PromptCachePolicy.fixed_ttl`) so elastic caches are skipped automatically.
