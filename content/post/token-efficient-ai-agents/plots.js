@@ -1,8 +1,10 @@
 // Interactive Observable Plot charts for "Making AI agents token-efficient: four layers most tools ignore"
-// Sources (all from my own MindRoom logs, Nov 2026):
+// Sources (Nov 2026):
 //   COLD_BY_GAP:  28,651 consecutive Claude Opus request pairs (input > 20k tokens, gap < 1 h), server logs.
 //   COLD_CAUSES:  204 cold requests in a 2.57 h wire-log sample on Nov 17 (13:03 to 15:37 PST, 114 sessions).
 //   HOLD_*:       live prompt-hold test on a throwaway deployment, Nov 18 (Claude Opus 5.5, 1 h cache).
+//   SCREENSHOT_*: simulation of the transient screenshot count rule in MindRoom's message_content.py.
+//   CODE_MODE_*:  per-task totals from the five-model live MCP benchmark against Pi 1.7.0.
 
 const STYLE = {
   background: "transparent",
@@ -326,6 +328,53 @@ const HOLD = { one: holdRows(HOLD_ONE_LINE, "one"), grow: holdRows(HOLD_GROWING,
 // The in-place AGENTS.md edit from the intro: 12,934 tokens read, 210,982 written.
 const INTRO_TRACE_PCT = (100 * 12934) / (12934 + 210982);
 
+// One screenshot per step, with byte limits inactive. Step values are measured after eviction.
+const SCREENSHOT_STEPS = 30;
+const SCREENSHOT_CAP = 10;
+const SCREENSHOT_TARGET = 2;
+const SCREENSHOT_POLICIES = [
+  { id: "unbounded", label: "Unbounded", color: "#94a3b8", retain: (n) => n },
+  { id: "sliding", label: "Sliding window", color: "#dc2626", retain: (n) => Math.min(n, SCREENSHOT_CAP) },
+  {
+    id: "batch",
+    label: `${SCREENSHOT_CAP}-to-${SCREENSHOT_TARGET} hysteresis`,
+    color: "#2563eb",
+    retain: (n) => (n > SCREENSHOT_CAP ? SCREENSHOT_TARGET : n),
+  },
+].map(({ retain, ...policy }) => {
+  let count = 0;
+  const rows = Array.from({ length: SCREENSHOT_STEPS }, (_, i) => {
+    const added = count + 1;
+    count = retain(added);
+    return { step: i + 1, count, bust: count < added };
+  });
+  return { ...policy, rows, busts: rows.filter((d) => d.bust) };
+});
+
+const CODE_MODE_ARMS = [
+  { id: "pi", label: "Pi 1.7.0", color: "#94a3b8" },
+  { id: "mindroom", label: "MindRoom Code Mode", color: "#2563eb" },
+];
+// Task, mobile label, Pi and MindRoom totals in thousands, Pi and MindRoom passes, outlier flag.
+const CODE_MODE_TASKS = [
+  ["Catalog discovery", "Catalog discovery", 156.2, 104.5, 5, 5, false],
+  ["Partial-fail batch", "Partial-fail batch", 138.4, 112.7, 4, 4, false],
+  ["Mixed struct/text", "Mixed struct/text", 104.1, 86.7, 5, 4, false],
+  ["Bulk update", "Bulk update", 151.2, 134.3, 5, 5, false],
+  ["Strict write & verify", "Strict write", 259.4, 241.6, 4, 4, false],
+  ["Fanout regressions", "Fanout regressions", 128.2, 137.7, 5, 5, false],
+  ["Paginated incidents", "Paginated", 57.6, 76.8, 5, 5, false],
+  ["Large log needle", "Large log needle", 362.7, 465.3, 5, 5, true],
+].map(([task, short, pi, mr, piPass, mrPass, outlier]) => ({
+  task,
+  short,
+  outlier,
+  delta: (100 * (mr - pi)) / pi,
+  results: [[pi, piPass], [mr, mrPass]],
+}));
+
+const signedPct = (n, digits = 0) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}%`;
+
 export default {
   turnBoundary({ Plot, width }) {
     const narrow = width < 520;
@@ -591,6 +640,152 @@ export default {
             tickFormat: (d) => `${d}%`,
           },
           marks,
+        });
+      },
+    });
+  },
+
+  screenshotHysteresis({ Plot, width }) {
+    const narrow = width < 520;
+    const [unbounded, sliding, batch] = SCREENSHOT_POLICIES;
+    const items = [
+      { ...unbounded, label: `${unbounded.label} (no cap)` },
+      { ...sliding, label: `${sliding.label} (${sliding.busts.length} cache busts)` },
+      { ...batch, label: `${batch.label} (${batch.busts.length} batch busts)` },
+    ];
+    const xy = { x: "step", y: "count" };
+    const bg = "var(--bg, var(--mr-bg, #ffffff))";
+    const callouts = [
+      {
+        id: sliding.id,
+        y: 27,
+        note: narrow ? `Sliding window: ${sliding.busts.length} busts` : "Sliding window: busts the cache every step once full",
+      },
+      {
+        id: batch.id,
+        y: 23,
+        note: narrow ? `Batch prune: ${batch.busts.length} busts` : `Batch prune: only ${batch.busts.length} busts in ${SCREENSHOT_STEPS} steps`,
+      },
+    ];
+    return withInteractiveLegend({
+      key: "screenshotHysteresis",
+      items,
+      render: (active) => {
+        const on = (id) => !active || active.has(id);
+        return Plot.plot({
+          width,
+          height: narrow ? 270 : 300,
+          marginLeft: 52,
+          marginRight: narrow ? 14 : 22,
+          marginBottom: 48,
+          style: STYLE,
+          x: { domain: [1, SCREENSHOT_STEPS], ticks: [1, 5, 10, 15, 20, 25, 30], label: "Tool step", ...X_LABEL },
+          y: { domain: [0, 32], ticks: [0, 10, 20, 30], label: "Screenshots in context", grid: true },
+          marks: [
+            ...items.map((s) => Plot.line(s.rows, {
+              ...xy,
+              stroke: s.color,
+              strokeDasharray: s.id === "unbounded" ? "5 4" : null,
+              strokeWidth: s.id === "unbounded" ? 1.8 : 2.6,
+              strokeOpacity: on(s.id) ? 1 : 0.14,
+            })),
+            Plot.dot(sliding.busts, {
+              ...xy,
+              fill: sliding.color,
+              fillOpacity: on(sliding.id) ? 1 : 0.16,
+              r: narrow ? 3 : 3.5,
+            }),
+            Plot.dot(batch.busts, {
+              ...xy,
+              fill: bg,
+              stroke: batch.color,
+              strokeWidth: 2,
+              opacity: on(batch.id) ? 1 : 0.16,
+              r: 4.5,
+            }),
+            Plot.text(callouts.filter((d) => on(d.id)), {
+              x: 1,
+              y: "y",
+              text: "note",
+              dx: 6,
+              textAnchor: "start",
+              fontWeight: 600,
+              stroke: bg,
+              strokeWidth: 4,
+              paintOrder: "stroke",
+            }),
+            Plot.tip(
+              SCREENSHOT_POLICIES.filter((s) => on(s.id)).flatMap((s) => s.rows.map((d) => ({ ...d, label: s.label }))),
+              Plot.pointer({
+                ...xy,
+                title: (d) =>
+                  `Tool step ${d.step}: ${d.label}\n${d.count} ${d.count === 1 ? "screenshot" : "screenshots"} in context\n${d.bust ? "Eviction busted the prefix cache" : "Prefix cache stayed warm"}`,
+              })
+            ),
+          ],
+        });
+      },
+    });
+  },
+
+  codeModeTasks({ Plot, width }) {
+    const narrow = width < 520;
+    const taskLabel = (d) => (narrow ? d.short : d.task);
+    const items = CODE_MODE_ARMS;
+    const rows = CODE_MODE_TASKS.flatMap((d) => d.results.map(([tokens, pass], i) => ({
+      ...d, arm: items[i].id, label: items[i].label, tokens, pass,
+    })));
+    const arms = items.map((s) => s.id);
+    const barXY = { fy: taskLabel, y: "arm", x: "tokens" };
+    const maxTokens = 520;
+    return withInteractiveLegend({
+      key: "codeModeTasks",
+      items,
+      render: (active) => {
+        const on = (id) => !active || active.has(id);
+        return Plot.plot({
+          width,
+          height: 40 * CODE_MODE_TASKS.length + 66,
+          marginLeft: narrow ? 118 : 140,
+          marginRight: narrow ? 44 : 54,
+          marginBottom: 48,
+          style: STYLE,
+          x: {
+            domain: [0, maxTokens],
+            label: "Total tokens across 5 models",
+            grid: true,
+            ticks: narrow ? [0, 200, 400] : [0, 100, 200, 300, 400, 500],
+            tickFormat: (d) => (d === 0 ? "0" : `${d}k`),
+            ...X_LABEL,
+          },
+          y: { axis: null, domain: arms },
+          fy: { domain: CODE_MODE_TASKS.map(taskLabel), axis: null, padding: 0.2 },
+          color: { domain: arms, range: items.map((s) => s.color) },
+          marks: [
+            Plot.axisFy({ anchor: "left", label: null, fontSize: narrow ? 11 : 12.5 }),
+            Plot.barX(rows, {
+              ...barXY, fill: "arm", fillOpacity: (d) => (on(d.arm) ? 1 : 0.16),
+              insetTop: 1, insetBottom: 1, rx: 2,
+            }),
+            Plot.text(CODE_MODE_TASKS, {
+              fy: taskLabel, x: maxTokens, text: (d) => signedPct(d.delta),
+              textAnchor: "start", dx: 4, fontSize: 11.5, fontWeight: 600,
+            }),
+            Plot.text(rows.filter((d) => d.outlier && d.arm === "mindroom" && on(d.arm)), {
+              ...barXY,
+              text: (d) => `${narrow ? "50 KiB cap" : "50 KiB stdout cap"}: +${Math.round(d.results[1][0] - d.results[0][0])}k`,
+              textAnchor: "end", dx: -6, fontSize: 11, fontWeight: 600, fill: "white",
+            }),
+            Plot.tip(
+              rows.filter((d) => on(d.arm)),
+              Plot.pointerY({
+                ...barXY,
+                px: 0, // Use a shared x for hit-testing so the nearest bar row wins across facets.
+                title: (d) =>
+                  `${d.task}\n${d.label}\n${d.tokens.toFixed(1)}k tokens\nDelta vs. Pi: ${signedPct(d.arm === "pi" ? 0 : d.delta, 1)}\nPassed: ${d.pass}/5`,
+              })
+            ),
+          ],
         });
       },
     });

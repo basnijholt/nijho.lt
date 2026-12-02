@@ -133,11 +133,14 @@ Finally, MindRoom places Anthropic's cache breakpoints through a [cache ladder](
 Once a thread is warm, mutating an earlier message inside the conversation history breaks the prefix just as surely as editing `AGENTS.md`.
 A real desktop-control turn from my logs shows why naive pruning backfires: {{< tooltip text="74 sequential model calls carrying 63 screenshots (about 10 MB of base64), totaling 13.16 million input tokens." >}}63 screenshots stayed in context{{< /tooltip >}}, slowing each step from about 7 seconds to 18 seconds.
 
-The obvious fix is a sliding window that drops the oldest screenshot on every step.
-That turns every step into a cache miss, because each edit invalidates everything after the oldest remaining image.
+The obvious fix is a sliding window that drops the oldest screenshot on every step once it fills.
+Each eviction breaks the cache at the removed image, so every subsequent step busts the prefix.
 
 MindRoom puts pruning on the same [prompt-cache warmth clock](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/llm/prompt_cache.py) that governs prompt holds.
-For in-turn screenshots, [batch image pruning](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/message_content.py) uses hysteresis: screenshots accumulate up to 10, then older seen images drop down to the newest 2 in one batch, so most consecutive steps stay warm between batches.
+For in-turn screenshots, [batch image pruning](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/message_content.py) uses hysteresis: screenshots accumulate up to 10, then adding an 11th triggers a batch that keeps the newest 2, so most consecutive steps stay warm between batches.
+
+{{< plot name="screenshotHysteresis" caption="Deterministic 30-step policy comparison inspired by the real 63-screenshot desktop slowdown. With one screenshot per step and byte limits inactive, MindRoom's 10-to-2 count rule prunes at steps 11, 20, and 29. Markers show prefix cache busts from image eviction. Hover for step details." >}}
+
 For bulky text results, [sticky tool-output pruning](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/tool_pruning.py) waits until a turn is already cold, or until the context window is about to force compaction, then replaces old outputs stickily so subsequent replays stay byte-identical.
 Nothing is deleted from storage: each placeholder embeds a handle for [`read_tool_output`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/custom_tools/read_tool_output.py) so the model can fetch back any omitted line range on demand.[^pruning-caps]
 
@@ -202,7 +205,9 @@ When an agent already expects bulky output, it can pass `mindroom_output_path` u
 For tasks that loop over APIs, paginate, or filter large responses, [Code Mode](https://docs.mindroom.chat/tools/code-mode/) ([`code_mode`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/custom_tools/code_mode.py)) runs a shell-free, turn-scoped persistent Python REPL (backed by Monty, alongside `mindroom-agent python` in shell mode).
 The agent batches tool calls in Python, filters the raw responses in memory, and prints only a short summary into context.
 Per-tool `defer: code_mode` keeps authorized heavy toolkits off the provider's wire tool list completely, and display-only schema compaction inside `describe_tool()` cut an external MCP catalog's tool descriptors by **31%** without touching runtime validation.
-In a 5-model live MCP benchmark against Pi 1.7.0, MindRoom matched pass rate and overall tokens while running noticeably faster, and used **10% fewer tokens** outside one large-log task where MindRoom's generous 50 KiB stdout threshold let models print raw logs inline (a useful reminder that the inline spill cap itself matters).[^code-mode-bench]
+In a 5-model live MCP benchmark against Pi 1.7.0, MindRoom had a similar pass rate and total token count while running noticeably faster, and used **10% fewer tokens** outside one large-log task where MindRoom's generous 50 KiB stdout threshold let models print raw logs inline (a useful reminder that the inline spill cap itself matters).[^code-mode-bench]
+
+{{< plot name="codeModeTasks" caption="Total tokens per task across five model runs per arm in the 40-run live MCP benchmark. Percentages compare MindRoom Code Mode with Pi 1.7.0. The large-log task is the outlier: the 50 KiB stdout cap let raw logs reach the prompt, and MindRoom used 102.6k more tokens. Hover for token totals and pass counts." >}}
 
 Three more source-level filters round out Layer 4.
 As I covered in [Native harness tools]({{< ref "/post/native-harness-tools" >}}), bounded worker tasks run in minimal subagents with a tiny bootstrap prompt and one Bash tool, skipping eager memory recall after an audit showed **57%** of memory-recall judge calls were being spent on minimal children that never injected recalled memory into their prompts.
