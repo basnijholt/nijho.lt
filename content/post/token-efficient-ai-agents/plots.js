@@ -325,8 +325,8 @@ const HOLD_SERIES = [
   { id: "grow", label: "Growing rule list", color: "#4269d0", name: "Growing rule list (2 threads)" },
 ];
 const HOLD = { one: holdRows(HOLD_ONE_LINE, "one"), grow: holdRows(HOLD_GROWING, "grow") };
-// The in-place AGENTS.md edit from the intro: 12,934 tokens read, 210,982 written.
-const INTRO_TRACE_PCT = (100 * 12934) / (12934 + 210982);
+// One production AGENTS.md edit in place: 12,934 tokens read, 210,982 written.
+const IN_PLACE_EDIT_PCT = (100 * 12934) / (12934 + 210982);
 
 // One screenshot per step, with byte limits inactive. Step values are measured after eviction.
 const SCREENSHOT_STEPS = 30;
@@ -337,7 +337,7 @@ const SCREENSHOT_POLICIES = [
   { id: "sliding", label: "Sliding window", color: "#dc2626", retain: (n) => Math.min(n, SCREENSHOT_CAP) },
   {
     id: "batch",
-    label: `${SCREENSHOT_CAP}-to-${SCREENSHOT_TARGET} hysteresis`,
+    label: `At ${SCREENSHOT_CAP + 1}, keep ${SCREENSHOT_TARGET}`,
     color: "#2563eb",
     retain: (n) => (n > SCREENSHOT_CAP ? SCREENSHOT_TARGET : n),
   },
@@ -530,11 +530,11 @@ export default {
       render: (active) => {
         const on = (id) => !active || active.has(id);
         const marks = [
-          Plot.ruleY([INTRO_TRACE_PCT], { stroke: "#ef4444", strokeDasharray: "5 4" }),
-          Plot.text([{ turn: turns[0], y: INTRO_TRACE_PCT }], {
+          Plot.ruleY([IN_PLACE_EDIT_PCT], { stroke: "#ef4444", strokeDasharray: "5 4" }),
+          Plot.text([{ turn: turns[0], y: IN_PLACE_EDIT_PCT }], {
             x: "turn",
             y: "y",
-            text: () => (narrow ? "Edit in place (intro): 5.8%" : "Edit in place, no hold (the trace from the intro): 5.8%"),
+            text: () => (narrow ? "Edit in place (1 trace): 5.8%" : "One production request edited in place: 5.8% cached"),
             textAnchor: "start",
             dx: -4,
             dy: -9,
@@ -567,7 +567,7 @@ export default {
             Plot.text([reset], {
               x: "turn",
               y: "pct",
-              text: () => (narrow ? "Hold resets: one\nfull rewrite (17%)" : "Diff passed 8,000 characters: the hold\nresets, one full rewrite (17%)"),
+              text: () => (narrow ? "Hold resets:\n17% cached" : "Diff passed 8,000 characters\nHold resets: 17% cached"),
               textAnchor: "end",
               lineAnchor: "bottom",
               dx: -10,
@@ -611,7 +611,7 @@ export default {
               x: "turn",
               y: "pct",
               title: (d) =>
-                `Turn ${d.turn}: ${HOLD_SERIES.find((s) => s.id === d.series).name}\n${d.pct.toFixed(1)}% of input tokens read from cache\n${num(d.written)} tokens written, ${num(d.read)} read${d.reset ? "\nHold reset: the whole prompt was written again" : ""}`,
+                `Turn ${d.turn}: ${HOLD_SERIES.find((s) => s.id === d.series).name}\n${d.pct.toFixed(1)}% of input tokens read from cache\n${num(d.written)} tokens written, ${num(d.read)} read${d.reset ? "\nHold reset: the updated system prompt was written" : ""}`,
             })
           )
         );

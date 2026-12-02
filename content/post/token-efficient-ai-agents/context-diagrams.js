@@ -2,10 +2,10 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 
 const LAYERS = [
   ["Compact tool schemas", "Fewer, smaller tool definitions (previous post)", "50% smaller", "/post/designing-functions-for-ai/", "foundation"],
-  ["Freeze the system prompt", "While the cache is warm, send edits as a diff", "99% cached", "#layer-1-freeze-the-system-prompt", "high"],
-  ["Prune on the cache clock", "Trim old tool output in batches, or once cold", "10 to 2 batches", "#layer-2-prune-on-the-cache-clock", "mid-high"],
-  ["Compact while warm", "Summarize history before the cache expires", "64% to 80% less input", "#layer-3-compact-while-the-cache-is-still-warm", "mid-low"],
-  ["Keep bulk out of the prompt", "Big outputs go to files, loops run in code", "31% smaller MCP", "#layer-4-keep-bulk-out-of-the-prompt", "low"],
+  ["Freeze the system prompt", "While the cache is warm, send edits as a diff", "99% on 1-line edits", "#layer-1-freeze-the-system-prompt", "high"],
+  ["Prune on the cache clock", "Trim old tool output in batches, or once cold", "At 11, keep 2", "#layer-2-prune-on-the-cache-clock", "mid-high"],
+  ["Compact while warm", "Summarize history before the cache expires", "64% to 80% cheaper", "#layer-3-compact-while-the-cache-is-still-warm", "mid-low"],
+  ["Keep bulk out of the prompt", "Big outputs go to files, loops run in code", "31% smaller schemas", "#layer-4-keep-bulk-out-of-the-prompt", "low"],
 ];
 
 const STEPS = [
@@ -25,7 +25,7 @@ const STEPS = [
   {
     button: "3. Prompt hold + diff",
     title: "Prompt held, edit appended as a diff",
-    caption: "The leading system prompt stays byte-identical while warm; a compact diff rides after the new user message. 48/48 turns obeyed.",
+    caption: "The leading system prompt stays unchanged while warm. A compact diff rides after the new user message, and 48 of 48 turns obeyed.",
     read: "98.6% to 99.0% read from cache", written: "~1% tail + diff",
     hit: (98.6 + 99.0) / 2, diff: true,
   },
@@ -253,7 +253,7 @@ function mountLayers(root, index) {
   const railId = `mrd-cost-${index}`;
   root.html(`
     <strong class="mrd-title">Four layers of context management</strong>
-    <p class="mrd-subtitle">Ordered from the front of the prompt to the back</p>
+    <p class="mrd-subtitle">How each layer protects the cache, from highest to lowest rewrite cost</p>
     <div class="mrd-layers"><div class="mrd-layer-row"><span class="mrd-edge">Start of prompt: changes here cost the most</span></div></div>
     <p class="mrd-note">The closer a change sits to byte zero, the more cached history it invalidates.</p>
   `);
@@ -314,7 +314,7 @@ function mountPrefix(root) {
       <svg class="mrd-meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="mrd-results"></div>
     </div>
-    <p class="mrd-note">Schematic byte stream; Step 2 shows the real 15-second trace (12,934 read, 210,982 written), and Step 3 shows the live Opus hold test across 15 edits.</p>
+    <p class="mrd-note">Schematic byte stream. Step 2 shows the 15-second trace (12,934 read, 210,982 written). Step 3 shows the live Opus hold test across 15 edits.</p>
     <div class="sr-only" role="status"></div>
   `);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
