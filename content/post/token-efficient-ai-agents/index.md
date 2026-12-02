@@ -132,31 +132,44 @@ And MindRoom's optional model-downgrade judge only considers switching a simple 
 ## Layer 3: Compact while the cache is still warm
 
 Long conversations eventually hit the context limit and need {{< tooltip text="Replacing older messages in a conversation with a concise summary or provider checkpoint so the thread can continue within the model's context window." >}}compaction{{< /tooltip >}}.
-How a harness compacts turns out to be a cache decision as much as a summarization problem.
+How a harness compacts turns out to be a cache decision as much as a summarization problem, and it breaks into two separate choices: *which method* summarizes the history, and *when* it runs.
+
+### Three compaction methods and their tradeoffs
+
+| Method | Cache reuse | Thinking traces | Portability | Main tradeoff |
+|---|---|---|---|---|
+| Detached (cold) | None (fresh request) | Lost | Any model, readable text | Cheapest once cold and allows a cheaper summarizer, but wastes warm caches |
+| Warm-cache fork | High (replays warm prefix) | Included | Any cached route, readable text | Needs strict persona/tool suspension; 30% to 70% pricier than detached if cold |
+| Native provider API | High (server-side) | Included (full internal) | Provider-locked, opaque checkpoint | Best quality and zero prompt-leak risk, but uneven route support |
 
 The standard pattern is detached compaction: take the transcript, wrap it in a standalone summarization prompt, and send a fresh request.
 Coding harnesses like Pi do this deliberately (`cacheRetention: "none"`, with the comment *"Avoid cache writes for one-off summaries"*).
-When a thread's cache is already cold, detached compaction makes complete sense and lets you summarize with a cheaper model.
-When the cache is warm, detached compaction throws away the cached prefix, pays full uncached input rates to re-read every turn, and drops provider-replayable reasoning traces.
+When a thread's cache is already cold, detached compaction wins on cost (running a fork cold is 30% to 70% more expensive because it carries the full system prompt and tool schemas) and lets you summarize with a cheaper model.
+When the cache is warm, detached compaction throws away the cached prefix, pays full uncached input rates to re-read every turn, and loses the model's {{< tooltip text="Hidden or encrypted chain-of-thought blocks that reasoning models produce before answering. Clients normally cannot feed raw internal reasoning into a standalone summary prompt." >}}thinking traces{{< /tooltip >}}, because providers hide or encrypt reasoning blocks from plain-text client transcripts.
 
-MindRoom chooses based on cache warmth.
 When the cache is warm, [warm-cache fork compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/summary_fork.py) replays the same model, tool definitions, system prompt, and messages byte-for-byte, appending a transient handoff directive at the end.
+Because it stays inside the same warm conversation, it reuses both the cached prefix and provider-replayable thinking traces, while producing a plain-text summary that works on any model.
 The prompt-drafting subtlety is that the model is still wearing its agent persona with all tools attached, so the directive must suspend persona, rules, and tool use or the model copies `AGENTS.md` into the handoff or tries to call a tool.
 If the cache is cold, oversized, or attempts a tool call, MindRoom falls back cleanly to detached XML compaction.
 In live A/B tests across four routes, warm-fork compaction achieved **90% to 99.99% cache hits** and cut compaction input cost by **64% to 80%**.
 Across 120 blind, position-swapped pairwise judgments over 10 multi-tool sessions, warm-fork summaries matched detached XML summaries overall (63 to 57 pooled: 29 to 19 on the 4 tuning sessions, 34 to 38 on the 6 held-out sessions) with 0 of 30 stray tool-call attempts.
 
-Two other compaction paths handle active loops and provider-native APIs.
-Inside a long tool loop, [mid-turn compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/mid_turn_compaction.py) checks every request against the replay budget and also exposes a `compact_context` tool so an agent can compact proactively after finishing a large phase, keeping `[system, current prompt, summary]` so the system and tool prefix stay cached.
-Where the provider supports it, MindRoom uses native server-side compaction (Anthropic and OpenAI Responses), storing checkpoints non-destructively on assistant messages so canonical history remains intact if you switch models mid-thread.[^provider-quirks]
+My preferred option wherever a route supports it is **native server-side compaction** (Anthropic Messages and OpenAI Responses).
+Native compaction reuses the warm cache, operates directly over internal thinking traces that the client never sees, and carries zero risk of persona leakage or stray tool calls.
+Its downside is lock-in and patchy routing: checkpoints are opaque and provider-specific, OpenRouter's Chat Completions endpoint bills Claude compaction without returning the checkpoint block, and Gemini offers no plain-call native compaction endpoint.[^provider-quirks]
+MindRoom therefore stores native checkpoints non-destructively on assistant messages rather than deleting canonical history, so switching models mid-thread falls back cleanly to portable text history, and Claude checkpoints can even seed later text compaction.
 
-### Compacting before the cache expires
+### When to compact: between turns, mid-turn, and before expiry
 
-Because MindRoom already tracks conservative cache expiry bounds per route, [idle auto-compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/idle_compaction.py) closes one more leak.
+Those three methods can fire at three different points in a thread's lifecycle.
+Between turns, MindRoom checks the context budget before the next reply and picks native compaction, a warm fork, or detached XML based on route support and whether the cache is warm.
+Inside a long debugging loop, [mid-turn compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/mid_turn_compaction.py) checks every request against the replay budget and also exposes a `compact_context` tool so an agent can compact proactively right after finishing a large phase, rewriting the active loop to `[system, current prompt, summary]` so the system and tool prefix stay cached.
+
+Finally, because MindRoom already tracks conservative cache expiry bounds per route, [idle auto-compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/idle_compaction.py) handles quiet threads before their cache lapses.
 If an unresolved thread has crossed its compaction threshold and goes quiet, waiting until I reply hours later forces a cold re-read of the entire uncompacted conversation.
 Instead, MindRoom schedules an idle sweep right before conservative cache expiry (about 3 minutes 24 seconds on a 5-minute route, or 50 minutes on a 1-hour route), compacting via a native checkpoint where supported or a warm fork otherwise, and skipping resolved or already-cold threads with zero provider calls.[^idle-prior-art]
 
-Building this exposed two real limits.
+Building idle compaction exposed two real limits.
 First, if I never return to the thread, I paid for a warm summary nobody read; skipping resolved threads and requiring a sizable history narrows that waste without eliminating it.
 Second, idle timers only pay on **fixed-TTL caches**.
 On RAM-only implicit caches such as Gemini 4 through Google AI Studio, server memory pressure evicts large prefixes unpredictably, with live cache hits dropping sharply around two minutes.
