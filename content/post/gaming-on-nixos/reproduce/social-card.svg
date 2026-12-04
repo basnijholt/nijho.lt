@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="glow-teal" cx="76%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-orange" cx="78%" cy="80%" r="42%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-left" cx="12%" cy="40%" r="36%">
+      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    <linearGradient id="nix-light" gradientUnits="userSpaceOnUse" gradientTransform="translate(70.650339,-1055.1511)"
+        x1="200.59668" y1="351.41116" x2="290.08701" y2="506.18814">
+      <stop offset="0" stop-color="#699ad7"/>
+      <stop offset="0.24345198" stop-color="#7eb1dd"/>
+      <stop offset="1" stop-color="#7ebae4"/>
+    </linearGradient>
+    <linearGradient id="nix-dark" gradientUnits="userSpaceOnUse" gradientTransform="translate(864.69589,-1491.3405)"
+        x1="-584.19934" y1="782.33563" x2="-496.29703" y2="937.71399">
+      <stop offset="0" stop-color="#415e9a"/>
+      <stop offset="0.23168644" stop-color="#4a6baf"/>
+      <stop offset="1" stop-color="#5277c3"/>
+    </linearGradient>
+    <path id="nix-lambda-light" d="m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 -27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8257 z" fill="url(#nix-light)" fill-rule="evenodd"/>
+    <path id="nix-lambda-dark" d="m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 -27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8256 z" fill="url(#nix-dark)" fill-rule="evenodd"/>
+    <g id="nix-snowflake">
+      <g transform="translate(-156.41121,933.30685)">
+        <g transform="matrix(0.99994059,0,0,0.99994059,-0.06321798,33.188377)">
+          <use href="#nix-lambda-light"/><use href="#nix-lambda-light" transform="rotate(60,407.11155,-715.78724)"/><use href="#nix-lambda-light" transform="rotate(-60,407.31177,-715.70016)"/><use href="#nix-lambda-light" transform="rotate(180,407.41868,-715.7565)"/>
+          <use href="#nix-lambda-dark"/><use href="#nix-lambda-dark" transform="rotate(120,407.33916,-716.08356)"/><use href="#nix-lambda-dark" transform="rotate(-120,407.28823,-715.86995)"/>
+        </g>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Background & ambient glows -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow-left)"/>
+  <rect width="1200" height="630" fill="url(#glow-teal)"/>
+  <rect width="1200" height="630" fill="url(#glow-orange)"/>
+
+  <!-- Subtle dot grid on left -->
+  <g fill="#94a3b8" opacity="0.08">
+    <circle cx="44" cy="44" r="1.4"/><circle cx="44" cy="80" r="1.4"/><circle cx="44" cy="116" r="1.4"/><circle cx="44" cy="152" r="1.4"/><circle cx="44" cy="188" r="1.4"/><circle cx="44" cy="224" r="1.4"/><circle cx="44" cy="260" r="1.4"/><circle cx="44" cy="296" r="1.4"/><circle cx="44" cy="332" r="1.4"/><circle cx="44" cy="368" r="1.4"/><circle cx="44" cy="404" r="1.4"/><circle cx="44" cy="440" r="1.4"/><circle cx="44" cy="476" r="1.4"/><circle cx="44" cy="512" r="1.4"/><circle cx="44" cy="548" r="1.4"/><circle cx="44" cy="584" r="1.4"/><circle cx="80" cy="44" r="1.4"/><circle cx="80" cy="80" r="1.4"/><circle cx="80" cy="116" r="1.4"/><circle cx="80" cy="152" r="1.4"/><circle cx="80" cy="188" r="1.4"/><circle cx="80" cy="224" r="1.4"/><circle cx="80" cy="260" r="1.4"/><circle cx="80" cy="296" r="1.4"/><circle cx="80" cy="332" r="1.4"/><circle cx="80" cy="368" r="1.4"/><circle cx="80" cy="404" r="1.4"/><circle cx="80" cy="440" r="1.4"/><circle cx="80" cy="476" r="1.4"/><circle cx="80" cy="512" r="1.4"/><circle cx="80" cy="548" r="1.4"/><circle cx="80" cy="584" r="1.4"/><circle cx="116" cy="44" r="1.4"/><circle cx="116" cy="80" r="1.4"/><circle cx="116" cy="116" r="1.4"/><circle cx="116" cy="152" r="1.4"/><circle cx="116" cy="188" r="1.4"/><circle cx="116" cy="224" r="1.4"/><circle cx="116" cy="260" r="1.4"/><circle cx="116" cy="296" r="1.4"/><circle cx="116" cy="332" r="1.4"/><circle cx="116" cy="368" r="1.4"/><circle cx="116" cy="404" r="1.4"/><circle cx="116" cy="440" r="1.4"/><circle cx="116" cy="476" r="1.4"/><circle cx="116" cy="512" r="1.4"/><circle cx="116" cy="548" r="1.4"/><circle cx="116" cy="584" r="1.4"/><circle cx="152" cy="44" r="1.4"/><circle cx="152" cy="80" r="1.4"/><circle cx="152" cy="116" r="1.4"/><circle cx="152" cy="152" r="1.4"/><circle cx="152" cy="188" r="1.4"/><circle cx="152" cy="224" r="1.4"/><circle cx="152" cy="260" r="1.4"/><circle cx="152" cy="296" r="1.4"/><circle cx="152" cy="332" r="1.4"/><circle cx="152" cy="368" r="1.4"/><circle cx="152" cy="404" r="1.4"/><circle cx="152" cy="440" r="1.4"/><circle cx="152" cy="476" r="1.4"/><circle cx="152" cy="512" r="1.4"/><circle cx="152" cy="548" r="1.4"/><circle cx="152" cy="584" r="1.4"/><circle cx="188" cy="44" r="1.4"/><circle cx="188" cy="80" r="1.4"/><circle cx="188" cy="116" r="1.4"/><circle cx="188" cy="152" r="1.4"/><circle cx="188" cy="188" r="1.4"/><circle cx="188" cy="224" r="1.4"/><circle cx="188" cy="260" r="1.4"/><circle cx="188" cy="296" r="1.4"/><circle cx="188" cy="332" r="1.4"/><circle cx="188" cy="368" r="1.4"/><circle cx="188" cy="404" r="1.4"/><circle cx="188" cy="440" r="1.4"/><circle cx="188" cy="476" r="1.4"/><circle cx="188" cy="512" r="1.4"/><circle cx="188" cy="548" r="1.4"/><circle cx="188" cy="584" r="1.4"/><circle cx="224" cy="44" r="1.4"/><circle cx="224" cy="80" r="1.4"/><circle cx="224" cy="116" r="1.4"/><circle cx="224" cy="152" r="1.4"/><circle cx="224" cy="188" r="1.4"/><circle cx="224" cy="224" r="1.4"/><circle cx="224" cy="260" r="1.4"/><circle cx="224" cy="296" r="1.4"/><circle cx="224" cy="332" r="1.4"/><circle cx="224" cy="368" r="1.4"/><circle cx="224" cy="404" r="1.4"/><circle cx="224" cy="440" r="1.4"/><circle cx="224" cy="476" r="1.4"/><circle cx="224" cy="512" r="1.4"/><circle cx="224" cy="548" r="1.4"/><circle cx="224" cy="584" r="1.4"/><circle cx="260" cy="44" r="1.4"/><circle cx="260" cy="80" r="1.4"/><circle cx="260" cy="116" r="1.4"/><circle cx="260" cy="152" r="1.4"/><circle cx="260" cy="188" r="1.4"/><circle cx="260" cy="224" r="1.4"/><circle cx="260" cy="260" r="1.4"/><circle cx="260" cy="296" r="1.4"/><circle cx="260" cy="332" r="1.4"/><circle cx="260" cy="368" r="1.4"/><circle cx="260" cy="404" r="1.4"/><circle cx="260" cy="440" r="1.4"/><circle cx="260" cy="476" r="1.4"/><circle cx="260" cy="512" r="1.4"/><circle cx="260" cy="548" r="1.4"/><circle cx="260" cy="584" r="1.4"/><circle cx="296" cy="44" r="1.4"/><circle cx="296" cy="80" r="1.4"/><circle cx="296" cy="116" r="1.4"/><circle cx="296" cy="152" r="1.4"/><circle cx="296" cy="188" r="1.4"/><circle cx="296" cy="224" r="1.4"/><circle cx="296" cy="260" r="1.4"/><circle cx="296" cy="296" r="1.4"/><circle cx="296" cy="332" r="1.4"/><circle cx="296" cy="368" r="1.4"/><circle cx="296" cy="404" r="1.4"/><circle cx="296" cy="440" r="1.4"/><circle cx="296" cy="476" r="1.4"/><circle cx="296" cy="512" r="1.4"/><circle cx="296" cy="548" r="1.4"/><circle cx="296" cy="584" r="1.4"/><circle cx="332" cy="44" r="1.4"/><circle cx="332" cy="80" r="1.4"/><circle cx="332" cy="116" r="1.4"/><circle cx="332" cy="152" r="1.4"/><circle cx="332" cy="188" r="1.4"/><circle cx="332" cy="224" r="1.4"/><circle cx="332" cy="260" r="1.4"/><circle cx="332" cy="296" r="1.4"/><circle cx="332" cy="332" r="1.4"/><circle cx="332" cy="368" r="1.4"/><circle cx="332" cy="404" r="1.4"/><circle cx="332" cy="440" r="1.4"/><circle cx="332" cy="476" r="1.4"/><circle cx="332" cy="512" r="1.4"/><circle cx="332" cy="548" r="1.4"/><circle cx="332" cy="584" r="1.4"/><circle cx="368" cy="44" r="1.4"/><circle cx="368" cy="80" r="1.4"/><circle cx="368" cy="116" r="1.4"/><circle cx="368" cy="152" r="1.4"/><circle cx="368" cy="188" r="1.4"/><circle cx="368" cy="224" r="1.4"/><circle cx="368" cy="260" r="1.4"/><circle cx="368" cy="296" r="1.4"/><circle cx="368" cy="332" r="1.4"/><circle cx="368" cy="368" r="1.4"/><circle cx="368" cy="404" r="1.4"/><circle cx="368" cy="440" r="1.4"/><circle cx="368" cy="476" r="1.4"/><circle cx="368" cy="512" r="1.4"/><circle cx="368" cy="548" r="1.4"/><circle cx="368" cy="584" r="1.4"/><circle cx="404" cy="44" r="1.4"/><circle cx="404" cy="80" r="1.4"/><circle cx="404" cy="116" r="1.4"/><circle cx="404" cy="152" r="1.4"/><circle cx="404" cy="188" r="1.4"/><circle cx="404" cy="224" r="1.4"/><circle cx="404" cy="260" r="1.4"/><circle cx="404" cy="296" r="1.4"/><circle cx="404" cy="332" r="1.4"/><circle cx="404" cy="368" r="1.4"/><circle cx="404" cy="404" r="1.4"/><circle cx="404" cy="440" r="1.4"/><circle cx="404" cy="476" r="1.4"/><circle cx="404" cy="512" r="1.4"/><circle cx="404" cy="548" r="1.4"/><circle cx="404" cy="584" r="1.4"/><circle cx="440" cy="44" r="1.4"/><circle cx="440" cy="80" r="1.4"/><circle cx="440" cy="116" r="1.4"/><circle cx="440" cy="152" r="1.4"/><circle cx="440" cy="188" r="1.4"/><circle cx="440" cy="224" r="1.4"/><circle cx="440" cy="260" r="1.4"/><circle cx="440" cy="296" r="1.4"/><circle cx="440" cy="332" r="1.4"/><circle cx="440" cy="368" r="1.4"/><circle cx="440" cy="404" r="1.4"/><circle cx="440" cy="440" r="1.4"/><circle cx="440" cy="476" r="1.4"/><circle cx="440" cy="512" r="1.4"/><circle cx="440" cy="548" r="1.4"/><circle cx="440" cy="584" r="1.4"/><circle cx="476" cy="44" r="1.4"/><circle cx="476" cy="80" r="1.4"/><circle cx="476" cy="116" r="1.4"/><circle cx="476" cy="152" r="1.4"/><circle cx="476" cy="188" r="1.4"/><circle cx="476" cy="224" r="1.4"/><circle cx="476" cy="260" r="1.4"/><circle cx="476" cy="296" r="1.4"/><circle cx="476" cy="332" r="1.4"/><circle cx="476" cy="368" r="1.4"/><circle cx="476" cy="404" r="1.4"/><circle cx="476" cy="440" r="1.4"/><circle cx="476" cy="476" r="1.4"/><circle cx="476" cy="512" r="1.4"/><circle cx="476" cy="548" r="1.4"/><circle cx="476" cy="584" r="1.4"/><circle cx="512" cy="44" r="1.4"/><circle cx="512" cy="80" r="1.4"/><circle cx="512" cy="116" r="1.4"/><circle cx="512" cy="152" r="1.4"/><circle cx="512" cy="188" r="1.4"/><circle cx="512" cy="224" r="1.4"/><circle cx="512" cy="260" r="1.4"/><circle cx="512" cy="296" r="1.4"/><circle cx="512" cy="332" r="1.4"/><circle cx="512" cy="368" r="1.4"/><circle cx="512" cy="404" r="1.4"/><circle cx="512" cy="440" r="1.4"/><circle cx="512" cy="476" r="1.4"/><circle cx="512" cy="512" r="1.4"/><circle cx="512" cy="548" r="1.4"/><circle cx="512" cy="584" r="1.4"/><circle cx="548" cy="44" r="1.4"/><circle cx="548" cy="80" r="1.4"/><circle cx="548" cy="116" r="1.4"/><circle cx="548" cy="152" r="1.4"/><circle cx="548" cy="188" r="1.4"/><circle cx="548" cy="224" r="1.4"/><circle cx="548" cy="260" r="1.4"/><circle cx="548" cy="296" r="1.4"/><circle cx="548" cy="332" r="1.4"/><circle cx="548" cy="368" r="1.4"/><circle cx="548" cy="404" r="1.4"/><circle cx="548" cy="440" r="1.4"/><circle cx="548" cy="476" r="1.4"/><circle cx="548" cy="512" r="1.4"/><circle cx="548" cy="548" r="1.4"/><circle cx="548" cy="584" r="1.4"/><circle cx="584" cy="44" r="1.4"/><circle cx="584" cy="80" r="1.4"/><circle cx="584" cy="116" r="1.4"/><circle cx="584" cy="152" r="1.4"/><circle cx="584" cy="188" r="1.4"/><circle cx="584" cy="224" r="1.4"/><circle cx="584" cy="260" r="1.4"/><circle cx="584" cy="296" r="1.4"/><circle cx="584" cy="332" r="1.4"/><circle cx="584" cy="368" r="1.4"/><circle cx="584" cy="404" r="1.4"/><circle cx="584" cy="440" r="1.4"/><circle cx="584" cy="476" r="1.4"/><circle cx="584" cy="512" r="1.4"/><circle cx="584" cy="548" r="1.4"/><circle cx="584" cy="584" r="1.4"/>
+  </g>
+
+  <!-- Left column: Editorial Typography -->
+  <rect x="64" y="64" width="44" height="4" rx="2" fill="url(#accent-line)"/>
+  <text x="122" y="71" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" font-weight="600" letter-spacing="0.14em" fill="#94a3b8">NIJHO.LT</text>
+
+  <text x="64" y="190" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">Gaming on Linux:</text>
+  <text x="64" y="254" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#fb923c">hardmode</text>
+  <text x="64" y="318" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc" xml:space="preserve">with <tspan fill="#7ebae4">NixOS</tspan></text>
+  <use href="#nix-snowflake" transform="translate(366.50 267.22) scale(0.12400)"/>
+
+  <text x="64" y="376" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" fill="#94a3b8">My dual-RTX-3090 AI server switches into a</text>
+  <text x="64" y="406" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" fill="#94a3b8">Sunshine and Moonlight gaming PC on demand.</text>
+
+  <!-- Bottom-left key metrics strip -->
+  <g transform="translate(64, 490)">
+    <rect x="0" y="0" width="176" height="80" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="16" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#f8fafc">270 → 350 W</text>
+    <text x="16" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">GPU 0 power limit</text>
+    <rect x="186" y="0" width="154" height="80" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="202" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#f8fafc">4K</text>
+    <text x="202" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">HDMI dummy plug</text>
+    <rect x="350" y="0" width="164" height="80" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="366" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#f8fafc">1 command</text>
+    <text x="366" y="59" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" fill="#94a3b8">gaming-mode on/off</text>
+  </g>
+
+  <!-- Right column: the two modes of the office PC -->
+  <clipPath id="clip-normal"><rect x="620" y="60" width="512" height="196" rx="14"/></clipPath>
+  <rect x="620" y="60" width="512" height="196" rx="14" fill="#151d29"/>
+  <rect x="620" y="60" width="512" height="196" rx="14" fill="#2dd4bf" fill-opacity="0.05"/>
+  <rect x="620" y="60" width="512" height="4" fill="#2dd4bf" clip-path="url(#clip-normal)"/>
+  <rect x="620" y="60" width="512" height="196" rx="14" fill="none" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="646" y="104" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19" font-weight="800" fill="#2dd4bf">Normal AI mode</text>
+  <rect x="986" y="84" width="124" height="26" rx="13" fill="#0f766e" fill-opacity="0.22" stroke="#2dd4bf" stroke-opacity="0.55"/>
+  <text x="1048.0" y="101.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="700" letter-spacing="0.1em" fill="#99f6e4">MOST DAYS</text>
+  <line x1="646" y1="126" x2="1106" y2="126" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="646" y="156" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">DISPLAY</text>
+  <text x="750" y="156" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>Office monitor</tspan></text>
+  <text x="646" y="184" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">SERVICES</text>
+  <text x="750" y="184" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" fill="#99f6e4">llama.cpp</tspan><tspan> &amp; </tspan><tspan font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" fill="#99f6e4">vLLM</tspan><tspan> via </tspan><tspan font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" fill="#99f6e4">llama-swap</tspan></text>
+  <text x="646" y="212" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">GPUS</text>
+  <text x="750" y="212" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>Both capped at 270 W (−23%)</tspan></text>
+  <text x="646" y="240" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">CPU</text>
+  <text x="750" y="240" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>Power saving</tspan></text>
+
+  <line x1="664" y1="258" x2="664" y2="362" stroke="#fb923c" stroke-width="2.5"/>
+  <polygon points="656,360 672,360 664,373" fill="#fb923c"/>
+  <line x1="1088" y1="372" x2="1088" y2="268" stroke="#2dd4bf" stroke-width="2.5"/>
+  <polygon points="1080,270 1096,270 1088,257" fill="#2dd4bf"/>
+  <rect x="682" y="282" width="316" height="28" rx="14" fill="#2a1a10" stroke="#fb923c" stroke-width="1.3"/>
+  <text x="840.0" y="300.5" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#f1f5f9" xml:space="preserve">Moonlight: Start App → <tspan font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12.5" font-weight="700" fill="#fb923c">gaming-mode on</tspan></text>
+  <rect x="770" y="320" width="300" height="28" rx="14" fill="#0f2826" stroke="#2dd4bf" stroke-width="1.3"/>
+  <text x="920.0" y="338.5" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#f1f5f9" xml:space="preserve">Quit App or crash → <tspan font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12.5" font-weight="700" fill="#2dd4bf">gaming-mode off</tspan></text>
+
+  <clipPath id="clip-gaming"><rect x="620" y="374" width="512" height="196" rx="14"/></clipPath>
+  <rect x="620" y="374" width="512" height="196" rx="14" fill="#151d29"/>
+  <rect x="620" y="374" width="512" height="196" rx="14" fill="#fb923c" fill-opacity="0.05"/>
+  <rect x="620" y="374" width="512" height="4" fill="#fb923c" clip-path="url(#clip-gaming)"/>
+  <rect x="620" y="374" width="512" height="196" rx="14" fill="none" stroke="#fb923c" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="646" y="418" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19" font-weight="800" fill="#fb923c">Gaming mode</text>
+  <rect x="986" y="398" width="124" height="26" rx="13" fill="#ea580c" fill-opacity="0.22" stroke="#fb923c" stroke-opacity="0.55"/>
+  <text x="1048.0" y="415.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="700" letter-spacing="0.1em" fill="#fed7aa">GAME NIGHT</text>
+  <line x1="646" y1="440" x2="1106" y2="440" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="646" y="470" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">DISPLAY</text>
+  <text x="750" y="470" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>4K HDMI dummy plug, scale 1</tspan></text>
+  <text x="646" y="498" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">SERVICES</text>
+  <text x="750" y="498" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" fill="#fed7aa">llama-swap</tspan><tspan> paused, deploys blocked</tspan></text>
+  <text x="646" y="526" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">GPUS</text>
+  <text x="750" y="526" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>GPU 0 at 350 W, GPU 1 stays 270 W</tspan></text>
+  <text x="646" y="554" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">CPU</text>
+  <text x="750" y="554" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>Performance</tspan></text>
+</svg>
