@@ -55,8 +55,8 @@ I think this kind of switch belongs in a small reusable NixOS flake, not in NixO
 ## From Pop!_OS to NixOS, and back to btop
 
 I started with [Pop!_OS](https://system76.com/pop/) because everyone recommended it for gaming.
-I knew NVIDIA drivers on Linux had a bad reputation.
-What I didn't know is that Pop!_OS ships {{< tooltip text="Pop!_OS installs NVIDIA drivers through its system76-driver-nvidia package, from System76's own apt repositories." >}}its own NVIDIA driver{{< /tooltip >}}, matched to its kernel, from its own repositories.
+I had heard NVIDIA drivers on Linux had a bad reputation, though I didn't really appreciate why until I lived it.
+I didn't know Pop!_OS ships {{< tooltip text="Pop!_OS installs NVIDIA drivers through its system76-driver-nvidia package, from System76's own apt repositories." >}}its own NVIDIA driver{{< /tooltip >}}, matched to its kernel, from its own repositories.
 So when I installed a driver from somewhere else, the two clashed and I broke everything.
 I ended up debugging a black screen in GRUB with long commands an AI gave me.
 Once it worked again, the dread of never reproducing that setup pushed me to NixOS, and I fell in love ([the full story]({{< ref "/post/proxmox-to-nixos" >}})).
