@@ -147,7 +147,9 @@ Once the cache goes cold, or the diff grows past 8,000 characters, the hold rese
 This is roughly what the model sees at the end of the request after I change one reply rule:
 
 ````text
-MindRoom system prompt update. Your system prompt changed since this conversation began. This message replaces every earlier system prompt update in this conversation; where it and the system prompt differ, this message is in force.
+MindRoom system prompt update. Your system prompt changed since this conversation
+began. This message replaces every earlier system prompt update in this
+conversation; where it and the system prompt differ, this message is in force.
 Change the system prompt as this diff shows:
 ```diff
  ## Replies

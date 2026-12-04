@@ -214,8 +214,8 @@ export default {
             : `${d.deleted}% deleted: ${num(d.requests)} requests`,
           dx: 9, dy: -8, textAnchor: "start", fill: RED_TEXT, ...HALO,
         }),
-        Plot.text(["Typical remaining warm requests (5 to 30)"], {
-          x: 52, y: 12, text: (d) => d, textAnchor: "end", fill: GREEN_TEXT, ...HALO,
+        Plot.text([narrow ? "Typical warm requests (5 to 30)" : "Typical remaining warm requests (5 to 30)"], {
+          x: 1.08, y: 12, text: (d) => d, textAnchor: "start", fill: GREEN_TEXT, ...HALO,
         }),
         Plot.tip(BREAK_EVEN, Plot.pointer({
           ...xy,
@@ -230,9 +230,9 @@ export default {
     const label = (d) => narrow ? d.short : d.cause;
     const order = COLD_CAUSES.map(label);
     const marginLeft = narrow ? 110 : 220;
-    const marginRight = narrow ? 34 : 151;
+    const marginRight = narrow ? 34 : 160;
     const unitsPerPixel = 52 / (width - marginLeft - marginRight);
-    const bracket = [[30, order[0]], [37, order[0]], [37, order[2]], [30, order[2]]];
+    const bracket = [[38, order[0]], [45, order[0]], [45, order[2]], [38, order[2]]];
     return withKey(CAUSE_GROUPS, Plot.plot({
       width,
       height: 34 * COLD_CAUSES.length + 64,
@@ -254,7 +254,7 @@ export default {
         ...(!narrow ? [
           Plot.line(bracket, { x: ([px]) => 50 + px * unitsPerPixel, y: ([, row]) => row, stroke: RED, strokeWidth: 1.5 }),
           Plot.text(["66% self-inflicted"], {
-            x: 50, y: () => order[1], text: (d) => d, dx: 45, textAnchor: "start", fontWeight: 700, fill: RED_TEXT,
+            x: 50, y: () => order[1], text: (d) => d, dx: 53, textAnchor: "start", fontWeight: 700, fill: RED_TEXT,
           }),
         ] : []),
         Plot.tip(COLD_CAUSES, Plot.pointerY({
@@ -298,12 +298,14 @@ export default {
         Plot.text(grow.rows.filter((d) => d.reset), {
           ...xy,
           text: () => "Diff passed 8,000 characters\nHold resets: 17% cached",
-          textAnchor: "end", lineAnchor: "bottom", dx: -12, dy: -6, lineHeight: 1.25, ...HALO,
+          textAnchor: "end", lineAnchor: "bottom", dx: -12, dy: -6, lineHeight: 1.25, fill: RED_TEXT, ...HALO,
         }),
         Plot.text(grow.rows.filter((d) => d.turn === 12), {
-          ...xy, text: (d) => percent(Math.round(d.pct)), dy: 14, ...HALO,
+          ...xy, text: (d) => percent(Math.round(d.pct)), textAnchor: "end", dx: -8, dy: 14, fill: BLUE_TEXT, ...HALO,
         }),
-        Plot.text([one.rows.at(-1)], { ...xy, text: (d) => percent(Math.round(d.pct)), dy: -12, ...HALO }),
+        Plot.text([one.rows.at(-1)], {
+          ...xy, text: (d) => percent(Math.round(d.pct)), textAnchor: "end", dx: 2, dy: -10, fill: GREEN_TEXT, ...HALO,
+        }),
         Plot.tip(HOLD_SERIES.flatMap((s) => s.rows), Plot.pointer({
           ...xy,
           title: (d) => `Turn ${d.turn}: ${d.label}\n${d.pct.toFixed(1)}% of input tokens read from cache\n${num(d.written)} tokens written, ${num(d.read)} read${d.reset ? "\nHold reset: the updated system prompt was written" : ""}`,
