@@ -2,13 +2,13 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 
 const LAYERS = [
   ["Compact tool schemas", "Fewer, smaller tool definitions (previous post)", "50% smaller", "/post/designing-functions-for-ai/", "foundation"],
-  ["Freeze the system prompt", "While the cache is warm, send edits as a diff", "99% on 1-line edits", "#layer-1-freeze-the-system-prompt", "high"],
-  ["Prune on the cache clock", "Trim old tool output in batches, or once cold", "At 11, keep 2", "#layer-2-prune-on-the-cache-clock", "mid-high"],
-  ["Compact while warm", "Summarize history before the cache expires", "64% to 80% cheaper", "#layer-3-compact-while-the-cache-is-still-warm", "mid-low"],
-  ["Keep bulk out of the prompt", "Big outputs go to files, loops run in code", "31% smaller schemas", "#layer-4-keep-bulk-out-of-the-prompt", "low"],
+  ["Freeze the system prompt", "Hold the front while warm, send edits as a tail diff", "99% warm hits", "#layer-1-freeze-the-system-prompt", "high"],
+  ["Prune on the cache clock", "Drop media in batches, replace old text once cold", "3 busts vs. 20", "#layer-2-prune-on-the-cache-clock", "mid-high"],
+  ["Compact while warm", "Fork the warm prefix and keep tool outputs recallable", "64% to 80% cheaper", "#layer-3-compact-while-the-cache-is-still-warm", "mid-low"],
+  ["Keep bulk out of the prompt", "Spill big outputs to disk, filter loops in code", "50 KiB cap", "#layer-4-keep-bulk-out-of-the-prompt", "low"],
 ];
 
-const STEPS = [
+const PREFIX_STEPS = [
   {
     button: "1. Warm next turn",
     title: "Warm next turn, nothing edited",
@@ -19,7 +19,7 @@ const STEPS = [
     button: "2. Edit AGENTS.md in place",
     title: "AGENTS.md edited in place",
     caption: "One reply rule changed near the top of AGENTS.md. Tools stayed cached, but all 195 messages behind it were written cold.",
-    read: "5.8% read (12,934 tokens)", written: "94.2% written cold (210,982 tokens)",
+    read: "5.8% read (12,934 tokens)", written: "94.2% written cold (210,982 tokens at 40x read price)",
     hit: 100 * 12934 / (12934 + 210982), cold: true,
   },
   {
@@ -32,6 +32,8 @@ const STEPS = [
 ];
 
 const ICONS = {
+  up: "M8 13V3m-4 4 4-4 4 4",
+  down: "M8 3v10m-4-4 4 4 4-4",
   arrow: "M3 8h10m-4-4 4 4-4 4",
   pause: "M5.5 3.5v9m5-9v9",
   play: "M5 3.5 12 8l-7 4.5z",
@@ -48,10 +50,7 @@ const css = `
     --mrd-read: var(--code-str);
     --mrd-cold: light-dark(#ad413a, #ed8b85);
     --mrd-new: light-dark(#2c5fa3, #8db5ee);
-    --mrd-foundation: light-dark(#566477, #a5b2c2);
-    --mrd-high: light-dark(#a83e2d, #f39476);
-    --mrd-mid-high: light-dark(#885319, #d9aa73);
-    --mrd-mid-low: light-dark(#626527, #b3ba80);
+    --mrd-neutral: light-dark(#64748b, #94a3b8);
     --mrd-border: color-mix(in srgb, var(--muted) 78%, var(--line));
     container-type: inline-size;
     margin-block: var(--space-lg);
@@ -88,23 +87,26 @@ const css = `
     margin-block-start: var(--space-md);
   }
   .mrd-layer-row {
+    position: relative;
     display: grid;
     grid-template-columns: var(--mrd-node) minmax(0, 1fr);
     gap: var(--mrd-gutter);
     align-items: center;
     --mrd-tone: var(--mrd-read);
   }
-  .mrd-layer-row[data-tone="foundation"] { --mrd-tone: var(--mrd-foundation); }
-  .mrd-layer-row[data-tone="high"] { --mrd-tone: var(--mrd-high); }
-  .mrd-layer-row[data-tone="mid-high"] { --mrd-tone: var(--mrd-mid-high); }
-  .mrd-layer-row[data-tone="mid-low"] { --mrd-tone: var(--mrd-mid-low); }
-  .mrd-edge {
-    grid-column: 2;
-    font: 600 var(--fs-xs)/1.4 var(--mono);
-    color: var(--mrd-read);
+  .mrd-layer-row[data-tone="foundation"] { --mrd-tone: var(--mrd-neutral); }
+  .mrd-layer-row:is([data-tone="mid-high"], [data-tone="low"]) { --mrd-tone: var(--mrd-new); }
+  .mrd-layer-row::before {
+    content: "";
+    position: absolute;
+    inset-block: calc(-1 * var(--space-xs)) 0;
+    inset-inline-start: calc((var(--mrd-node) - 2px) / 2);
+    width: 2px;
+    background: var(--line);
+    pointer-events: none;
   }
-  .mrd-layer-row:first-child .mrd-edge { color: var(--mrd-high); }
-  .mrd-rail { position: absolute; inset: 0 auto 0 0; width: var(--mrd-node); height: 100%; pointer-events: none; }
+  .mrd-layer-row:first-child::before { inset-block-start: 50%; }
+  .mrd-layer-row:last-child::before { inset-block-end: 50%; }
   .mrd-node { position: relative; width: var(--mrd-node); height: var(--mrd-node); }
   .mrd-node circle { fill: var(--bg); stroke: var(--mrd-tone); stroke-width: 1.5px; }
   [data-tone="foundation"] .mrd-node circle { stroke-dasharray: 3 2; }
@@ -123,7 +125,7 @@ const css = `
     text-decoration: none;
     transition: border-color .15s, background-color .15s;
   }
-  [data-tone="foundation"] a.mrd-layer { border: 1px dashed var(--mrd-foundation); }
+  [data-tone="foundation"] a.mrd-layer { border: 1px dashed var(--mrd-neutral); }
   .mrd-card a.mrd-layer:is(:hover, :focus-visible) { border-color: var(--mrd-tone); background: var(--surface-2); }
   .mrd-layer-name { display: block; font: 700 var(--fs-md)/1.2 var(--display); }
   .mrd-layer-rule { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--fs-xs); }
@@ -173,10 +175,12 @@ const css = `
   .mrd-controls [data-action="toggle"] { min-width: 66px; }
   .mrd-legend { gap: var(--space-3xs) var(--space-sm); margin-block-end: var(--space-xs); font-size: var(--fs-2xs); }
   .mrd-key { display: inline-flex; align-items: center; gap: var(--space-3xs); }
-  .mrd-key::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
+  .mrd-key::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
   .mrd-read { color: var(--mrd-read); }
   .mrd-cold { color: var(--mrd-cold); }
   .mrd-new { color: var(--mrd-new); }
+  .mrd-disk { color: var(--muted); }
+  .mrd-key.mrd-disk::before { background: none; border: 1px dashed currentColor; }
   .mrd-chart {
     padding: var(--space-sm);
     border: 1px solid var(--line);
@@ -196,7 +200,7 @@ const css = `
   .mrd-stream-labels span { min-width: 0; }
   .mrd-stream { position: relative; padding-top: 27px; }
   .mrd-stream svg { display: block; width: 100%; height: 26px; overflow: hidden; border-radius: 4px; }
-  .mrd-stream rect, .mrd-meter rect { fill: currentColor; }
+  .mrd-stream rect, .mrd-meter rect, .mrd-bar rect { fill: currentColor; }
   .mrd-marker {
     position: absolute;
     inset-block: 0 9px;
@@ -243,32 +247,106 @@ const css = `
   .mrd-result.is-current { visibility: visible; }
   .mrd-counts { margin-block-end: var(--space-xs); font: 500 var(--fs-2xs)/1.5 var(--mono); }
   .mrd-result-title { color: var(--text); font: 700 var(--fs-md)/1.25 var(--display); }
-  .mrd-result p { margin-block-start: var(--space-3xs); }
+  .mrd-card .mrd-result p { margin-block-start: var(--space-3xs); }
+
+  .mrd-chart[data-scenes] .mrd-result {
+    display: grid;
+    grid-area: 1 / 1 / span 5;
+    grid-template-rows: subgrid;
+    align-items: start;
+  }
+  .mrd-prompt { display: flex; flex-direction: column; align-self: stretch; }
+  .mrd-prompt .mrd-bar { margin-block-start: auto; }
+  .mrd-panel-label { display: block; font: 600 var(--fs-2xs)/1.3 var(--body); color: var(--muted); }
+  .mrd-bar { display: block; width: 100%; }
+  .mrd-segment-labels { margin-block: var(--space-3xs) var(--space-xs); }
+  .mrd-extras { padding-block-start: var(--space-xs); }
+  .mrd-pills { display: flex; flex-wrap: wrap; gap: var(--space-3xs); margin-block-start: var(--space-3xs); }
+  .mrd-pill {
+    padding: 2px var(--space-2xs);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    font-size: var(--fs-2xs);
+  }
+  .mrd-storage {
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px dashed var(--mrd-neutral);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    font-size: var(--fs-xs);
+  }
+  .mrd-recall {
+    display: grid;
+    grid-template-columns: var(--mrd-return) minmax(0, 1fr);
+    position: relative;
+    align-items: center;
+    padding-block: 3px;
+  }
+  .mrd-recall .mrd-icon { position: absolute; inset-inline-start: var(--mrd-return); transform: translateX(-50%); }
+  .mrd-recall code {
+    grid-column: 2;
+    justify-self: start;
+    margin-inline-start: var(--space-sm);
+    padding: 1px var(--space-3xs);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: inherit;
+    font: var(--fs-2xs)/1.3 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .mrd-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs) var(--space-sm);
+    margin-block-start: var(--space-md);
+  }
+  .mrd-compare-card { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+  .mrd-compare-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-xs); }
+  .mrd-compare-header .mrd-pill { font-weight: 600; }
+  .mrd-raw-box { border-style: solid; }
+  .mrd-compare-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+    font-weight: 600;
+    font-size: var(--fs-2xs);
+  }
+  .mrd-turns { display: grid; gap: var(--space-2xs); }
+  .mrd-turn {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--muted);
+    font: var(--fs-2xs)/1.4 var(--mono);
+  }
+  .mrd-card .mrd-compare-caption { font-size: var(--fs-xs); }
+  @container (width < 560px) {
+    .mrd-compare { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+    .mrd-compare-card { grid-row: auto; grid-template-rows: auto; gap: var(--space-xs); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .mrd-card *, .mrd-card *::before, .mrd-card *::after { transition: none; }
   }
 `;
 
-function mountLayers(root, index) {
-  const railId = `mrd-cost-${index}`;
-  root.html(`
-    <strong class="mrd-title">Four layers of context management</strong>
-    <p class="mrd-subtitle">How each layer protects the cache, from highest to lowest rewrite cost</p>
-    <div class="mrd-layers"><div class="mrd-layer-row"><span class="mrd-edge">Start of prompt: changes here cost the most</span></div></div>
-    <p class="mrd-note">The closer a change sits to byte zero, the more cached history it invalidates.</p>
-  `);
-  const list = root.select(".mrd-layers");
-  const rail = list.append("svg").attr("class", "mrd-rail").attr("aria-hidden", "true");
-  const gradient = rail.append("defs").append("linearGradient")
-    .attr("id", railId).attr("x2", "0%").attr("y2", "100%");
-  gradient.selectAll("stop").data(["high", "mid-high", "mid-low", "read"]).join("stop")
-    .attr("offset", (_, i, stops) => i / (stops.length - 1))
-    .attr("stop-color", (tone) => `var(--mrd-${tone})`);
-  rail.append("rect").attr("x", 13).attr("width", 2).attr("height", "100%").attr("rx", 1)
-    .attr("fill", `url(#${railId})`);
+function cardHeader(title, subtitle) {
+  return `<strong class="mrd-title">${title}</strong><p class="mrd-subtitle">${subtitle}</p>`;
+}
 
-  const rows = list.selectAll(".mrd-layer-entry").data(LAYERS).join("div")
-    .attr("class", "mrd-layer-row mrd-layer-entry").attr("data-tone", (d) => d[4]);
+function mountLayers(root) {
+  root.html(`
+    ${cardHeader("Four layers of context management", "Four runtime decisions on top of compact tool schemas")}
+    <div class="mrd-layers"></div>
+    <p class="mrd-note">Click any layer to jump straight to it. Layers 1 through 3 follow one rule: respect the prefix and the cache clock.</p>
+  `);
+  const rows = root.select(".mrd-layers").selectAll("div").data(LAYERS).join("div")
+    .attr("class", "mrd-layer-row").attr("data-tone", (d) => d[4]);
   const nodes = rows.append("svg").attr("class", "mrd-node").attr("viewBox", "0 0 28 28").attr("aria-hidden", "true");
   nodes.append("circle").attr("cx", 14).attr("cy", 14).attr("r", 12.5);
   nodes.append("text").attr("x", 14).attr("y", 14).attr("text-anchor", "middle")
@@ -279,8 +357,6 @@ function mountLayers(root, index) {
   links.select(".mrd-layer-name").text((d) => d[0]);
   links.select(".mrd-layer-rule").text((d) => d[1]);
   links.select(".mrd-proof").text((d) => d[2]);
-  list.append("div").attr("class", "mrd-layer-row").append("span").attr("class", "mrd-edge")
-    .text("End of prompt: changes here cost the least");
 }
 
 // Stream widths are schematic; the separate meter uses the actual cache share.
@@ -289,53 +365,24 @@ const [, system, history, tail, end] = BOUNDARIES;
 const EDIT = system + 40;
 const DIFF = (tail + end) / 2;
 const GAP = 6;
-const ADVANCE_MS = 3800;
+function keyHtml(items, classes = "") {
+  return `<div class="mrd-legend ${classes}">${items.map(([tone, label]) => `<span class="mrd-key mrd-${tone}">${label}</span>`).join("")}</div>`;
+}
 
-function mountPrefix(root) {
-  root.html(`
-    <strong class="mrd-title">A prompt cache matches from the front</strong>
-    <p class="mrd-subtitle">Everything after the first changed byte is paid for again</p>
-    <div class="mrd-toolbar">
-      <div class="mrd-steps" role="group" aria-label="Cache scenarios"></div>
-      <div class="mrd-controls" role="group" aria-label="Playback">
-        <button type="button" data-action="toggle"></button>
-        <button type="button" data-action="replay">${icon("replay")}Replay</button>
-      </div>
-    </div>
-    <div class="mrd-legend">
-      <span class="mrd-key mrd-read">Read from cache</span>
-      <span class="mrd-key mrd-cold">Written again (cold)</span>
-      <span class="mrd-key mrd-new">New this turn</span>
-    </div>
-    <div class="mrd-chart">
-      <div class="mrd-stream-labels" aria-hidden="true"></div>
-      <div class="mrd-stream" aria-hidden="true"><div class="mrd-marker"><span></span></div></div>
-      <div class="mrd-stream-ends" aria-hidden="true"><span>First byte</span><span class="mrd-tail"><span>New</span><span class="mrd-diff-label" hidden>Diff</span></span></div>
-      <svg class="mrd-meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div class="mrd-results"></div>
-    </div>
-    <p class="mrd-note">Schematic byte stream. Step 2 shows the 15-second trace (12,934 read, 210,982 written). Step 3 shows the live Opus hold test across 15 edits.</p>
-    <div class="sr-only" role="status"></div>
+function drawPrefix(chart) {
+  chart.html(`
+    <div class="mrd-stream-labels" aria-hidden="true"></div>
+    <div class="mrd-stream" aria-hidden="true"><div class="mrd-marker"><span></span></div></div>
+    <div class="mrd-stream-ends" aria-hidden="true"><span>First byte</span><span class="mrd-tail"><span>New</span><span class="mrd-diff-label" hidden>Diff</span></span></div>
+    <svg class="mrd-meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"></svg>
   `);
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const toggle = root.select('[data-action="toggle"]');
-  const marker = root.select(".mrd-marker");
-  root.select(".mrd-tail").style("--mrd-tail-width", `${100 * (end - tail) / end}%`);
-  const diffLabel = root.select(".mrd-diff-label");
-  const status = root.select('[role="status"]');
-  const stepButtons = root.select(".mrd-steps").selectAll("button").data(STEPS).join("button")
-    .attr("type", "button").attr("data-step", (_, i) => i).text((d) => d.button);
-  const panels = root.select(".mrd-results").selectAll("div").data(STEPS).join("div").attr("class", "mrd-result")
-    .html('<div class="mrd-counts"><span class="mrd-read"></span><span></span></div><strong class="mrd-result-title"></strong><p></p>');
-  panels.select(".mrd-read").text((d) => d.read);
-  panels.select(".mrd-counts span:last-child").attr("class", (d) => d.cold ? "mrd-cold" : "mrd-new").text((d) => d.written);
-  panels.select(".mrd-result-title").text((d) => d.title);
-  panels.select("p").text((d) => d.caption);
-
+  const marker = chart.select(".mrd-marker");
+  chart.select(".mrd-tail").style("--mrd-tail-width", `${100 * (end - tail) / end}%`);
+  const diffLabel = chart.select(".mrd-diff-label");
   const bounds = d3.pairs(BOUNDARIES);
-  root.select(".mrd-stream-labels").style("grid-template-columns", bounds.map(([a, b]) => `minmax(0, ${b - a}fr)`).join(" "))
+  chart.select(".mrd-stream-labels").style("grid-template-columns", bounds.map(([a, b]) => `minmax(0, ${b - a}fr)`).join(" "))
     .selectAll("span").data(["Tools", "System prompt", "Conversation", "Tail"]).join("span").text((d) => d);
-  const stream = root.select(".mrd-stream").append("svg").attr("viewBox", `0 0 ${end} 20`).attr("preserveAspectRatio", "none");
+  const stream = chart.select(".mrd-stream").append("svg").attr("viewBox", `0 0 ${end} 20`).attr("preserveAspectRatio", "none");
   function strips(data, tone) {
     return stream.append("g").selectAll("rect").data(data).join("rect")
       .attr("class", tone).attr("x", ([a]) => a).attr("width", ([a, b]) => b - a).attr("height", 20);
@@ -344,27 +391,14 @@ function mountPrefix(root) {
   const freshTail = strips([[tail, end]], "mrd-new");
   const diff = strips([[DIFF + GAP, end]], "mrd-new");
   const cold = strips([[EDIT, history - GAP], [history, tail - GAP], [tail, end]], "mrd-cold");
-  const meter = root.select(".mrd-meter");
+  const meter = chart.select(".mrd-meter");
   const meterFill = (tone) => meter.append("rect").attr("class", tone).attr("height", 4).attr("width", 100);
   meterFill("mrd-new");
   const coldShare = meterFill("mrd-cold");
   const hitShare = meterFill("mrd-read");
   const seam = meter.append("line").attr("y2", 4);
 
-  let index = 0;
-  let playing = !motion.matches;
-  let inView = false;
-  let timer;
-
-  function render(next, animate = true) {
-    index = next;
-    const step = STEPS[index];
-    const change = (selection) => {
-      selection.interrupt();
-      return animate && !motion.matches ? selection.transition().duration(450).ease(d3.easeCubicOut) : selection;
-    };
-    stepButtons.attr("aria-current", (_, i) => i === index ? "step" : null);
-    panels.classed("is-current", (_, i) => i === index);
+  return (step, change) => {
     marker.attr("data-cold", Boolean(step.cold)).select("span").text(step.cold ? "1-line edit" : "Prefix match");
     change(marker).style("--mrd-position", `${100 * (step.cold ? EDIT : tail) / end}%`);
     diffLabel.property("hidden", !step.diff);
@@ -374,15 +408,73 @@ function mountPrefix(root) {
     change(coldShare).attr("opacity", step.cold ? 1 : 0);
     change(hitShare).attr("width", step.hit);
     change(seam).attr("x1", step.hit).attr("x2", step.hit);
+  };
+}
+
+function mountPlayback(root, { title, subtitle, legend, note, steps, interval, draw, scene }) {
+  root.html(`
+    ${cardHeader(title, subtitle)}
+    <div class="mrd-toolbar">
+      <div class="mrd-steps" role="group" aria-label="Cache scenarios"></div>
+      <div class="mrd-controls" role="group" aria-label="Playback">
+        <button type="button" data-action="toggle"></button>
+        <button type="button" data-action="replay">${icon("replay")}Replay</button>
+      </div>
+    </div>
+    ${keyHtml(legend)}
+    <div class="mrd-chart"></div>
+    <p class="mrd-note">${note}</p>
+    <div class="sr-only" role="status"></div>
+  `);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const toggle = root.select('[data-action="toggle"]');
+  const status = root.select('[role="status"]');
+  const stepButtons = root.select(".mrd-steps").selectAll("button").data(steps).join("button")
+    .attr("type", "button").attr("data-step", (_, i) => i).text((d) => d.button);
+  const chart = root.select(".mrd-chart").attr("data-scenes", scene ? "" : null);
+  const update = draw?.(chart);
+  const panels = chart.append("div").attr("class", "mrd-results").selectAll(".mrd-result")
+    .data(steps).join("div").attr("class", "mrd-result");
+  if (scene) panels.each(function (step) { scene(d3.select(this), step); });
+  const counts = panels.append("div").attr("class", "mrd-counts");
+  counts.append("span").attr("class", "mrd-read").text((d) => d.read);
+  counts.append("span").attr("class", (d) => d.cold ? "mrd-cold" : "mrd-new").text((d) => d.written);
+  const detail = panels.append("div");
+  detail.append("strong").attr("class", "mrd-result-title").text((d) => d.title ?? d.button);
+  detail.append("p").text((d) => d.caption);
+
+  let index = 0;
+  let playing = !motion.matches;
+  let inView = false;
+  let timer;
+
+  function render(next, animate = true, announce = false) {
+    index = next;
+    const step = steps[index];
+    const change = (selection) => {
+      selection.interrupt();
+      return animate && !motion.matches ? selection.transition().duration(450).ease(d3.easeCubicOut) : selection;
+    };
+    stepButtons.attr("aria-current", (_, i) => i === index ? "step" : null);
+    panels.classed("is-current", (_, i) => i === index).attr("aria-hidden", (_, i) => i !== index);
+    update?.(step, change);
+    if (scene && animate && !motion.matches) {
+      const bars = panels.filter((_, i) => i === index).selectAll(".mrd-bar, .mrd-meter");
+      bars.interrupt().attr("opacity", 0.25);
+      change(bars).attr("opacity", 1);
+    } else if (scene) {
+      panels.selectAll(".mrd-bar, .mrd-meter").interrupt().attr("opacity", 1);
+    }
+    if (announce) status.text(`${step.title ?? step.button}. ${step.read}. ${step.written}. ${step.caption}`);
   }
 
   function schedule() {
     clearTimeout(timer);
     if (!playing || !inView || document.hidden) return;
     timer = setTimeout(() => {
-      render((index + 1) % STEPS.length);
+      render((index + 1) % steps.length);
       schedule();
-    }, ADVANCE_MS);
+    }, interval);
   }
 
   function setPlaying(value) {
@@ -391,20 +483,16 @@ function mountPrefix(root) {
     schedule();
   }
 
-  root.on("click", (event) => {
+  root.select(".mrd-toolbar").on("click", (event) => {
     const button = event.target.closest("button");
     if (button?.dataset.action === "toggle") {
       setPlaying(!playing);
     } else if (button?.dataset.action === "replay") {
-      render(0);
-      setPlaying(true);
-    } else {
+      render(0, true, true);
+      setPlaying(!motion.matches);
+    } else if (button?.dataset.step !== undefined) {
       setPlaying(false);
-      if (button?.dataset.step !== undefined) {
-        render(Number(button.dataset.step));
-        const { title, read, written, caption } = STEPS[index];
-        status.text(`${title}. ${read}. ${written}. ${caption}`);
-      }
+      render(Number(button.dataset.step), true, true);
     }
   });
   motion.addEventListener("change", () => {
@@ -422,14 +510,144 @@ function mountPrefix(root) {
   setPlaying(playing);
 }
 
-if (document.querySelector(".mr-context-layers, .mr-prefix-cache")) {
+function mountPrefix(root) {
+  mountPlayback(root, {
+    title: "A prompt cache matches from the front",
+    subtitle: "Everything after the first changed byte is paid for again",
+    legend: [["read", "Read from cache"], ["cold", "Written again (cold)"], ["new", "New this turn"]],
+    note: "Schematic byte stream. Step 2 shows one 15-second production trace (12,934 read, 210,982 written). Step 3 shows a separate live Opus hold test across 15 edits.",
+    steps: PREFIX_STEPS,
+    interval: 3800,
+    draw: drawPrefix,
+  });
+}
+
+const COMPACTION_STEPS = [
+  {
+    button: "1. Detached summary",
+    prompt: [["cold", 39, "Summary prompt"], ["cold", 61, "Copied transcript"]],
+    extras: [["disk", "Thinking traces: dropped"], ["cold", "Exact tool outputs: lost after fold"]],
+    meter: [["cold", 100]],
+    read: "0% cache reuse", written: "100% cold input", cold: true,
+    caption: "The transcript is copied into a fresh summary request. Cheap once a cache is already cold, but wasteful while warm, and hidden thinking traces are lost.",
+  },
+  {
+    button: "2. Warm-cache fork",
+    prompt: [["read", 15, "Tools"], ["read", 24, "System"], ["read", 56, "Conversation"], ["new", 5, "Handoff"]],
+    extras: [["read", "Thinking traces: replayed where supported"], ["new", "Same prefix, byte for byte"]],
+    meter: [["read", 95], ["new", 5]],
+    read: "90% to 99.99% read from cache", written: "64% to 80% cheaper input",
+    caption: "Forking the live prefix reuses the warm cache and replayable thinking traces. If the model tries a tool call, MindRoom falls back to detached mode.",
+  },
+  {
+    button: "3. Summary + exact recall",
+    prompt: [["read", 17, "Tools + System"], ["new", 16, "Summary + tool_call_id tags"], ["new", 15, "Next turn + recalled lines"]],
+    archived: true,
+    meter: [["read", 17], ["new", 31]],
+    read: "8/8 target rows recalled (vs. 4/8)", written: "-80% redundant re-fetches",
+    caption: "Summaries cite exact tool_call_id handles. On follow-up questions, the agent pulls verbatim archived lines instead of guessing or re-running commands.",
+  },
+];
+
+function drawBar(root, segments, height, className = "mrd-bar", gap = 0.7) {
+  const ends = d3.cumsum(segments, ([, width]) => width);
+  const bar = root.append("svg").attr("class", className).attr("viewBox", `0 0 100 ${height}`)
+    .attr("height", height).attr("preserveAspectRatio", "none").attr("aria-hidden", "true");
+  bar.selectAll("rect").data(segments).join("rect").attr("class", ([tone]) => `mrd-${tone}`)
+    .attr("x", (_, i) => ends[i - 1] ?? 0).attr("width", ([, width], i) => width - (i < segments.length - 1 ? gap : 0))
+    .attr("height", height);
+}
+
+function drawCompaction(panel, step) {
+  const model = panel.append("div").attr("class", "mrd-prompt").html(`
+    <strong class="mrd-panel-label">Model sees</strong>
+    ${keyHtml(step.prompt.map(([tone, , label]) => [tone, label]), "mrd-segment-labels")}
+  `);
+  drawBar(model, step.prompt, 26);
+  if (step.archived) {
+    // Point back into the middle of the last prompt segment, wherever the bar ends on resize.
+    const returnAt = d3.sum(step.prompt, ([, width]) => width) - step.prompt.at(-1)[1] / 2;
+    panel.append("div").html(`
+      <div class="mrd-recall mrd-new" style="--mrd-return: ${returnAt}%">${icon("up")}<code>read_tool_output(id)</code></div>
+      <div class="mrd-storage"><strong class="mrd-panel-label">Archived on disk</strong>Archived inline tool outputs</div>
+    `);
+  } else {
+    panel.append("div").attr("class", "mrd-extras").html(`
+      <strong class="mrd-panel-label">Harness storage / extras</strong>
+      <div class="mrd-pills">${step.extras.map(([tone, label]) => `<span class="mrd-pill mrd-${tone}">${label}</span>`).join("")}</div>
+    `);
+  }
+  drawBar(panel, step.meter, 7, "mrd-meter", 0.35);
+}
+
+function mountCompaction(root) {
+  mountPlayback(root, {
+    title: "How compaction hits the cache, and keeps exact detail",
+    subtitle: "Detached summaries pay cold, warm forks reuse the prefix, and saved IDs keep exact lines recallable",
+    legend: [["read", "Read from cache"], ["cold", "Written cold"], ["new", "Handoff / recalled line"], ["disk", "Stored on disk"]],
+    note: "Warm-fork savings come from 4 model/provider setups. Exact recall comes from an unprompted 4-model A/B eval (4 trials and 8 target rows per arm) after PR #4720.",
+    steps: COMPACTION_STEPS,
+    interval: 4200,
+    scene: drawCompaction,
+  });
+}
+
+const BULK_PATHS = [
+  {
+    title: "Direct tool loop", badge: "Compounds every turn", tone: "cold",
+    storage: "Raw output joins history", data: "80 KB log or API dump per turn", action: "Carry forward",
+    key: [["read", "Prefix"], ["cold", "Raw 80 KB log / API dump"], ["new", "Next step"]],
+    caption: "Paid on the first write, re-read on every later step, and eats context headroom.",
+  },
+  {
+    title: "Spill + Code Mode", badge: "Bulk stays off-context", tone: "read",
+    storage: "Disk spill (>50 KiB) / Python sandbox", data: "5 API pages or 80 KB log", action: "Filter or preview",
+    key: [["read", "Prefix"], ["new", "10-line summary + path"]],
+    caption: "Raw data stays on disk or in sandbox memory. Only the summary enters history.",
+  },
+];
+
+function mountBulk(root) {
+  root.html(`
+    ${cardHeader("Keep bulk out before it enters history", "Raw tool output compounds on every later turn, while spilling and Code Mode keep only the answer")}
+    <div class="mrd-compare"></div>
+    <p class="mrd-note">Caching discounts repeated reads of bulky history, but never removes the first write, ongoing read fees, or lost context window.</p>
+  `);
+  const cards = root.select(".mrd-compare").selectAll("div").data(BULK_PATHS).join("div")
+    .attr("class", "mrd-chart mrd-compare-card").html((d, i) => `
+      <div class="mrd-compare-header">
+        <strong class="mrd-result-title">${d.title}</strong><span class="mrd-pill mrd-${d.tone}">${d.badge}</span>
+      </div>
+      <div>
+        <div class="mrd-storage ${i === 0 ? "mrd-raw-box" : ""}"><strong class="mrd-panel-label">${d.storage}</strong>${d.data}</div>
+        <div class="mrd-compare-arrow mrd-${i === 0 ? "cold" : "new"}">${icon("down")}${d.action}</div>
+      </div>
+      <div><div class="mrd-turns"></div>${keyHtml(d.key, "mrd-segment-labels")}</div>
+      <p class="mrd-compare-caption">${d.caption}</p>
+    `);
+  cards.each(function (_, i) {
+    const direct = i === 0;
+    d3.select(this).select(".mrd-turns").selectAll(".mrd-turn").data([1, 2, 3]).join("div")
+      .attr("class", "mrd-turn").append("span").text((turn) => `Turn ${turn}`).append("span").attr("class", "sr-only")
+      .text((turn) => direct ? `: prefix, ${turn} raw output ${turn === 1 ? "block" : "blocks"}, next step.` : ": prefix and 10-line summary with path.");
+    d3.select(this).selectAll(".mrd-turn").each(function (turn) {
+      const segments = direct ? [["read", 18], ...Array.from({ length: turn }, () => ["cold", 23]), ["new", 7]] : [["read", 18], ["new", 4]];
+      drawBar(d3.select(this), segments, 14);
+    });
+  });
+}
+
+const widgets = {
+  ".mr-context-layers": mountLayers,
+  ".mr-prefix-cache": mountPrefix,
+  ".mr-compaction-flow": mountCompaction,
+  ".mr-bulk-filter": mountBulk,
+};
+if (document.querySelector(Object.keys(widgets).join(", "))) {
   const style = document.createElement("style");
   style.textContent = css;
   document.head.append(style);
-  d3.selectAll(".mr-context-layers").classed("mrd-card", true).each(function (_, index) {
-    mountLayers(d3.select(this), index);
-  });
-  d3.selectAll(".mr-prefix-cache").classed("mrd-card", true).each(function () {
-    mountPrefix(d3.select(this));
-  });
+  for (const [selector, mount] of Object.entries(widgets)) {
+    d3.selectAll(selector).classed("mrd-card", true).each(function () { mount(d3.select(this)); });
+  }
 }
