@@ -72,7 +72,8 @@ I'd have a coding agent open in one terminal and [`btop`](https://github.com/ari
 
 ## The controller that wouldn't stop vibrating
 
-Yesterday, I sat down to finally sort out the setup.
+Getting this setup to a good place took months of small fixes, like automatically switching to a 4K {{< tooltip text="A tiny HDMI adapter that tells the GPU a 4K screen is connected, so it renders at full resolution with no monitor attached." >}}HDMI dummy plug{{< /tooltip >}} and sorting out scaling.
+Yesterday, I sat down to knock out the remaining annoyances after moving the PC to GNOME.
 I turned on Moonlight, and the Xbox controller in my hand started vibrating uncontrollably.
 I figured it was broken and grabbed a second controller.
 It did the exact same thing.
@@ -85,19 +86,20 @@ The agent found the cause in the kernel logs.
 My PC runs [`xpadneo`](https://github.com/atar-axis/xpadneo), a driver for Bluetooth Xbox controllers, and it was grabbing Sunshine's virtual gamepad and trapping it in its connection rumble.
 Switching Sunshine's virtual controller to an older Xbox 360 profile (`gamepad = x360`) bypassed `xpadneo` entirely.
 
-While I was at it, I had the agent clean up the other streaming headaches too.
-That meant waking a sleeping display, skipping desktop permission popups, and keeping my office monitor's scaling from making 4K games blurry on the TV.[^streaming]
+With that out of the way, I had the agent finish porting my display-switching script to GNOME and clean up the last few headless headaches, like waking a sleeping display and skipping desktop permission popups.[^streaming]
 
 ## Turning an AI server into a gaming PC
 
 Most days, the office PC is tuned to be a quiet AI server.
-Both 3090s have a 270 W power limit, `llama-swap` keeps models ready, and the CPU saves power.
-That's a good AI server and a mediocre gaming PC.
+Both 3090s sit at a 270 W power limit instead of their stock 350 W, mostly to keep heat down.
+That trims 23% off the power ceiling while costing only a small slice of performance, roughly 5 to 10%.
+Meanwhile, `llama-swap` keeps models ready, and the CPU saves power.
+That's a great AI server, though for gaming I want the primary GPU uncapped and out of the AI services' way.
 
 Now starting an app in Moonlight flips the PC into gaming mode automatically.
 It pauses the AI services and blocks automated deploys from waking them mid-game.
 It raises GPU 0's power limit to 350 W and puts the CPU in performance mode.
-It also switches the display to a 4K {{< tooltip text="A tiny HDMI adapter that tells the GPU a 4K screen is connected, so it renders at full resolution with no monitor attached." >}}HDMI dummy plug{{< /tooltip >}} that Sunshine streams from.
+It also switches the display to the 4K HDMI dummy plug that Sunshine streams from.
 Quitting the app, or a Sunshine crash, puts everything back.[^switch]
 
 {{< plot name="modeLifecycle" caption="The two modes of my office PC. Starting an app in Moonlight flips it into gaming mode. Quitting the app, or a Sunshine crash, flips it back." >}}
@@ -127,7 +129,6 @@ Until I do, my AI services stay paused and GPU 0's power limit stays at 350 W.
 
 Of course, the real test is when my friend and I game again, hopefully soon but more realistically in a month or two.
 If my phone stays in my pocket instead of open on `btop`, I'll call it a win.
-And who knows, maybe I'll even play *The Last of Us*.
 
 [^streaming]: For the curious, Sunshine now captures frames straight from the GPU with KMS (`capture = kms` in [`sunshine.conf`](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/sunshine/sunshine.conf)), so GNOME's ScreenCast permission dialog never appears.
     A systemd `ExecStartPre` hook wakes blanked displays, and a [one-line NixOS patch](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/nixos/hosts/pc/gaming.nix#L85-L95) stops the first launch after a blank from failing with HTTP 503.
