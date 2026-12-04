@@ -37,11 +37,11 @@ const CSS = `
     padding: 12px 14px;
     min-width: 0;
   }
-  .ml-card.ai {
+  .ml-card--ai {
     --ml-tone: var(--ml-ai);
     background: linear-gradient(var(--ml-ai-soft), var(--ml-ai-soft)), var(--ml-surface);
   }
-  .ml-card.game {
+  .ml-card--game {
     --ml-tone: var(--ml-game);
     background: linear-gradient(var(--ml-game-soft), var(--ml-game-soft)), var(--ml-surface);
   }
@@ -193,7 +193,7 @@ function card(mode) {
   const rows = mode.rows
     .map(([key, val]) => `<li><span class="ml-key">${key}</span><span class="ml-val">${val}</span></li>`)
     .join("");
-  return `<div class="ml-card ${mode.tone}">
+  return `<div class="ml-card ml-card--${mode.tone}">
     <p class="ml-title">${mode.title}</p>
     <p class="ml-sub">${mode.sub}</p>
     <ul class="ml-rows">${rows}</ul>
