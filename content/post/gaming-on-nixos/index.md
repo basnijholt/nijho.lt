@@ -5,6 +5,10 @@ summary: "How my dual-RTX-3090 NixOS AI server switches into a Sunshine and Moon
 date: 2026-12-04
 draft: false
 featured: false
+image:
+  caption: "Gaming on Linux, hardmode with NixOS: normal AI mode vs Sunshine and Moonlight gaming mode, switched by starting or quitting an app in Moonlight"
+  focal_point: ""
+  preview_only: true
 authors:
   - admin
 tags:
