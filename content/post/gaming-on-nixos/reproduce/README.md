@@ -6,6 +6,7 @@ The facts on the card mirror the post and its `modeLifecycle` plot (`../plots.js
 ## What is included
 
 - `make_social_card.py` and `social-card.svg`: source generator and vector source for `../featured.png` (2400x1260 OpenGraph / social preview card, rasterized via `rsvg-convert`).
+- The NixOS snowflake geometry, rotations, and gradients are copied verbatim from [`NixOS/nixos-artwork`](https://github.com/NixOS/nixos-artwork) (`logo/nix-snowflake-colours.svg`, CC-BY 4.0).
 
 ## Commands
 

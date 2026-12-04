@@ -21,6 +21,28 @@
       <stop offset="0%" stop-color="#2dd4bf"/>
       <stop offset="100%" stop-color="#fb923c"/>
     </linearGradient>
+    <linearGradient id="nix-light" gradientUnits="userSpaceOnUse" gradientTransform="translate(70.650339,-1055.1511)"
+        x1="200.59668" y1="351.41116" x2="290.08701" y2="506.18814">
+      <stop offset="0" stop-color="#699ad7"/>
+      <stop offset="0.24345198" stop-color="#7eb1dd"/>
+      <stop offset="1" stop-color="#7ebae4"/>
+    </linearGradient>
+    <linearGradient id="nix-dark" gradientUnits="userSpaceOnUse" gradientTransform="translate(864.69589,-1491.3405)"
+        x1="-584.19934" y1="782.33563" x2="-496.29703" y2="937.71399">
+      <stop offset="0" stop-color="#415e9a"/>
+      <stop offset="0.23168644" stop-color="#4a6baf"/>
+      <stop offset="1" stop-color="#5277c3"/>
+    </linearGradient>
+    <path id="nix-lambda-light" d="m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 -27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8257 z" fill="url(#nix-light)" fill-rule="evenodd"/>
+    <path id="nix-lambda-dark" d="m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 -27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8256 z" fill="url(#nix-dark)" fill-rule="evenodd"/>
+    <g id="nix-snowflake">
+      <g transform="translate(-156.41121,933.30685)">
+        <g transform="matrix(0.99994059,0,0,0.99994059,-0.06321798,33.188377)">
+          <use href="#nix-lambda-light"/><use href="#nix-lambda-light" transform="rotate(60,407.11155,-715.78724)"/><use href="#nix-lambda-light" transform="rotate(-60,407.31177,-715.70016)"/><use href="#nix-lambda-light" transform="rotate(180,407.41868,-715.7565)"/>
+          <use href="#nix-lambda-dark"/><use href="#nix-lambda-dark" transform="rotate(120,407.33916,-716.08356)"/><use href="#nix-lambda-dark" transform="rotate(-120,407.28823,-715.86995)"/>
+        </g>
+      </g>
+    </g>
   </defs>
 
   <!-- Background & ambient glows -->
@@ -40,7 +62,8 @@
 
   <text x="64" y="190" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">Gaming on Linux:</text>
   <text x="64" y="254" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#fb923c">hardmode</text>
-  <text x="64" y="318" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc" xml:space="preserve">with <tspan fill="#2dd4bf">NixOS</tspan></text>
+  <text x="64" y="318" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc" xml:space="preserve">with <tspan fill="#7ebae4">NixOS</tspan></text>
+  <use href="#nix-snowflake" transform="translate(366.50 267.22) scale(0.12400)"/>
 
   <text x="64" y="376" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" fill="#94a3b8">My dual-RTX-3090 AI server switches into a</text>
   <text x="64" y="406" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" fill="#94a3b8">Sunshine and Moonlight gaming PC on demand.</text>

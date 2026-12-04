@@ -34,6 +34,34 @@ MONO = "'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira C
 TEAL, TEAL_DEEP, TEAL_SOFT = "#2dd4bf", "#0f766e", "#99f6e4"
 ORANGE, ORANGE_DEEP, ORANGE_SOFT = "#fb923c", "#ea580c", "#fed7aa"
 
+# Official NixOS snowflake from NixOS/nixos-artwork `logo/nix-snowflake-colours.svg` (CC-BY 4.0).
+# Lambda paths, layer transforms, 6-fold rotations, and gradients are copied verbatim:
+# light lambdas at 0/60/-60/180 degrees, dark lambdas on top at 0/120/-120 degrees.
+NIX_LAMBDA_LIGHT_D = (
+    "m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 "
+    "-27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8257 z"
+)
+NIX_LAMBDA_DARK_D = (
+    "m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 "
+    "-27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8256 z"
+)
+NIX_LIGHT_ROTATIONS = [
+    "",
+    "rotate(60,407.11155,-715.78724)",
+    "rotate(-60,407.31177,-715.70016)",
+    "rotate(180,407.41868,-715.7565)",
+]
+NIX_DARK_ROTATIONS = ["", "rotate(120,407.33916,-716.08356)", "rotate(-120,407.28823,-715.86995)"]
+# In the logo's own 501.56 x 501.56 viewBox the artwork spans y 33..468.5 (435.5 tall), centered at 250.78.
+NIX_VIEWBOX_CENTER = 501.56250 / 2
+NIX_ART_HEIGHT = 435.5
+NIX_LOGO_HEIGHT = 54
+# Placed 16px after the rendered "with NixOS" (DejaVu Sans, ends at x=350.5) and centered on
+# the headline cap height (baseline 318, cap height 0.729em at 54px). Retune if the fonts change.
+NIX_LOGO_LEFT = 366.5
+NIX_LOGO_CENTER_Y = 318 - 0.729 * 54 / 2
+NIXOS_BLUE = "#7ebae4"
+
 CARD_X = 620
 CARD_W = 512
 CARD_H = 196
@@ -136,6 +164,45 @@ def transition_pill(*, x: int, y: int, width: int, label: str, cmd: str, tone: s
     )
 
 
+def lambda_uses(href: str, rotations: list[str]) -> list[str]:
+    return [f'<use href="{href}" transform="{rot}"/>' if rot else f'<use href="{href}"/>' for rot in rotations]
+
+
+def nix_snowflake_defs() -> str:
+    """Return the official snowflake as a reusable `#nix-snowflake` symbol in its own viewBox units."""
+    light = "".join(lambda_uses("#nix-lambda-light", NIX_LIGHT_ROTATIONS))
+    dark = "".join(lambda_uses("#nix-lambda-dark", NIX_DARK_ROTATIONS))
+    return f"""    <linearGradient id="nix-light" gradientUnits="userSpaceOnUse" gradientTransform="translate(70.650339,-1055.1511)"
+        x1="200.59668" y1="351.41116" x2="290.08701" y2="506.18814">
+      <stop offset="0" stop-color="#699ad7"/>
+      <stop offset="0.24345198" stop-color="#7eb1dd"/>
+      <stop offset="1" stop-color="#7ebae4"/>
+    </linearGradient>
+    <linearGradient id="nix-dark" gradientUnits="userSpaceOnUse" gradientTransform="translate(864.69589,-1491.3405)"
+        x1="-584.19934" y1="782.33563" x2="-496.29703" y2="937.71399">
+      <stop offset="0" stop-color="#415e9a"/>
+      <stop offset="0.23168644" stop-color="#4a6baf"/>
+      <stop offset="1" stop-color="#5277c3"/>
+    </linearGradient>
+    <path id="nix-lambda-light" d="{NIX_LAMBDA_LIGHT_D}" fill="url(#nix-light)" fill-rule="evenodd"/>
+    <path id="nix-lambda-dark" d="{NIX_LAMBDA_DARK_D}" fill="url(#nix-dark)" fill-rule="evenodd"/>
+    <g id="nix-snowflake">
+      <g transform="translate(-156.41121,933.30685)">
+        <g transform="matrix(0.99994059,0,0,0.99994059,-0.06321798,33.188377)">
+          {light}
+          {dark}
+        </g>
+      </g>
+    </g>"""
+
+
+def nix_logo() -> str:
+    scale = NIX_LOGO_HEIGHT / NIX_ART_HEIGHT
+    tx = NIX_LOGO_LEFT
+    ty = NIX_LOGO_CENTER_Y - NIX_VIEWBOX_CENTER * scale
+    return f'  <use href="#nix-snowflake" transform="translate({tx:.2f} {ty:.2f}) scale({scale:.5f})"/>'
+
+
 def build_svg() -> str:
     dots = "".join(f'<circle cx="{cx}" cy="{cy}" r="1.4"/>' for cx in range(44, 600, 36) for cy in range(44, 600, 36))
 
@@ -230,6 +297,7 @@ def build_svg() -> str:
       <stop offset="0%" stop-color="{TEAL}"/>
       <stop offset="100%" stop-color="{ORANGE}"/>
     </linearGradient>
+{nix_snowflake_defs()}
   </defs>
 
   <!-- Background & ambient glows -->
@@ -249,7 +317,8 @@ def build_svg() -> str:
 
   <text x="64" y="190" font-family="{SANS}" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">Gaming on Linux:</text>
   <text x="64" y="254" font-family="{SANS}" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="{ORANGE}">hardmode</text>
-  <text x="64" y="318" font-family="{SANS}" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc" xml:space="preserve">with <tspan fill="{TEAL}">NixOS</tspan></text>
+  <text x="64" y="318" font-family="{SANS}" font-size="54" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc" xml:space="preserve">with <tspan fill="{NIXOS_BLUE}">NixOS</tspan></text>
+{nix_logo()}
 
   <text x="64" y="376" font-family="{SANS}" font-size="20" fill="#94a3b8">My dual-RTX-3090 AI server switches into a</text>
   <text x="64" y="406" font-family="{SANS}" font-size="20" fill="#94a3b8">Sunshine and Moonlight gaming PC on demand.</text>
