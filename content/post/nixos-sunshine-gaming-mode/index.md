@@ -1,5 +1,5 @@
 ---
-title: "My AI server moonlights as a Linux gaming PC 🎮"
+title: "Gaming on Linux: hardmode with NixOS 🎮"
 subtitle: "My office AI server doubles as a game streaming box for rare game nights with a friend. Now starting a game flips it from one to the other."
 summary: "How my dual-RTX-3090 NixOS AI server switches into a Sunshine and Moonlight gaming PC on demand, the vibrating-controller bug my AI agent fixed in two minutes, and a small flake idea for shared Linux boxes."
 date: 2026-12-04
