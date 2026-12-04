@@ -29,7 +29,7 @@ My [post about that PC]({{< ref "/post/local-ai-journey" >}}) literally ended wi
 I almost never game alone.
 Programming is just more fun for me right now.
 So the PC got a second 3090 and became the local AI server in my office.
-It serves `llama.cpp` and `vLLM` models behind `llama-swap` ([setup]({{< ref "/post/llama-nixos" >}}), [costs]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}})).
+It serves `llama.cpp` and `vLLM` models behind {{< tooltip text="A lightweight proxy that loads and unloads local AI models on demand instead of keeping them all in VRAM at once." >}}<code>llama-swap</code>{{< /tooltip >}} ([setup]({{< ref "/post/llama-nixos" >}}), [costs]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}})).
 `llama.cpp` also handles embeddings.
 The PC runs local speech-to-text and text-to-speech models too, through [`agent-cli`](https://github.com/basnijholt/agent-cli).
 
@@ -69,11 +69,12 @@ Once, my self-hosted services ate all the IP addresses on my home network, so th
 It's the classic Linux gaming scene.
 I'd sit on the couch with my phone, SSH'd into the office PC.
 I'd have a coding agent open in one terminal and [`btop`](https://github.com/aristocratos/btop) in another, to spot whatever was acting up mid-game.
+Most nights, we were lucky if our gaming time matched our debugging time.
 
 ## The controller that wouldn't stop vibrating
 
 Getting this setup to a good place took months of small fixes, like automatically switching to a 4K {{< tooltip text="A tiny HDMI adapter that tells the GPU a 4K screen is connected, so it renders at full resolution with no monitor attached." >}}HDMI dummy plug{{< /tooltip >}} and sorting out scaling.
-Yesterday, I sat down to knock out the remaining annoyances after moving the PC to GNOME.
+Yesterday, I sat down to knock out the remaining annoyances after setting the PC to [auto-login into](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/nixos/optional/desktop.nix#L31-L36) {{< tooltip text="I spent a lot of time tuning a Hyprland setup, and it's still installed. Since I spend most of my time on macOS and rarely sit at the Linux desktop, I kept forgetting how everything worked, so I set GNOME as the default login instead." >}}GNOME{{< /tooltip >}}.
 I turned on Moonlight, and the Xbox controller in my hand started vibrating uncontrollably.
 I figured it was broken and grabbed a second controller.
 It did the exact same thing.
@@ -84,27 +85,27 @@ Two minutes later, the controller stopped vibrating and the bug was fixed.
 
 The agent found the cause in the kernel logs.
 My PC runs [`xpadneo`](https://github.com/atar-axis/xpadneo), a driver for Bluetooth Xbox controllers, and it was grabbing Sunshine's virtual gamepad and trapping it in its connection rumble.
-Switching Sunshine's virtual controller to an older Xbox 360 profile (`gamepad = x360`) bypassed `xpadneo` entirely.
+Switching Sunshine's virtual controller to an older Xbox 360 profile ([`gamepad = x360`](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/sunshine/sunshine.conf)) bypassed `xpadneo` entirely.
 
-With that out of the way, I had the agent finish porting my display-switching script to GNOME and clean up the last few headless headaches, like waking a sleeping display and skipping desktop permission popups.[^streaming]
+With that out of the way, I had the agent finish porting my [display-switching script](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/hypr/scripts/sunshine-mode.sh) to GNOME and clean up the last few headless headaches, like waking a sleeping display and skipping desktop permission popups.[^streaming]
 
 ## Turning an AI server into a gaming PC
 
 Most days, the office PC is tuned to be a quiet AI server.
-Both 3090s sit at a 270 W power limit instead of their stock 350 W, mostly to keep heat down.
+Both 3090s sit at a [270 W power limit](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/nixos/hosts/pc/nvidia-undervolt.nix) instead of their stock 350 W, mostly to keep heat down.
 That trims 23% off the power ceiling while costing only a small slice of performance, roughly 5 to 10%.
 Meanwhile, `llama-swap` keeps models ready, and the CPU saves power.
 That's a great AI server, though for gaming I want the primary GPU uncapped and out of the AI services' way.
 
 Now starting an app in Moonlight flips the PC into gaming mode automatically.
-It pauses the AI services and blocks automated deploys from waking them mid-game.
+It pauses the AI services and blocks [automated deploys](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/nixos/common/comin.nix) from waking them mid-game.
 It raises GPU 0's power limit to 350 W and puts the CPU in performance mode.
 It also switches the display to the 4K HDMI dummy plug that Sunshine streams from.
 Quitting the app, or a Sunshine crash, puts everything back.[^switch]
 
 {{< plot name="modeLifecycle" caption="The two modes of my office PC. Starting an app in Moonlight flips it into gaming mode. Quitting the app, or a Sunshine crash, flips it back." >}}
 
-The switch itself is a small `gaming-mode` script that I can also run by hand from my shell.
+The switch itself is a small [`gaming-mode`](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/nixos/hosts/pc/gaming-mode.py) script, wired into NixOS via [`gaming.nix`](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/nixos/hosts/pc/gaming.nix), that I can also run by hand from my shell.
 
 ## A flake for shared Linux rigs
 
@@ -119,7 +120,7 @@ The flake would generate the toggle script, the narrow sudo rule, the deploy gua
 I already run Feral's [`gamemode`](https://github.com/FeralInteractive/gamemode), and it's great for per-game tweaks.
 It can even run custom scripts when a game starts and ends.
 It doesn't orchestrate the whole host with paused services, deploy guards, and crash teardown.
-If other people want it, I might pull my own `gaming.nix` out into a small flake like this.
+If other people want it, I might pull my own [`gaming.nix`](https://github.com/basnijholt/dotfiles/blob/1838764a207315658ed950b0bd89a80cbbac5373/configs/nixos/hosts/pc/gaming.nix) out into a small flake like this.
 
 ## Ready for the next game night
 
