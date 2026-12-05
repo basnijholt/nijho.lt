@@ -2,7 +2,7 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 
 const LAYERS = [
   ["Compact tool schemas", "Fewer, smaller tool definitions (previous post)", "50% smaller", "/post/designing-functions-for-ai/", "foundation"],
-  ["Freeze the system prompt", "Hold the front while warm, send edits as a tail diff", "99% warm hits", "#layer-1-freeze-the-system-prompt", "high"],
+  ["Freeze the system prompt", "Hold the prefix while warm, send edits as a tail diff", "99% warm hits", "#layer-1-freeze-the-system-prompt", "high"],
   ["Prune on the cache clock", "Drop media in batches, replace old text once cold", "3 busts vs. 20", "#layer-2-prune-on-the-cache-clock", "mid-high"],
   ["Compact while warm", "Fork the warm prefix and keep tool outputs recallable", "64% to 80% cheaper", "#layer-3-compact-while-the-cache-is-still-warm", "mid-low"],
   ["Keep bulk out of the prompt", "Spill big outputs to disk, filter loops in code", "50 KiB cap", "#layer-4-keep-bulk-out-of-the-prompt", "low"],
@@ -24,7 +24,7 @@ const PREFIX_STEPS = [
     markerText: "Matched to tail", stop: tail,
   },
   {
-    button: "2. Edit near front",
+    button: "2. Edit near start",
     caption: "An AGENTS.md edit stops the scan while the clock is warm. Only the bytes before the edit are read from cache.",
     read: "5.8% read (12,934 tokens)", written: "94.2% written cold (210,982 tokens)", cold: true,
     clockStatus: "Still warm, byte broke",
@@ -401,84 +401,113 @@ const css = `
     background: var(--accent-soft);
     color: var(--text);
   }
+  .mrd-tex { white-space: nowrap; }
+  /* Plain-text math, shown until MathJax is ready. */
+  .mrd-tex > i { font-family: "STIX Two Math", "Cambria Math", "Times New Roman", serif; }
+  .mrd-be-strip {
+    display: flex;
+    gap: 1px;
+    height: 36px;
+    margin-block: 4px var(--space-xs);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .mrd-be-strip > span {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    min-width: 10px;
+    container-type: inline-size;
+    overflow: hidden;
+    background: currentColor;
+  }
+  .mrd-be-strip.is-animated > span { transition: flex-grow .45s cubic-bezier(.33, 1, .68, 1); }
+  .mrd-be-strip b { color: light-dark(#fff, #141413); font: 600 13px var(--body); }
+  .mrd-be-strip .mrd-read { min-width: 58px; }
+  .mrd-be-strip .mrd-new {
+    border: 1.5px dashed currentColor;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentColor 12%, var(--bg));
+  }
+  .mrd-be-strip .mrd-new b { color: inherit; }
+  @container (width < 24px) {
+    .mrd-be-strip b { display: none; }
+  }
+  .mrd-be-key { gap: 2px var(--space-md); margin-block-end: var(--space-sm); }
+  .mrd-be-key .mrd-new::before {
+    border: 1px dashed currentColor;
+    background: color-mix(in srgb, currentColor 12%, var(--bg));
+  }
+  .mrd-be-plot { display: block; width: 100%; fill: none; font: 500 11px var(--body); }
+  .mrd-be-halo { stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font-weight: 600; }
+  .mrd-be-result {
+    margin-block-start: var(--space-sm);
+    padding-block-start: var(--space-sm);
+    border-block-start: 1px solid var(--line);
+    text-align: center;
+  }
+  .mrd-be-equation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: var(--space-2xs) .35em;
+    min-height: 2.9em;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+  .mrd-card .mrd-be-verdict { margin-block-start: var(--space-3xs); font-size: var(--fs-xs); }
+  .mrd-be-verdict strong { font-weight: 600; }
+  .mrd-be-verdict strong:not([class]) { color: var(--text); }
   .mrd-be-controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-xs);
-    margin-block-end: var(--space-sm);
+    gap: var(--space-sm) var(--space-lg);
+    margin-block-start: var(--space-md);
   }
-  .mrd-be-control {
+  .mrd-be-field {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8ch;
-    gap: var(--space-3xs) var(--space-xs);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    padding: var(--space-xs);
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    background: var(--bg);
+    align-content: start;
+    gap: 2px var(--space-xs);
   }
-  .mrd-be-control > :is(label, .mrd-steps) { grid-column: 1 / -1; }
-  .mrd-be-control > label { font-size: var(--fs-2xs); font-weight: 600; }
-  .mrd-be-control input { width: 100%; min-width: 0; margin: 0; accent-color: var(--accent); }
-  .mrd-be-control input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .mrd-be-control input[type="number"] {
-    padding: var(--space-3xs);
-    border: 1px solid var(--mrd-border);
-    border-radius: var(--r-sm);
-    background: var(--surface);
+  .mrd-be-field label { grid-area: 1 / 1 / 2 / -1; font-size: var(--fs-2xs); }
+  .mrd-be-field label .mrd-tex { margin-inline-end: 3px; color: var(--mrd-tone); font-size: var(--fs-xs); }
+  .mrd-be-field input { min-width: 0; margin: 0; }
+  .mrd-be-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mrd-be-field input[type="range"] { width: 100%; accent-color: var(--mrd-tone); }
+  .mrd-be-field input[type="number"] {
+    width: 8.5ch;
+    padding: 1px 2px;
+    border: 0;
+    border-block-end: 1px solid var(--mrd-border);
+    border-radius: 0;
+    background: none;
+    color: var(--text);
+    font: var(--fs-2xs)/1.5 var(--mono);
+    text-align: end;
+    appearance: textfield;
+  }
+  .mrd-be-field input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+  .mrd-be-quick { grid-column: 1 / -1; display: flex; gap: var(--space-sm); }
+  .mrd-be-quick button {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
     font: var(--fs-2xs)/1.4 var(--mono);
+    text-decoration: underline;
+    text-decoration-color: var(--mrd-border);
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
-  .mrd-be-control .mrd-toolbar { margin: 0; gap: var(--space-3xs); }
-  .mrd-be-control .mrd-toolbar button { min-height: 25px; padding: 2px var(--space-2xs); }
+  .mrd-be-quick button:hover { color: var(--text); }
+  .mrd-be-quick button[aria-pressed="true"] { color: var(--accent); text-decoration-color: currentColor; }
   @container (width < 560px) {
     .mrd-be-controls { grid-template-columns: minmax(0, 1fr); }
+    .mrd-be-quick { grid-area: 1 / 1 / 2 / -1; justify-self: end; }
   }
-  .mrd-be-split, .mrd-be-suffix { display: flex; gap: 2px; }
-  .mrd-be-split { font: 600 var(--fs-2xs)/1.2 var(--body); }
-  .mrd-be-suffix { flex: 1; min-width: 0; }
-  .mrd-be-split span {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    min-height: 44px;
-    padding: 3px;
-    border: 1px solid currentColor;
-    border-radius: 4px;
-    background: color-mix(in srgb, currentColor 13%, var(--bg));
-    text-align: center;
-  }
-  .mrd-be-split .mrd-read { width: max(50px, 14%); }
-  .mrd-be-split small { font-size: 10px; font-weight: 500; }
-  .mrd-be-split .mrd-new { flex: 0 0 clamp(24px, var(--mrd-deleted), calc(100% - 26px)); border-style: dashed; }
-  .mrd-be-split .mrd-cold { flex: 1; }
-  .mrd-be-counts, .mrd-be-cost { color: var(--muted); font-size: var(--fs-2xs); }
-  .mrd-be-counts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--space-xs); }
-  .mrd-card .mrd-be-counts { margin-block-start: var(--space-3xs); }
-  .mrd-be-verdict {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3xs) var(--space-xs);
-    margin-block: var(--space-xs);
-    padding-block: var(--space-xs);
-    border-block: 1px solid var(--line);
-  }
-  .mrd-be-formula { color: var(--text); font: 600 var(--fs-2xs)/1.5 var(--mono); }
-  .mrd-be-verdict .mrd-pill {
-    border-color: color-mix(in srgb, currentColor 48%, var(--bg));
-    background: color-mix(in srgb, currentColor 12%, var(--bg));
-    font-weight: 600;
-  }
-  .mrd-be-verdict .mrd-be-cost { flex-basis: 100%; }
-  .mrd-be-key .mrd-key::before { width: 14px; height: 2px; border-radius: 0; }
-  .mrd-be-key .mrd-key[data-active="true"] { font-weight: 700; }
-  .mrd-be-key .mrd-key[data-active="true"]::before { height: 3px; }
-  .mrd-be-key .mrd-be-custom::before { height: 0; border-top: 2px dashed currentColor; background: none; }
-  .mrd-be-custom { color: var(--accent); }
-  .mrd-be-key .mrd-neutral { color: var(--mrd-neutral); }
-  .mrd-be-plot { display: block; width: 100%; fill: none; font: var(--fs-2xs) var(--body); }
-  .mrd-be-plot .mrd-be-halo { stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; font-weight: 700; }
 
   @media (prefers-reduced-motion: reduce) {
     .mrd-card *, .mrd-card *::before, .mrd-card *::after { transition: none; }
@@ -820,245 +849,347 @@ function mountBulk(root) {
 }
 
 const BREAK_EVEN_PRESETS = [
-  { label: "1-line edit near front", values: [1000, 100000, 40] },
+  { label: "1-line edit near start", values: [1000, 100000, 40] },
   { label: "Drop 1 of 10 images", values: [10000, 90000, 40] },
-  { label: "Drop half the suffix", values: [50000, 50000, 40] },
+  { label: "Drop half", values: [50000, 50000, 40] },
   { label: "Batch prune 8 of 10", values: [80000, 20000, 40] },
 ];
-const BREAK_EVEN_RATIOS = [
-  { ratio: 40, tone: "cold", label: "40:1 (1h cache)" },
-  { ratio: 20, tone: "new", label: "20:1 (95% discount)" },
-  { ratio: 10, tone: "neutral", label: "10:1 (90% discount)" },
-];
 const BREAK_EVEN_FIELDS = [
-  { label: "Deleted tokens (D)", slider: [200, 100000], bounds: [100, 500000], step: 100 },
-  { label: "Cached suffix behind edit (S)", slider: [1000, 200000], bounds: [100, 1000000], step: 1000 },
-  { label: "Write-to-read ratio (w / r)", slider: [2, 50], bounds: [2, 100], step: 1 },
+  { tex: "D", label: "Deleted tokens", tone: "new", slider: [100, 100000], bounds: [1, 1000000], step: 1 },
+  { tex: "S", label: "Cached tokens behind the edit", tone: "cold", slider: [100, 200000], bounds: [1, 1000000], step: 1 },
+  { tex: "w/r", label: "Write-to-read price", tone: "neutral", slider: [1, 50], bounds: [1, 100], step: "any" },
 ];
-const whole = new Intl.NumberFormat("en-US").format;
+const QUICK_RATIOS = [10, 20, 40];
+const WARM_STRETCH = [5, 30];
+const CHART_REQUESTS = 2 * WARM_STRETCH[1];
+// Schematic prefix ahead of the edit. The break-even point does not depend on it.
+const STRIP_PREFIX = 10000;
+const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format;
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-const rewritePenalty = (ratio, suffix) => (ratio - 1) * suffix;
+// Token sliders step through two significant digits per decade, starting at 100.
+const tokenStep = (i) => (10 + i % 90) * 10 ** (Math.floor(i / 90) + 1);
+const tokenIndex = (tokens) => {
+  const exponent = String(Math.round(tokens)).length - 1;
+  return 90 * (exponent - 2) + Math.round(tokens / 10 ** (exponent - 1)) - 10;
+};
 
-function formatBreakEven(n) {
-  if (n >= 100) return whole(n);
-  if (n < 0.005) return "<0.01";
-  const digits = n >= 10 ? 1 : 2;
-  return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+// The page loads MathJax 3 with async, so it can be ready before this module runs, after it, or never.
+let mathjax;
+let mathOptions;
+const mathjaxReady = new Promise((resolve) => {
+  const started = () => window.MathJax?.startup?.promise?.then(() => resolve(mathjax = window.MathJax), () => {});
+  if (!started()) document.querySelector('script[src*="mathjax"]')?.addEventListener("load", started);
+});
+const mathShown = new WeakMap();
+
+// Typeset into a detached node and swap it in, so raw TeX never shows. Without MathJax the plain text stays.
+function setMath(node, tex, plain = `<i>${tex}</i>`) {
+  const key = `${mathjax ? "tex" : "plain"}:${tex}`;
+  if (mathShown.get(node) === key) return;
+  mathShown.set(node, key);
+  if (mathjax) {
+    try {
+      mathOptions ??= { ...mathjax.getMetricsFor(node.closest(".mrd-card")), display: false };
+      const math = mathjax.tex2chtml(tex, mathOptions);
+      // The surrounding text already names every symbol, so skip one tab stop per formula.
+      math.removeAttribute("tabindex");
+      node.replaceChildren(math);
+      // CHTML only ships CSS for glyphs it has seen, so add the rules for any new ones.
+      mathjax.chtmlStylesheet();
+      return;
+    } catch {
+      mathShown.set(node, `plain:${tex}`);
+    }
+  }
+  node.innerHTML = plain;
 }
 
-function drawBreakEvenPlot(svg) {
-  const xDomain = [0.5, 90];
-  const yDomain = [1, 10000];
-  const x = d3.scaleLog(xDomain, [0, 1]).clamp(true);
-  const y = d3.scaleLog(yDomain, [1, 0]).clamp(true);
-  const band = svg.append("rect").attr("fill", "var(--mrd-read)").attr("fill-opacity", 0.13);
-  const grid = svg.append("g");
-  const xAxis = svg.append("g");
-  const yAxis = svg.append("g");
-  const curves = svg.append("g");
-  const crosshair = svg.append("g").attr("stroke", "var(--muted)").attr("stroke-dasharray", "3 3");
-  const horizontal = crosshair.append("line").attr("fill", "none");
-  const vertical = crosshair.append("line").attr("fill", "none");
-  const dot = svg.append("circle").attr("r", 4.5).attr("stroke-width", 2);
-  const haloText = (fill) => svg.append("text").attr("class", "mrd-be-halo").attr("fill", fill);
-  const bandLabel = haloText("var(--mrd-read)");
-  const callout = haloText("var(--text)");
-  const xLabel = svg.append("text").attr("text-anchor", "middle").attr("fill", "var(--text-2)");
-  const yLabel = svg.append("text").attr("text-anchor", "middle").attr("fill", "var(--text-2)")
-    .text("Warm requests needed to break even");
-  const shareAt = (n, ratio) => 100 * (ratio - 1) / (n + ratio - 1);
-  let width, narrow, left, right, top, bottom;
+const texToken = (kind, text, attributes = "") => `\\mmlToken{${kind}}[${attributes}]{${text}}`;
+const BREAK_EVEN_FORMULA = [
+  `\\displaystyle N = \\frac{w - r}{r} \\cdot \\frac{${texToken("mi", "S", 'class="mrd-cold"')}}{${texToken("mi", "D", 'class="mrd-new"')}}`,
+  '<i>N</i> = (<i>w</i> &minus; <i>r</i>) / <i>r</i> &times; <i class="mrd-cold">S</i> / <i class="mrd-new">D</i>',
+];
+const RELATIONS = { "=": "=", "\\approx": "&asymp;", "<": "&lt;" };
 
-  function textLines(label, lines, atX, firstY) {
-    return label.selectAll("tspan").data(lines).join("tspan").attr("x", atX)
-      .attr("y", (_, i) => firstY + i * 14).text((d) => d);
+function breakEvenResult(n) {
+  if (n > 0 && n < 0.005) return ["<", "0.01", "under 0.01"];
+  const rounded = n >= 100 ? Math.round(n) : Math.round(n * 100) / 100;
+  const text = rounded.toLocaleString("en-US");
+  return [Math.abs(rounded - n) < 1e-9 ? "=" : "\\approx", text, text];
+}
+
+// Share of the rewrite cost that the savings cover by the end of a typical warm stretch.
+function paidShare(n) {
+  const paid = 100 * WARM_STRETCH[1] / n;
+  if (paid < 0.1) return "under 0.1%";
+  // Break-even just past the stretch must not read as fully paid.
+  return `${paid < 10 ? Math.round(paid * 10) / 10 : Math.min(99, Math.round(paid))}%`;
+}
+
+function breakEvenVerdict(n) {
+  const [warmStart, warmEnd] = WARM_STRETCH;
+  const requests = Math.max(1, Math.ceil(n));
+  if (n > warmEnd) {
+    return ["cold", "Loses money.", `Even ${warmEnd} more warm requests pay back only ${paidShare(n)} of the rewrite.`];
   }
+  if (n > warmStart) {
+    return ["", "Borderline.", `It pays off only if the cache stays warm for ${requests} more requests.`];
+  }
+  return ["read", "Pays back fast.", `The deletion is ahead after ${requests} warm ${requests === 1 ? "request" : "requests"}.`];
+}
 
-  function layout(nextWidth) {
-    if (nextWidth === width) return;
-    width = nextWidth;
-    narrow = width < 480;
-    const height = narrow ? 316 : 340;
-    [left, right, top, bottom] = [54, width - 12, 18, height - (narrow ? 59 : 45)];
+function drawBreakEvenChart(svg, index) {
+  const clipId = `mrd-be-plot-${index}`;
+  const [warmStart, warmEnd] = WARM_STRETCH;
+  const x = d3.scaleLinear().domain([0, CHART_REQUESTS]);
+  const clip = svg.append("defs").append("clipPath").attr("id", clipId).append("rect").attr("fill", "white");
+  const plot = svg.append("g").attr("clip-path", `url(#${clipId})`);
+  const region = (tone, opacity) => plot.append("path").attr("fill", `var(--mrd-${tone})`).attr("fill-opacity", opacity);
+  const unpaid = region("cold", 0.1);
+  const paid = region("new", 0.12);
+  const ahead = region("read", 0.16);
+  const axis = svg.append("g");
+  const savings = plot.append("line").attr("fill", "none").attr("stroke", "var(--mrd-new)").attr("stroke-width", 2.5);
+  const cost = svg.append("path").attr("fill", "none").attr("stroke", "var(--mrd-cold)").attr("stroke-width", 2.5)
+    .attr("stroke-linejoin", "round");
+  const drop = svg.append("line").attr("fill", "none").attr("stroke", "var(--muted)").attr("stroke-dasharray", "3 3");
+  const dot = svg.append("circle").attr("r", 4.5).attr("fill", "var(--bg)").attr("stroke", "var(--text)").attr("stroke-width", 2);
+  const mark = svg.append("circle").attr("r", 3.5).attr("fill", "var(--mrd-new)");
+  const label = (tone, text) => svg.append("text").attr("fill", `var(--mrd-${tone})`).attr("font-weight", 600).text(text);
+  const unpaidLabel = label("cold", "Still unpaid");
+  const paidLabel = label("new", "");
+  const aheadLabel = label("read", "Net savings").attr("text-anchor", "end");
+  const callout = svg.append("text").attr("class", "mrd-be-halo").attr("fill", "var(--text)");
+  const textWidth = (text) => text.node().getComputedTextLength();
+  let width, left, right, top, bottom, costY, unpaidWidth, aheadWidth, shown, target;
+
+  function layout() {
+    width = svg.node().clientWidth;
+    const height = width < 420 ? 186 : 200;
+    [left, right, top, bottom] = [8, width - 8, 6, height - 40];
+    costY = top + 0.3 * (bottom - top);
     svg.attr("viewBox", `0 0 ${width} ${height}`).attr("height", height);
     x.range([left, right]);
-    y.range([bottom, top]);
-    band.attr("x", left).attr("width", right - left).attr("y", y(30)).attr("height", y(5) - y(30));
-    grid.selectAll("line").data([1, 10, 100, 1000, 10000]).join("line")
-      .attr("fill", "none").attr("stroke", "var(--line)")
-      .attr("x1", left).attr("x2", right).attr("y1", y).attr("y2", y);
-    xAxis.attr("transform", `translate(0,${bottom})`).call(d3.axisBottom(x)
-      .tickValues(narrow ? [1, 2, 5, 10, 20, 50, 80] : [0.5, 1, 2, 5, 10, 20, 50, 80])
-      .tickFormat((d) => `${d}%`).tickSizeOuter(0));
-    yAxis.attr("transform", `translate(${left},0)`).call(d3.axisLeft(y)
-      .tickValues([1, 10, 100, 1000, 10000]).tickFormat(whole).tickSizeOuter(0));
-    svg.selectAll(".domain, .tick line").attr("fill", "none").attr("stroke", "var(--muted)");
-    svg.selectAll(".tick text").attr("fill", "var(--muted)").attr("font-family", "var(--body)").attr("font-size", 10);
-    // The last two ticks are particularly close on the log scale at phone widths.
-    xAxis.selectAll(".tick text").attr("dx", (d) => narrow ? ({ 50: -3, 80: 3 }[d] ?? 0) : null);
-    const xTitle = "Share of cached suffix deleted,";
-    const xMath = "D / (D + S) (%)";
-    textLines(xLabel, narrow ? [xTitle, xMath] : [`${xTitle} ${xMath}`], (left + right) / 2, bottom + 38);
-    yLabel.attr("transform", `translate(12,${(top + bottom) / 2}) rotate(-90)`);
-    bandLabel.attr("font-size", narrow ? 11 : null);
-  }
+    // Keep the full stroke of a savings line that runs along the floor.
+    clip.attr("x", left - 2).attr("y", top).attr("width", right - left + 2).attr("height", bottom - top + 2);
+    cost.attr("d", `M${left},${bottom}V${costY}H${right}`);
 
-  function curve(ratio) {
-    const min = Math.max(xDomain[0], shareAt(yDomain[1], ratio));
-    const max = Math.min(xDomain[1], shareAt(yDomain[0], ratio));
-    return d3.line().x(x).y((share) => y(rewritePenalty(ratio, 100 - share) / share))(
-      d3.range(97).map((i) => min * (max / min) ** (i / 96))
-    );
-  }
-
-  return (share, requests, ratio) => {
-    const nextWidth = svg.node().clientWidth;
-    if (nextWidth <= 66) return;
-    layout(nextWidth);
-    const active = BREAK_EVEN_RATIOS.find((d) => d.ratio === ratio);
-    const color = (d) => d.tone ? `var(--mrd-${d.tone})` : "var(--accent)";
-    const series = [
-      ...BREAK_EVEN_RATIOS.filter((d) => d !== active),
-      active ?? { ratio },
-    ];
-    curves.selectAll("path").data(series, (d) => d.ratio).join("path")
-      .attr("data-ratio", (d) => d.ratio).attr("fill", "none").attr("stroke", color)
-      .attr("stroke-width", (d) => d.ratio === ratio ? 2.6 : 1.65)
-      .attr("stroke-opacity", (d) => d.ratio === ratio ? 1 : active ? 0.79 : 0.56)
-      .attr("stroke-dasharray", (d) => d.tone ? null : "5 3").attr("d", (d) => curve(d.ratio));
-
-    const bandMiddle = (y(5) + y(30)) / 2;
-    const bandX = left + 6;
-    const bandStart = narrow ? "Typical warm" : "Typical remaining warm";
-    const bandEnd = "requests (5 to 30)";
-    textLines(bandLabel, [`${bandStart} ${bandEnd}`], bandX, bandMiddle + 4);
-    const bandBox = bandLabel.node().getBBox();
-    // The lowest ratio is the leftmost curve. Check it at the top of the text box.
-    if (bandBox.x + bandBox.width + 5 > x(shareAt(y.invert(bandBox.y - 2), Math.min(ratio, 10)))) {
-      // Lower lines have more room before the curves enter the band.
-      textLines(bandLabel, [bandStart, ` ${bandEnd}`], bandX, narrow ? y(5) - 19 : bandMiddle - 3);
+    axis.selectAll("*").remove();
+    axis.append("line").attr("fill", "none").attr("stroke", "var(--mrd-border)")
+      .attr("x1", left).attr("x2", right).attr("y1", bottom).attr("y2", bottom);
+    const ticks = axis.selectAll("g").data([0, warmStart, warmEnd, CHART_REQUESTS]).join("g")
+      .attr("transform", (d) => `translate(${x(d)},${bottom})`);
+    ticks.filter((d) => d === 0 || d === CHART_REQUESTS).append("line").attr("fill", "none")
+      .attr("stroke", "var(--mrd-border)").attr("y2", 5);
+    ticks.append("text").attr("fill", "var(--muted)").attr("y", 19).attr("text-anchor", "middle").text((d) => d);
+    // The typical warm stretch is a bracket under the axis, so the regions above keep their own colors.
+    axis.append("path").attr("fill", "none").attr("stroke", "var(--mrd-read)").attr("stroke-opacity", 0.5)
+      .attr("stroke-dasharray", "2 3").attr("d", `M${x(warmStart)},${bottom}V${top}M${x(warmEnd)},${bottom}V${top}`);
+    axis.append("line").attr("fill", "none").attr("stroke", "var(--mrd-read)").attr("stroke-width", 3)
+      .attr("stroke-linecap", "round").attr("x1", x(warmStart)).attr("x2", x(warmEnd)).attr("y1", bottom + 4).attr("y2", bottom + 4);
+    const bandLabel = axis.append("text").attr("fill", "var(--mrd-read)").attr("font-weight", 600)
+      .attr("x", x((warmStart + warmEnd) / 2)).attr("y", bottom + 19).attr("text-anchor", "middle");
+    const room = x(warmEnd) - x(warmStart) - 28;
+    for (const text of ["Typical warm stretch", "Typical stretch", "Typical"]) {
+      if (textWidth(bandLabel.text(text)) <= room) break;
     }
+    axis.append("text").attr("fill", "var(--muted)").attr("x", (left + right) / 2).attr("y", bottom + 36)
+      .attr("text-anchor", "middle").text("Warm requests after the edit");
+    [unpaidWidth, aheadWidth] = [unpaidLabel, aheadLabel].map(textWidth);
+  }
 
-    const px = x(share);
-    const py = y(requests);
-    horizontal.attr("x1", left).attr("x2", px).attr("y1", py).attr("y2", py);
-    vertical.attr("x1", px).attr("x2", px).attr("y1", py).attr("y2", bottom);
-    dot.attr("cx", px).attr("cy", py).attr("fill", color(active ?? {})).attr("stroke", "var(--bg)");
-    const offChart = share < xDomain[0] || share > xDomain[1] || requests < yDomain[0] || requests > yDomain[1];
-    callout.text(`${formatBreakEven(requests)} requests${offChart ? " (off chart)" : ""}`)
-      .attr("x", 0).attr("y", 0).attr("text-anchor", "start").attr("textLength", null);
-    const label = callout.node().getBBox();
-    const pad = 4;
-    const gap = 7;
-    const labelWidth = Math.min(label.width, Math.max(1, right - left - 2 * pad));
-    callout.attr("textLength", labelWidth < label.width ? labelWidth : null).attr("lengthAdjust", "spacingAndGlyphs");
-    const startsRight = px + gap + labelWidth <= right - pad;
-    const endsLeft = !startsRight && px - gap - labelWidth >= left + pad;
-    const labelLeft = startsRight ? px + gap : endsLeft ? px - gap - labelWidth
-      : clamp(px - labelWidth / 2, left + pad, right - pad - labelWidth);
-    const bandText = bandLabel.node().getBBox();
-    const bandTop = bandText.y - pad - label.height;
-    const bandBottom = bandText.y + bandText.height + pad;
-    const candidates = [py - gap - label.height, py + gap, bandTop, bandBottom];
-    // The callout can use the top margin as long as its halo stays inside the SVG.
-    const labelTop = candidates.find((t) => t >= pad && t + label.height <= bottom - pad && (
-      labelLeft > bandText.x + bandText.width + pad || labelLeft + labelWidth < bandText.x - pad ||
-      t >= bandBottom || t <= bandTop
-    )) ?? clamp(candidates[0], pad, bottom - pad - label.height);
-    callout.attr("text-anchor", endsLeft ? "end" : "start")
-      .attr("x", labelLeft + (endsLeft ? labelWidth : 0)).attr("y", labelTop - label.y);
+  function draw(n) {
+    shown = n;
+    const crosses = n <= CHART_REQUESTS;
+    // The rewrite cost sits at costY, and the savings line climbs toward it by this many pixels per request.
+    const rate = (bottom - costY) / Math.max(n, 0.01);
+    const lineX = (y) => x((bottom - y) / rate);
+    const crossX = x(Math.min(n, CHART_REQUESTS));
+    const endY = bottom - CHART_REQUESTS * rate;
+    const markY = bottom - warmEnd * rate;
+    // Set both changing texts before measuring either, so a frame lays out once.
+    const share = paidShare(n);
+    callout.text(`Break-even at ${target.label}${crosses ? "" : " →"}`);
+    paidLabel.text(crosses ? "Paid back" : `${share[0].toUpperCase()}${share.slice(1)} paid back`);
+    const calloutWidth = textWidth(callout);
+    const paidWidth = textWidth(paidLabel);
+
+    savings.attr("x1", left).attr("y1", bottom).attr("x2", right).attr("y2", endY);
+    unpaid.attr("d", `M${left},${bottom}V${costY}H${crossX}${crosses ? "" : `V${endY}`}Z`);
+    paid.attr("d", `M${left},${bottom}L${crossX},${crosses ? costY : endY}H${right}V${bottom}Z`);
+    ahead.attr("d", crosses ? `M${crossX},${costY}L${right},${endY}V${costY}Z` : null);
+    dot.attr("cx", crossX).attr("cy", costY).attr("visibility", crosses ? null : "hidden");
+    drop.attr("x1", crossX).attr("x2", crossX).attr("y1", costY + 6).attr("y2", bottom)
+      .attr("visibility", crosses ? null : "hidden");
+    mark.attr("cx", x(warmEnd)).attr("cy", markY).attr("visibility", crosses ? "hidden" : null);
+
+    const baseline = costY - 9;
+    let start = right - calloutWidth;
+    if (crosses && crossX - 9 - calloutWidth >= left) {
+      start = crossX - 9 - calloutWidth;
+    } else if (crosses) {
+      // No room on the unpaid side, so sit right of where the savings line leaves the callout's row.
+      start = Math.min(lineX(baseline - 12) + 9, start);
+    }
+    callout.attr("x", start).attr("y", baseline);
+
+    // A region label shows only while the savings line leaves it room.
+    const pad = 7;
+    const place = (text, atX, atY, fits) => text.attr("x", atX).attr("y", atY).attr("visibility", fits ? null : "hidden");
+    const unpaidStart = x(warmStart) + pad;
+    place(unpaidLabel, unpaidStart, costY + 16, lineX(costY + 26) >= unpaidStart + unpaidWidth + pad);
+    if (crosses) {
+      // Stay left of the drop line when break-even lands near the right edge.
+      const paidStart = (crossX > right - paidWidth - 2 * pad ? crossX : right) - pad - paidWidth;
+      place(paidLabel, paidStart, bottom - 8, paidStart >= left + pad && lineX(bottom - 23) <= paidStart - pad);
+    } else {
+      // Break-even is off the chart, so mark how far the savings get by the end of a typical stretch.
+      const markStart = x(warmEnd) + pad;
+      const under = markY + 18;
+      const over = bottom - x.invert(markStart + paidWidth) * rate - 7;
+      place(paidLabel, markStart, under <= bottom - 6 ? under : over, true);
+    }
+    // Net savings takes the top corner once the wedge reaches it, and the callout's row before that.
+    const aheadStart = right - pad - aheadWidth;
+    const aheadY = [top + 13, baseline].find((y) => lineX(y - 10 - pad) <= aheadStart - pad
+      && (y < baseline || start + calloutWidth + 2 * pad <= aheadStart));
+    place(aheadLabel, right - pad, aheadY ?? top, crosses && aheadY !== undefined);
+  }
+
+  return {
+    update(n, label, animate) {
+      const from = shown;
+      target = { n, label };
+      svg.interrupt();
+      if (!width) return;
+      if (!animate || from === undefined) return draw(n);
+      const step = d3.interpolateNumber(Math.log(Math.max(from, 0.01)), Math.log(Math.max(n, 0.01)));
+      svg.transition().duration(450).ease(d3.easeCubicOut).tween("n", () => (t) => draw(t === 1 ? n : Math.exp(step(t))));
+    },
+    resize(force) {
+      const next = svg.node().clientWidth;
+      if (next < 120 || (next === width && !force)) return;
+      svg.interrupt();
+      layout();
+      draw(target.n);
+    },
   };
 }
 
 function mountBreakEven(root, index) {
-  const fieldHtml = ({ label, slider, bounds, step }, i) => {
+  const fieldHtml = ({ tex, label, tone, bounds, step }, i) => {
     const id = `mrd-be-${index}-${i}`;
-    const log = i < 2;
-    return `<div class="mrd-be-control">
-      <label for="${id}-slider">${label}</label>
-      <input id="${id}-slider" type="range" min="${log ? 0 : slider[0]}" max="${log ? 1000 : slider[1]}" step="1">
-      <label for="${id}-number" class="sr-only">${label}, exact value</label>
-      <input id="${id}-number" type="number" min="${bounds[0]}" max="${bounds[1]}" step="${step}">
-      ${log ? "" : '<div class="mrd-toolbar mrd-steps" role="group" aria-label="Quick price ratios"></div>'}
+    return `<div class="mrd-be-field" style="--mrd-tone: var(--mrd-${tone})">
+      <label for="${id}"><span class="mrd-tex" data-tex="${tex}"></span> ${label}</label>
+      <input id="${id}" type="range" step="1">
+      <input type="number" min="${bounds[0]}" max="${bounds[1]}" step="${step}" aria-label="${label}, exact value">
+      ${i === 2 ? '<div class="mrd-be-quick" role="group" aria-label="Common price ratios"></div>' : ""}
     </div>`;
   };
   root.html(`
-    ${cardHeader("Try the break-even equation yourself", "Adjust deleted tokens, cached suffix behind the edit, and the write-to-read price ratio")}
-    <div class="mrd-toolbar"><div class="mrd-be-presets mrd-steps" role="group" aria-label="Break-even scenarios"></div></div>
-    <div class="mrd-be-controls">${BREAK_EVEN_FIELDS.map(fieldHtml).join("")}</div>
+    ${cardHeader("When does a deletion pay off?", "One cold rewrite now, against a small saving on every later warm request")}
+    <div class="mrd-toolbar"><div class="mrd-steps" role="group" aria-label="Break-even scenarios"></div></div>
     <div class="mrd-chart">
-      <div class="mrd-be-split" role="img" aria-label="The prefix before the edit stays cached. After the edit, deleted tokens are dropped and the remaining suffix is rewritten cold.">
-        <span class="mrd-read">Before edit<small>stays cached</small></span>
-        <div class="mrd-be-suffix"><span class="mrd-new">D</span><span class="mrd-cold">S</span></div>
+      <div class="mrd-prefix-eyebrow">First request after the edit</div>
+      <div class="mrd-be-strip" aria-hidden="true">
+        <span class="mrd-read"><b>Prefix</b></span>
+        <span class="mrd-new"><b class="mrd-tex" data-tex="D"></b></span>
+        <span class="mrd-cold"><b class="mrd-tex" data-tex="S"></b></span>
       </div>
-      <p class="mrd-be-counts"><span class="mrd-new"></span><span class="mrd-cold"></span></p>
-      <div class="mrd-be-verdict" role="status" aria-atomic="true">
-        <strong class="mrd-be-formula"></strong><span class="mrd-pill"></span><p class="mrd-be-cost"></p>
+      <div class="mrd-legend mrd-be-key">
+        <span class="mrd-key mrd-read"><span>Prefix stays cached</span></span>
+        <span class="mrd-key mrd-new"><span><span class="mrd-tex" data-tex="D"></span> deleted: saves <span class="mrd-tex" data-live="saving"></span> per request</span></span>
+        <span class="mrd-key mrd-cold"><span><span class="mrd-tex" data-tex="S"></span> rewritten cold: costs <span class="mrd-tex" data-live="cost"></span> once</span></span>
       </div>
-      <div class="mrd-legend mrd-be-key"></div>
-      <svg class="mrd-be-plot" fill="none" role="img" aria-label="Log-log break-even chart. Deleting a larger share of the cached suffix lowers the number of warm requests needed. The green band marks 5 to 30 requests."></svg>
+      <svg class="mrd-be-plot" fill="none" role="img"></svg>
+      <div class="mrd-be-result">
+        <div class="mrd-be-equation">
+          <span class="mrd-tex" data-live="formula"></span><span class="mrd-tex" data-live="numbers"></span><span class="mrd-tex" data-live="answer"></span>
+        </div>
+        <p class="mrd-be-verdict"><strong></strong> <span></span></p>
+      </div>
     </div>
-    <p class="mrd-note">Formula: N = (w / r - 1) * (S / D), where w / r is the write-to-read price ratio. Typical remaining warm stretches in agent threads run 5 to 30 requests.</p>
+    <div class="mrd-be-controls">${BREAK_EVEN_FIELDS.map(fieldHtml).join("")}</div>
+    <p class="mrd-note">Costs are in units of <span class="mrd-tex" data-tex="r"></span>, the price of reading one cached token. Typical remaining warm stretches in agent threads run ${WARM_STRETCH[0]} to ${WARM_STRETCH[1]} requests.</p>
+    <div class="sr-only" role="status"></div>
   `);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const live = (name) => root.select(`[data-live="${name}"]`).node();
+  const strip = root.select(".mrd-be-strip");
+  const segments = strip.selectAll("span");
+  const svg = root.select(".mrd-be-plot");
+  const chart = drawBreakEvenChart(svg, index);
   let values = [...BREAK_EVEN_PRESETS[0].values];
-  const presets = root.select(".mrd-be-presets").selectAll("button").data(BREAK_EVEN_PRESETS).join("button")
-    .attr("type", "button").text((d) => d.label).on("click", (_, d) => { values = [...d.values]; render(); });
-  const quick = root.select(".mrd-be-control .mrd-steps").selectAll("button").data([10, 20, 40]).join("button")
-    .attr("type", "button").text((d) => `${d}:1`).on("click", (_, d) => { values[2] = d; render(); });
-  const legend = root.select(".mrd-be-key").selectAll("span").data([...BREAK_EVEN_RATIOS, {}]).join("span")
-    .attr("class", (d) => `mrd-key mrd-${d.tone ?? "be-custom"}`);
-  const fields = root.selectAll(".mrd-be-control").data(BREAK_EVEN_FIELDS).nodes().map((node, i) => {
+
+  const presets = root.select(".mrd-steps").selectAll("button").data(BREAK_EVEN_PRESETS).join("button")
+    .attr("type", "button").text((d) => d.label)
+    .on("click", (_, d) => { values = [...d.values]; render({ animate: true }); });
+  const quick = root.select(".mrd-be-quick").selectAll("button").data(QUICK_RATIOS).join("button")
+    .attr("type", "button").text((d) => `${d}:1`)
+    .on("click", (_, d) => { values[2] = d; render({ animate: true }); });
+  const fields = root.selectAll(".mrd-be-field").nodes().map((node, i) => {
     const { slider, bounds } = BREAK_EVEN_FIELDS[i];
-    const range = d3.select(node).select('input[type="range"]');
-    const number = d3.select(node).select('input[type="number"]');
-    const scale = i < 2 ? d3.scaleLog(slider, [0, 1000]).clamp(true) : null;
-    range.on("input", function () {
-      values[i] = Math.round(scale ? scale.invert(this.valueAsNumber) : this.valueAsNumber);
+    const tokens = i < 2;
+    const [range, number] = node.querySelectorAll("input");
+    [range.min, range.max] = tokens ? slider.map(tokenIndex) : slider;
+    range.addEventListener("input", () => {
+      values[i] = tokens ? tokenStep(range.valueAsNumber) : range.valueAsNumber;
       render();
     });
-    number.on("input change blur", function (event) {
-      if (Number.isFinite(this.valueAsNumber)) values[i] = clamp(Math.round(this.valueAsNumber), ...bounds);
-      render(event.type === "input" ? this : null);
-    });
+    for (const type of ["input", "change", "blur"]) {
+      number.addEventListener(type, () => {
+        const value = number.valueAsNumber;
+        if (Number.isFinite(value)) values[i] = clamp(tokens ? Math.round(value) : Math.round(value * 100) / 100, ...bounds);
+        render({ editing: type === "input" ? number : null });
+      });
+    }
     return (value, editing) => {
-      const sliderValue = clamp(value, ...slider);
-      range.property("value", scale ? Math.round(scale(sliderValue)) : sliderValue)
-        .attr("aria-valuetext", scale ? `${whole(sliderValue)} tokens` : `${sliderValue} to 1`);
-      if (number.node() !== editing) number.property("value", value);
+      range.value = tokens ? tokenIndex(value) : value;
+      range.setAttribute("aria-valuetext", tokens ? `${whole(value)} tokens` : `${value} to 1`);
+      if (number !== editing) number.value = value;
     };
   });
-  const svg = root.select(".mrd-be-plot");
-  const draw = drawBreakEvenPlot(svg);
-  const shareDeleted = () => 100 * values[0] / (values[0] + values[1]);
-  const requestsNeeded = () => rewritePenalty(values[2], values[1]) / values[0];
-  const renderPlot = () => draw(shareDeleted(), requestsNeeded(), values[2]);
 
-  function render(editing) {
+  function render({ editing, animate = false } = {}) {
     const [deleted, suffix, ratio] = values;
-    const share = shareDeleted();
-    const n = requestsNeeded();
+    const n = (ratio - 1) * suffix / deleted;
+    const [relation, result, spoken] = breakEvenResult(n);
+    const [tone, verdict, detail] = breakEvenVerdict(n);
+    animate &&= !motion.matches;
     fields.forEach((field, i) => field(values[i], editing));
     presets.attr("aria-pressed", (d) => d.values.every((v, i) => v === values[i]));
     quick.attr("aria-pressed", (d) => d === ratio);
-    const custom = !BREAK_EVEN_RATIOS.some((d) => d.ratio === ratio);
-    legend.attr("data-active", (d) => d.ratio === ratio || (!d.ratio && custom))
-      .property("hidden", (d) => !d.ratio && !custom)
-      .text((d) => d.label ?? `${ratio}:1 (active)`);
-    root.select(".mrd-be-suffix").style("--mrd-deleted", `${share}%`);
-    root.select(".mrd-be-counts .mrd-new").text(`Deleted: ${whole(deleted)} tokens (${share.toFixed(2)}% of suffix)`);
-    root.select(".mrd-be-counts .mrd-cold").text(`Rewritten cold: ${whole(suffix)} tokens`);
-    const ceiling = n < 100 && !Number.isInteger(n) ? ` (${whole(Math.ceil(n))} whole ${Math.ceil(n) === 1 ? "request" : "requests"})` : "";
-    root.select(".mrd-be-formula").text(`N = (${ratio} - 1) × (${whole(suffix)} / ${whole(deleted)}) = ${formatBreakEven(n)} warm ${n === 1 ? "request" : "requests"}${ceiling}`);
-    const [tone, verdict] = n > 30 ? ["cold", "Loses money in a typical stretch"]
-      : n > 5 ? ["new", "Borderline, depends on stretch length"] : ["read", "Pays back fast"];
-    root.select(".mrd-be-verdict .mrd-pill").attr("class", `mrd-pill mrd-${tone}`).text(verdict);
-    root.select(".mrd-be-cost").text(`One-time rewrite penalty: +${whole(rewritePenalty(ratio, suffix))} read-eq tokens. Saving per later warm request: ${whole(deleted)}.`);
-    renderPlot();
+
+    strip.classed("is-animated", animate);
+    segments.data([STRIP_PREFIX, deleted, suffix]).style("flex-grow", (d) => d);
+    setMath(live("saving"), `${texToken("mn", whole(deleted))}\\,r`, `${whole(deleted)} <i>r</i>`);
+    const cost = whole((ratio - 1) * suffix);
+    setMath(live("cost"), `${texToken("mn", cost)}\\,r`, `${cost} <i>r</i>`);
+    setMath(live("formula"), ...BREAK_EVEN_FORMULA);
+    setMath(
+      live("numbers"),
+      `\\displaystyle = (${ratio} - 1) \\cdot \\frac{${texToken("mn", whole(suffix), 'class="mrd-cold"')}}{${texToken("mn", whole(deleted), 'class="mrd-new"')}}`,
+      `= (${ratio} &minus; 1) &times; <span class="mrd-cold">${whole(suffix)}</span> / <span class="mrd-new">${whole(deleted)}</span>`,
+    );
+    setMath(live("answer"), `${relation} ${texToken("mn", result, 'mathvariant="bold"')}`, `${RELATIONS[relation]} <b>${result}</b>`);
+    root.select(".mrd-be-verdict strong").attr("class", tone ? `mrd-${tone}` : null).text(verdict);
+    root.select(".mrd-be-verdict span").text(detail);
+
+    const summary = `Break-even after ${spoken} warm ${n === 1 ? "request" : "requests"}. ${verdict} ${detail}`;
+    chart.update(n, spoken, animate);
+    svg.attr("aria-label", `Savings from the deletion against the one-time rewrite cost over the next ${CHART_REQUESTS} warm requests. ${summary}`);
+    root.select('[role="status"]').text(summary);
   }
 
-  render();
-  new ResizeObserver(renderPlot).observe(svg.node());
-  document.fonts.ready.then(renderPlot);
+  function typeset() {
+    root.selectAll("[data-tex]").each(function () { setMath(this, this.dataset.tex); });
+    render();
+  }
+
+  typeset();
+  mathjaxReady.then(typeset);
+  new ResizeObserver(() => chart.resize()).observe(svg.node());
+  document.fonts.ready.then(() => chart.resize(true));
 }
 
 const widgets = {

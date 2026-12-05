@@ -31,7 +31,7 @@ The second one wrote 210,982 tokens cold, because I had changed one reply rule i
 In a later test, I kept the old rule in place and appended the edit at the end of the conversation instead.
 Cache hits stayed near 99%, and the model still followed the new rule on every turn.
 That result runs through this whole post.
-**A longer prompt with a small edit at the end is often far cheaper than a shorter prompt with an edit near the front.**
+**A longer prompt with a small edit at the end is often far cheaper than a shorter prompt with an edit near the start.**
 
 In [Designing functions for AI isn't the same as designing them for humans]({{< ref "/post/designing-functions-for-ai" >}}), I cut my tool schemas in half, and those schemas stay fixed for an entire conversation.
 This post covers the four runtime layers that keep moving while the conversation runs.
@@ -43,7 +43,7 @@ This post covers the four runtime layers that keep moving while the conversation
   <ol start="0">
     <li><a href="/post/designing-functions-for-ai/">Compact tool schemas</a>: Fewer, smaller tool definitions (previous post).
       50% smaller.</li>
-    <li><a href="#layer-1-freeze-the-system-prompt">Freeze the system prompt</a>: Hold the front while warm, send edits as a tail diff.
+    <li><a href="#layer-1-freeze-the-system-prompt">Freeze the system prompt</a>: Hold the prefix while warm, send edits as a tail diff.
       99% warm hits.</li>
     <li><a href="#layer-2-prune-on-the-cache-clock">Prune on the cache clock</a>: Drop media in batches, replace old text once cold.
       3 busts vs. 20.</li>
@@ -84,7 +84,7 @@ On Claude Opus with one-hour caching, writing a token to the cache costs {{< too
   <ol>
     <li><strong>Warm hit:</strong> The next request arrives with the same leading bytes and 59:45 left on the clock.
       About 99% is read from cache, only the new tail writes, and the clock resets to 60:00.</li>
-    <li><strong>Edit near front:</strong> The clock is still warm at 59:45, but an edited reply rule in <code>AGENTS.md</code> stops the scan early.
+    <li><strong>Edit near start:</strong> The clock is still warm at 59:45, but an edited reply rule in <code>AGENTS.md</code> stops the scan early.
       Tools stay cached (5.8%, 12,934 tokens), while the rest writes cold (94.2%, 210,982 tokens at 40x).</li>
     <li><strong>Clock runs out:</strong> The prefix bytes are identical, but after 65 minutes idle the clock reads 00:00 and the cache is gone.
       Nothing is read from cache, the whole request writes cold at 40x, and a fresh clock starts.</li>
@@ -115,14 +115,17 @@ The deletion only pays for itself after $N = \frac{w - r}{r} \cdot \frac{S}{D}$ 
 
 At a 40 to 1 write-to-read ratio, the first factor is 39.
 Deleting 1,000 tokens ahead of 100,000 cached tokens therefore takes 3,900 warm requests to pay back.
-Even deleting 10% of a cached prompt from the front takes 351 requests, and deleting half of it still takes 39.
+Even deleting 10% of a cached prompt from the start takes 351 requests, and deleting half of it still takes 39.
 Few warm stretches last that long, so trimming a warm prompt usually loses money.[^break-even]
 The rest of this post follows from that equation: put changes at the end, make them in large batches, or wait until the cache has gone cold anyway.
 
 <div class="mr-break-even" role="group" aria-label="Interactive break-even calculator for prompt cache edits">
 <noscript>
-  <p><strong>Break-even calculator.</strong> N = (w / r - 1) × (S / D), where D is deleted tokens and S is the cached suffix behind the edit.</p>
-  <p>At a 40:1 write-to-read ratio, deleting 1% of that suffix takes 3,861 warm requests to break even, 10% takes 351, 50% takes 39, and 80% takes 10 whole requests.</p>
+  <p><strong>When does a deletion pay off?</strong>
+    Deleting D tokens from a warm prompt with S cached tokens behind them breaks even after N = (w - r) / r × S / D warm requests, where w / r is the write-to-read price ratio.</p>
+  <p>At a 40:1 ratio, a 1-line edit near the start (D = 1,000, S = 100,000) takes 3,900 warm requests.
+    Dropping 1 of 10 images (D = 10,000, S = 90,000) takes 351, dropping half (D = 50,000, S = 50,000) takes 39, and a batch prune of 8 of 10 (D = 80,000, S = 20,000) takes 9.75.
+    Typical remaining warm stretches in agent threads run 5 to 30 requests.</p>
 </noscript>
 </div>
 
@@ -140,9 +143,9 @@ Two thirds of the cold-write cost came from MindRoom's own edits, and only 14% c
 Another 11% missed even though the bytes matched, and I still don't know why.[^unexplained]
 The self-inflicted part falls into three general classes that any harness can hit:
 
-1. **Editing shared instructions in front of history.** An agent edits `AGENTS.md`, or a background review adds a filename to a skill, and the system prompt of every open thread changes.
+1. **Editing shared instructions ahead of history.** An agent edits `AGENTS.md`, or a background review adds a filename to a skill, and the system prompt of every open thread changes.
    Each of those threads then writes its whole history cold on its next turn.
-2. **Reloading preloaded memory or volatile context ahead of history.** A memory file reloaded into the system prompt after every change moves the first changed byte to the very front.
+2. **Reloading preloaded memory or volatile context ahead of history.** A memory file reloaded into the system prompt after every change moves the first changed byte to the very start.
    So does a timestamp rendered above the conversation.
 3. **Sending side requests with slightly different tools.** Summarizers and background forks replay the conversation, and because tool definitions come first, one missing parameter makes the entire side request miss.
 
@@ -190,7 +193,7 @@ Prompt holds save cache, and they are not a way to redact a secret from the prom
 
 ### Keep tool lists byte-identical
 
-Tool definitions sit at the very front of every request, so one changed definition writes the entire conversation cold.
+Tool definitions sit at the very start of every request, so one changed definition writes the entire conversation cold.
 Tools that load on demand therefore never change the list itself.
 On Anthropic they sit behind native tool loading.
 Everywhere else they sit behind a fixed pair of meta-tools, [`tool_search` and `call_tool`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/llm/tool_search.py), that find and run a tool without adding it to the list.
@@ -417,7 +420,7 @@ For my 210,982-token write, the first changed byte was one reply rule in `AGENTS
 
 [^break-even]: The formula ignores the new tokens each request adds, since those are written either way, and it assumes the cache stays warm for all $N$ requests.
   Meta's research on Context Language Models explores editable context files on self-hosted KV caches, where an edit in the middle doesn't have to discard everything after it.
-  Commercial prefix-caching APIs only match from the front, so this equation is the one I actually pay.
+  Commercial prefix-caching APIs only match from the start, so this equation is the one I actually pay.
 [^audit-cuts]: Several log cuts appear in this section, and they shouldn't be mixed.
   The turn-boundary numbers come from seven days of server usage logs on Opus, counting pairs of consecutive requests over 20,000 input tokens.
   In the same logs, 122 of 123 mid-turn pauses of 15 to 60 minutes stayed warm.
