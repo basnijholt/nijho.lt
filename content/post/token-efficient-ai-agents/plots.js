@@ -49,22 +49,6 @@ function withKey(items, plot) {
   return wrap;
 }
 
-const WRITE_READ_RATIOS = [
-  { label: "40:1 write/read (1h cache)", color: RED, mult: 39 },
-  { label: "20:1 write/read (95% discount)", color: BLUE, mult: 19 },
-  { label: "10:1 write/read (90% discount)", color: "#64748b", mult: 9 },
-];
-const DELETED_FRACTIONS = Array.from(new Set([
-  0.01, 0.05, 0.10, 0.20, 0.50,
-  ...Array.from({ length: 58 }, (_, i) => 0.01 * 50 ** ((i + 1) / 59)),
-])).sort((a, b) => a - b);
-// Break-even requests = (write/read - 1) times the remaining-to-deleted ratio.
-const BREAK_EVEN = WRITE_READ_RATIOS.flatMap((ratio) => DELETED_FRACTIONS.map((f) => {
-  const remainingPerDeleted = (1 - f) / f;
-  return { ...ratio, deleted: f * 100, remainingPerDeleted, requests: ratio.mult * remainingPerDeleted };
-}));
-const BREAK_EVEN_CALLOUTS = BREAK_EVEN.filter((d) => d.mult === 39 && [1, 10].includes(d.deleted));
-
 // Share of cold cache-write cost, 204 cold requests over 2.57 h on Nov 17, 2026.
 const COLD_CAUSES = [
   { cause: "System prompt or skill catalog edits", short: "System, skills", detail: "AGENTS.md edits and skill catalog updates", group: "Self-inflicted", pct: 50, n: 72 },
@@ -182,49 +166,6 @@ const RETENTION_SERIES = [
 }));
 
 export default {
-  cacheBreakEven({ Plot, width }) {
-    const narrow = width < 520;
-    const xy = { x: "deleted", y: "requests" };
-    return withKey(WRITE_READ_RATIOS, Plot.plot({
-      width,
-      height: narrow ? 310 : 340,
-      marginLeft: 50,
-      marginRight: 20,
-      marginTop: 29,
-      marginBottom: 46,
-      style: STYLE,
-      x: {
-        type: "log", domain: [1, 55], ticks: [1, 2, 5, 10, 20, 50], tickFormat: percent,
-        label: "Share of cached suffix deleted (%)", ...X_LABEL,
-      },
-      y: {
-        type: "log", domain: [1, 6000], ticks: [1, 10, 100, 1000], tickFormat: (d) => num(d),
-        label: "Warm requests needed to break even", labelArrow: false, grid: true,
-      },
-      marks: [
-        Plot.rectY([{ x1: 1, x2: 55, y1: 5, y2: 30 }], {
-          x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: GREEN, fillOpacity: 0.14,
-        }),
-        Plot.line(BREAK_EVEN, { ...xy, z: "label", stroke: "color", strokeWidth: 2.4 }),
-        Plot.dot(BREAK_EVEN_CALLOUTS, { ...xy, fill: RED, stroke: BG, strokeWidth: 1.5, r: 5 }),
-        Plot.text(narrow ? BREAK_EVEN_CALLOUTS.slice(0, 1) : BREAK_EVEN_CALLOUTS, {
-          ...xy,
-          text: (d) => !narrow && d.deleted === 1
-            ? "Delete 1% near front: 3,861 requests"
-            : `${d.deleted}% deleted: ${num(d.requests)} requests`,
-          dx: 9, dy: -8, textAnchor: "start", fill: RED_TEXT, ...HALO,
-        }),
-        Plot.text([narrow ? "Typical warm requests (5 to 30)" : "Typical remaining warm requests (5 to 30)"], {
-          x: 1.08, y: 12, text: (d) => d, textAnchor: "start", fill: GREEN_TEXT, ...HALO,
-        }),
-        Plot.tip(BREAK_EVEN, Plot.pointer({
-          ...xy,
-          title: (d) => `${d.label}\nSuffix deleted: ${num(d.deleted, 2)}%\nS/D ratio: ${num(d.remainingPerDeleted, 2)}\nBreak-even: ${num(d.requests, 2)} warm requests\nWhole requests needed: ${num(Math.ceil(d.requests))}`,
-        })),
-      ],
-    }));
-  },
-
   coldWriteCauses({ Plot, width }) {
     const narrow = width < 540;
     const label = (d) => narrow ? d.short : d.cause;

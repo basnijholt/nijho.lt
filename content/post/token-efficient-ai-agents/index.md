@@ -41,11 +41,16 @@ This post covers the four runtime layers that keep moving while the conversation
   <p><strong>Four layers of context management</strong></p>
   <p>Four runtime decisions on top of compact tool schemas:</p>
   <ol start="0">
-    <li><a href="/post/designing-functions-for-ai/">Compact tool schemas</a>: Fewer, smaller tool definitions (previous post). 50% smaller.</li>
-    <li><a href="#layer-1-freeze-the-system-prompt">Freeze the system prompt</a>: Hold the front while warm, send edits as a tail diff. 99% warm hits.</li>
-    <li><a href="#layer-2-prune-on-the-cache-clock">Prune on the cache clock</a>: Drop media in batches, replace old text once cold. 3 busts vs. 20.</li>
-    <li><a href="#layer-3-compact-while-the-cache-is-still-warm">Compact while warm</a>: Fork the warm prefix and keep tool outputs recallable. 64% to 80% cheaper.</li>
-    <li><a href="#layer-4-keep-bulk-out-of-the-prompt">Keep bulk out of the prompt</a>: Spill big outputs to disk, filter loops in code. 50 KiB cap.</li>
+    <li><a href="/post/designing-functions-for-ai/">Compact tool schemas</a>: Fewer, smaller tool definitions (previous post).
+      50% smaller.</li>
+    <li><a href="#layer-1-freeze-the-system-prompt">Freeze the system prompt</a>: Hold the front while warm, send edits as a tail diff.
+      99% warm hits.</li>
+    <li><a href="#layer-2-prune-on-the-cache-clock">Prune on the cache clock</a>: Drop media in batches, replace old text once cold.
+      3 busts vs. 20.</li>
+    <li><a href="#layer-3-compact-while-the-cache-is-still-warm">Compact while warm</a>: Fork the warm prefix and keep tool outputs recallable.
+      64% to 80% cheaper.</li>
+    <li><a href="#layer-4-keep-bulk-out-of-the-prompt">Keep bulk out of the prompt</a>: Spill big outputs to disk, filter loops in code.
+      50 KiB cap.</li>
   </ol>
   <p>Layers 1 through 3 follow one rule: respect the prefix and the cache clock.</p>
 </noscript>
@@ -72,24 +77,32 @@ If one character changes near the start, everything after that character is {{< 
 The gap between those two prices is large.
 On Claude Opus with one-hour caching, writing a token to the cache costs {{< tooltip text="At MindRoom's configured Opus 5.5 list prices, a one-hour cache write costs 2x the base input price and a cache read costs 0.05x. That is a 40 to 1 ratio per token." >}}40 times more than reading it{{< /tooltip >}}.
 
-Here is what that gap looks like in practice.
+<div class="mr-prefix-cache" role="group" aria-label="How a prompt cache matches bytes and counts down">
+<noscript>
+  <p><strong>How a prompt cache matches bytes and counts down</strong></p>
+  <p>A hit needs two things: identical leading bytes from byte 0, and time left on the cache clock.</p>
+  <ol>
+    <li><strong>Warm hit:</strong> The next request arrives with the same leading bytes and 59:45 left on the clock.
+      About 99% is read from cache, only the new tail writes, and the clock resets to 60:00.</li>
+    <li><strong>Edit near front:</strong> The clock is still warm at 59:45, but an edited reply rule in <code>AGENTS.md</code> stops the scan early.
+      Tools stay cached (5.8%, 12,934 tokens), while the rest writes cold (94.2%, 210,982 tokens at 40x).</li>
+    <li><strong>Clock runs out:</strong> The prefix bytes are identical, but after 65 minutes idle the clock reads 00:00 and the cache is gone.
+      Nothing is read from cache, the whole request writes cold at 40x, and a fresh clock starts.</li>
+    <li><strong>Edit at tail:</strong> The leading system prompt stays byte-for-byte frozen while warm, and a short diff goes after the new message.
+      Cache reads stay at 98.6% to 99.0%, the clock resets, and 48 of 48 turns obeyed.</li>
+  </ol>
+  <p>Schematic byte stream with a 1-hour cache clock.
+    Step 2 shows one 15-second production trace (12,934 read, 210,982 written).
+    Step 4 shows the live Opus hold test across 15 edits.</p>
+</noscript>
+</div>
+
+Step 2 in that diagram is a real trace from my logs.
 Two of my requests to Claude went out 15 seconds apart on a one-hour cache.
 They used the same model and the same tools, and the conversation grew from 195 messages to 198.
 The only other change was one reply rule near the top of `AGENTS.md`.
 The second request read 12,934 {{< tooltip text="The small word fragments that language models read, write, and bill by. In English prose, 1,000 tokens is roughly 750 words." >}}tokens{{< /tooltip >}} from cache and wrote 210,982 tokens cold.
 One edited line made me pay for the whole conversation again.
-
-<div class="mr-prefix-cache" role="group" aria-label="A prompt cache matches from the front">
-<noscript>
-  <p><strong>A prompt cache matches from the front</strong></p>
-  <ol>
-    <li><strong>Warm next turn, nothing edited:</strong> About 99% read from cache. Only the new message is written. Tools, system prompt, and history all hit the warm cache.</li>
-    <li><strong>AGENTS.md edited in place:</strong> 5.8% read (12,934 tokens), 94.2% written cold (210,982 tokens at 40x read price). One reply rule changed near the top of AGENTS.md. Tools stayed cached, but all 195 messages behind it were written cold.</li>
-    <li><strong>Prompt held, edit appended as a diff:</strong> 98.6% to 99.0% read from cache, with about 1% for the tail and diff. The leading system prompt stays unchanged while warm. A short diff goes after the new user message. 48/48 turns obeyed.</li>
-  </ol>
-  <p>Step 2 shows the 15-second trace from my logs (12,934 read, 210,982 written), and Step 3 shows the live Opus hold test across 15 edits.</p>
-</noscript>
-</div>
 
 ### The break-even math
 
@@ -106,7 +119,12 @@ Even deleting 10% of a cached prompt from the front takes 351 requests, and dele
 Few warm stretches last that long, so trimming a warm prompt usually loses money.[^break-even]
 The rest of this post follows from that equation: put changes at the end, make them in large batches, or wait until the cache has gone cold anyway.
 
-{{< plot name="cacheBreakEven" caption="Warm requests needed before deleting text from a cached prompt pays back the one-time rewrite of everything behind it, by the share of the cached prompt deleted. At 40 to 1, deleting 1% takes 3,861 requests, deleting 10% takes 351, and deleting half takes 39. Cheaper write-to-read ratios (20 to 1 and 10 to 1) shorten the wait without removing it. Hover for exact values." >}}
+<div class="mr-break-even" role="group" aria-label="Interactive break-even calculator for prompt cache edits">
+<noscript>
+  <p><strong>Break-even calculator.</strong> N = (w / r - 1) × (S / D), where D is deleted tokens and S is the cached suffix behind the edit.</p>
+  <p>At a 40:1 write-to-read ratio, deleting 1% of that suffix takes 3,861 warm requests to break even, 10% takes 351, 50% takes 39, and 80% takes 10 whole requests.</p>
+</noscript>
+</div>
 
 ### Where caches break in practice
 
@@ -147,14 +165,15 @@ Once the cache goes cold, or the diff grows past 8,000 characters, the hold rese
 This is roughly what the model sees at the end of the request after I change one reply rule:
 
 ````text
-MindRoom system prompt update. Your system prompt changed since this conversation
-began. This message replaces every earlier system prompt update in this
-conversation; where it and the system prompt differ, this message is in force.
+MindRoom system prompt update.
+Your system prompt changed since this conversation began.
+This message replaces every earlier system prompt update in this conversation.
+Where it and the system prompt differ, this message is in force.
 Change the system prompt as this diff shows:
 ```diff
  ## Replies
 -Keep answers under three bullets.
-+Include a one-line TL;DR at the end of long answers.
++Include a one-line summary at the end of long answers.
 ```
 ````
 
@@ -221,7 +240,8 @@ Each placeholder carries a handle for [`read_tool_output`](https://github.com/mi
 In the replayed history, a pruned result looks like this:
 
 ```text
-[Earlier tool output omitted from replay (31,420 bytes); call read_tool_output(tool_call_id="call_8a91f", message_id="msg_412") if needed.]
+[Earlier tool output omitted from replay (31,420 bytes).
+Call read_tool_output(tool_call_id="call_8a91f", message_id="msg_412") if needed.]
 ```
 
 ## Layer 3: Compact while the cache is still warm
@@ -277,11 +297,17 @@ Redundant re-fetches dropped 80% (from 10 to 2), and input tokens on the third t
 <noscript>
   <p><strong>How compaction hits the cache, and keeps exact detail</strong></p>
   <ol>
-    <li><strong>Detached summary:</strong> 0% cache reuse, 100% cold input. The transcript is copied into a fresh summary request. Cheap once a cache is already cold, but wasteful while warm, and hidden thinking traces are lost.</li>
-    <li><strong>Warm-cache fork:</strong> 90% to 99.99% read from cache, 64% to 80% cheaper input. Forking the live prefix reuses the warm cache and replayable thinking traces. If the model tries a tool call, MindRoom falls back to a detached summary.</li>
-    <li><strong>Summary plus exact recall:</strong> 8/8 target rows recalled (vs. 4/8), 80% fewer redundant re-fetches. Summaries cite exact tool-call handles, and read_tool_output pulls verbatim archived lines instead of re-running commands.</li>
+    <li><strong>Detached summary:</strong> 0% cache reuse, 100% cold input.
+      The transcript is copied into a fresh summary request.
+      Cheap once a cache is already cold, but wasteful while warm, and hidden thinking traces are lost.</li>
+    <li><strong>Warm-cache fork:</strong> 90% to 99.99% read from cache, 64% to 80% cheaper input.
+      Forking the live prefix reuses the warm cache and replayable thinking traces.
+      If the model tries a tool call, MindRoom falls back to a detached summary.</li>
+    <li><strong>Summary plus exact recall:</strong> 8/8 target rows recalled (vs. 4/8), 80% fewer redundant re-fetches.
+      Summaries cite exact tool-call handles, and read_tool_output pulls verbatim archived lines instead of re-running commands.</li>
   </ol>
-  <p>Warm-fork savings come from 4 model and provider setups. Exact recall comes from an unprompted 4-model A/B evaluation (4 trials and 8 target rows per arm) after mindroom#4720.</p>
+  <p>Warm-fork savings come from 4 model and provider setups.
+    Exact recall comes from an unprompted 4-model A/B evaluation (4 trials and 8 target rows per arm) after mindroom#4720.</p>
 </noscript>
 </div>
 
@@ -347,8 +373,10 @@ The tool descriptions the sandbox shows on request are also 31% shorter, without
 <noscript>
   <p><strong>Keep bulk out before it enters history</strong></p>
   <ol>
-    <li><strong>Direct tool loop:</strong> Raw output joins the history and compounds on every turn. It is paid for on the first write, read again on every later step, and eats context headroom.</li>
-    <li><strong>Spill plus Code Mode:</strong> Results over 50 KiB spill to disk, and Code Mode filters API pages in sandbox memory. Only a short summary and a file path enter the history.</li>
+    <li><strong>Direct tool loop:</strong> Raw output joins the history and compounds on every turn.
+      It is paid for on the first write, read again on every later step, and eats context headroom.</li>
+    <li><strong>Spill plus Code Mode:</strong> Results over 50 KiB spill to disk, and Code Mode filters API pages in sandbox memory.
+      Only a short summary and a file path enter the history.</li>
   </ol>
 </noscript>
 </div>
