@@ -954,7 +954,7 @@ function drawBreakEvenPlot(svg) {
     width = nextWidth;
     narrow = width < 480;
     const height = narrow ? 316 : 340;
-    [left, right, top, bottom] = [54, width - 12, 13, height - (narrow ? 59 : 45)];
+    [left, right, top, bottom] = [54, width - 12, 18, height - (narrow ? 59 : 45)];
     svg.attr("viewBox", `0 0 ${width} ${height}`).attr("height", height);
     x.range([left, right]);
     y.range([bottom, top]);
@@ -1024,7 +1024,7 @@ function drawBreakEvenPlot(svg) {
       .attr("x", 0).attr("y", 0).attr("text-anchor", "start").attr("textLength", null);
     const label = callout.node().getBBox();
     const pad = 4;
-    const gap = 9;
+    const gap = 7;
     const labelWidth = Math.min(label.width, Math.max(1, right - left - 2 * pad));
     callout.attr("textLength", labelWidth < label.width ? labelWidth : null).attr("lengthAdjust", "spacingAndGlyphs");
     const startsRight = px + gap + labelWidth <= right - pad;
@@ -1035,10 +1035,11 @@ function drawBreakEvenPlot(svg) {
     const bandTop = bandText.y - pad - label.height;
     const bandBottom = bandText.y + bandText.height + pad;
     const candidates = [py - gap - label.height, py + gap, bandTop, bandBottom];
-    const labelTop = candidates.find((t) => t >= top + pad && t + label.height <= bottom - pad && (
+    // The callout can use the top margin as long as its halo stays inside the SVG.
+    const labelTop = candidates.find((t) => t >= pad && t + label.height <= bottom - pad && (
       labelLeft > bandText.x + bandText.width + pad || labelLeft + labelWidth < bandText.x - pad ||
       t >= bandBottom || t <= bandTop
-    )) ?? clamp(candidates[0], top + pad, bottom - pad - label.height);
+    )) ?? clamp(candidates[0], pad, bottom - pad - label.height);
     callout.attr("text-anchor", endsLeft ? "end" : "start")
       .attr("x", labelLeft + (endsLeft ? labelWidth : 0)).attr("y", labelTop - label.y);
   };
