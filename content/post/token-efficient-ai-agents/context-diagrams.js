@@ -8,48 +8,41 @@ const LAYERS = [
   ["Keep bulk out of the prompt", "Spill big outputs to disk, filter loops in code", "50 KiB cap", "#layer-4-keep-bulk-out-of-the-prompt", "low"],
 ];
 
-// Stream widths are schematic. The separate meter uses the actual cache share.
+// Stream widths are schematic; the counts report token shares.
 const BOUNDARIES = [0, 140, 430, 770, 1000];
-const [, system, , tail, end] = BOUNDARIES;
-const EDIT = system + 40;
-const DIFF = (tail + end) / 2;
-const GAP = 6;
-const bytePercent = (byte) => 100 * byte / end;
+const [, , , tail, end] = BOUNDARIES;
+const EDIT = 180;
+const DIFF = 895;
+const bytePercent = (byte) => `${100 * byte / end}%`;
 
 const PREFIX_STEPS = [
   {
     button: "1. Warm hit",
-    title: "Warm hit, bytes match before the clock runs out",
-    caption: "The next request arrives 15 seconds later with identical leading bytes. Matching sweeps from byte 0 to the tail, only the new message writes, and the clock resets.",
-    read: "~99% read from cache", written: "~1% new tail", hit: 99, mode: "warm",
-    clockTime: "59:45", clockStatus: "Warm, resets to 60:00", clockFrac: 0.96, clockState: "warm",
-    markerText: "Matched to tail", markerPos: bytePercent(tail),
+    caption: "The next request arrives 15 seconds later with an identical prefix. Only the new tail writes, and the clock resets.",
+    read: "~99% read from cache", written: "~1% new tail",
+    clockStatus: "Resets to 60:00",
+    markerText: "Matched to tail", stop: tail,
   },
   {
     button: "2. Edit near front",
-    title: "One line changed near the front while the clock is still warm",
-    caption: "59 minutes are left on the clock, but one edited reply rule in AGENTS.md stops the scan early. Tools stay cached while all 195 messages behind it write cold.",
-    read: "5.8% read (12,934 tokens)", written: "94.2% written cold (210,982 tokens at 40x)",
-    hit: 100 * 12934 / (12934 + 210982), cold: true, mode: "edit",
-    clockTime: "59:45", clockStatus: "Clock warm, byte broke", clockFrac: 0.96, clockState: "warn",
-    markerText: "1st changed byte", markerPos: bytePercent(EDIT),
+    caption: "An AGENTS.md edit stops the scan while the clock is warm. Only the bytes before the edit are read from cache.",
+    read: "5.8% read (12,934 tokens)", written: "94.2% written cold (210,982 tokens)", cold: true,
+    clockStatus: "Still warm, byte broke",
+    markerText: "1st changed byte", stop: EDIT,
   },
   {
     button: "3. Clock runs out",
-    title: "Identical bytes, but the cache clock ran out",
-    caption: "Not a single byte changed, yet 65 minutes passed and the provider evicted the prefix. Matching stops at byte 0, the whole request writes cold, and a fresh clock starts.",
-    read: "0% read from cache", written: "100% written cold (40x)", hit: 0, cold: true, mode: "expired",
-    clockTime: "00:00", clockStatus: "65m idle, expired", clockFrac: 0, clockState: "expired",
-    markerText: "Expired at byte 0", markerPos: 0,
+    caption: "After 65 minutes idle, the cache evicts the prefix even though its bytes still match. The entire request writes cold and starts a fresh clock.",
+    read: "0% read from cache", written: "100% written cold (40x)", cold: true, expired: true,
+    clockStatus: "65m idle, expired",
+    markerText: "Expired at byte 0", stop: 0,
   },
   {
     button: "4. Edit at tail",
-    title: "Hold the front, append the edit at the tail",
-    caption: "The leading system prompt stays byte-for-byte frozen while warm. The edit rides after the new user message as a short diff, the clock resets, and 48 of 48 turns obeyed.",
-    read: "98.6% to 99.0% read from cache", written: "~1% tail + diff",
-    hit: (98.6 + 99.0) / 2, diff: true, mode: "diff",
-    clockTime: "59:45", clockStatus: "Warm, resets to 60:00", clockFrac: 0.96, clockState: "warm",
-    markerText: "Matched to tail", markerPos: bytePercent(tail),
+    caption: "The system prompt stays identical, and the edit goes after the new message. The clock resets, and all 48 turns follow the edit.",
+    read: "98.6% to 99.0% read from cache", written: "~1% tail + diff", diff: true,
+    clockStatus: "Resets to 60:00",
+    markerText: "Matched to tail", stop: tail,
   },
 ];
 
@@ -210,163 +203,110 @@ const css = `
     background: var(--bg);
   }
   .mrd-prefix {
+    --mrd-stop-color: var(--mrd-read);
     display: grid;
     grid-template-areas: "stream clock";
-    grid-template-columns: minmax(0, 1fr) 148px;
-    gap: var(--space-sm);
+    grid-template-columns: minmax(0, 1fr) 136px;
+    gap: 24px;
   }
-  .mrd-prefix-stream { grid-area: stream; --mrd-stop: var(--mrd-read); }
-  .mrd-prefix:is([data-mode="edit"], [data-mode="expired"]) .mrd-prefix-stream { --mrd-stop: var(--mrd-cold); }
-  .mrd-stream-labels {
-    display: grid;
-    align-items: end;
-    margin-block-end: var(--space-xs);
-    color: var(--text-2);
-    text-align: center;
-    font-size: var(--fs-2xs);
-    line-height: 1.15;
-    font-weight: 600;
+  .mrd-prefix[data-cold] { --mrd-stop-color: var(--mrd-cold); }
+  .mrd-prefix-stream { grid-area: stream; }
+  .mrd-prefix svg { display: block; fill: none; }
+  .mrd-prefix-eyebrow { color: var(--muted); font: 500 11px/14px var(--body); }
+  .mrd-prefix-previous { margin-block-end: 4px; }
+  .mrd-prefix-evicted { margin-inline-start: 6px; color: var(--mrd-cold); }
+  .mrd-prefix-bars { position: relative; }
+  .mrd-prefix-cached, .mrd-prefix-request { width: 100%; }
+  .mrd-prefix-expiry {
+    stroke: var(--bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font: 500 10px var(--body);
   }
-  .mrd-stream-labels span { min-width: 0; }
-  .mrd-prefix-stream svg { display: block; width: 100%; }
-  .mrd-cached { height: 18px; }
-  .mrd-card .mrd-cached rect {
-    fill: var(--mrd-read);
-    fill-opacity: .34;
-    stroke: var(--mrd-read);
-    vector-effect: non-scaling-stroke;
-    transition: fill .3s, stroke .3s;
+  .mrd-prefix-next {
+    position: relative;
+    z-index: 1;
+    width: max-content;
+    margin-inline-start: auto;
+    background: var(--bg);
+    font-size: 10px;
   }
-  .mrd-card [data-mode="expired"] .mrd-cached rect {
-    fill: transparent;
-    stroke: var(--mrd-neutral);
-    stroke-dasharray: 4 3;
-  }
-  .mrd-evicted { margin-inline-start: var(--space-xs); }
-  .mrd-byte-compare { position: relative; height: 18px; }
-  .mrd-match-bridge {
+  .mrd-prefix-request { clip-path: inset(0 calc(100% - var(--mrd-sweep)) 0 0); }
+  .mrd-prefix-label { font: 600 clamp(10px, 3.8cqi, 13px) var(--body); }
+  .mrd-prefix-scan, .mrd-prefix-caption::before {
     position: absolute;
-    inset: 2px auto 2px 0;
-    width: var(--mrd-scan);
-    border-block: 1px dashed var(--mrd-read);
-    background: repeating-linear-gradient(90deg, transparent 0 5px,
-      color-mix(in srgb, var(--mrd-read) 36%, transparent) 5px 6px);
-    overflow: hidden;
+    inset-inline-start: clamp(0px, calc(var(--mrd-position) - .5px), calc(100% - 1px));
+    width: 1px;
+    background: var(--mrd-stop-color);
+    pointer-events: none;
   }
-  .mrd-match-bridge::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 2px;
-    background: var(--mrd-read);
+  .mrd-prefix-scan {
+    inset-block: 0;
+    inset-inline-start: clamp(0px, calc(min(var(--mrd-sweep), var(--mrd-position)) - .5px), calc(100% - 1px));
   }
-  [data-mode="expired"] .mrd-match-bridge { visibility: hidden; }
-  .mrd-expiry { display: block; text-align: center; color: var(--muted); font-size: var(--fs-2xs); }
-  .mrd-mismatch {
+  .mrd-prefix-mismatch {
     position: absolute;
-    inset-inline-start: var(--mrd-position);
+    inset: 16px auto auto var(--mrd-position);
     transform: translateX(-50%);
-    padding-inline: var(--space-3xs);
-    border-radius: var(--r-sm);
+    padding-inline: 2px;
     background: var(--bg);
     color: var(--mrd-cold);
-    font: 700 var(--fs-xs)/18px var(--mono);
+    font: 700 10px/14px var(--mono);
   }
-  .mrd-stream { position: relative; padding-top: 25px; }
-  .mrd-stream svg { height: 24px; overflow: hidden; border-radius: 4px; }
-  .mrd-stream rect, .mrd-meter rect, .mrd-bar rect { fill: currentColor; }
-  .mrd-unmatched { color: var(--line); }
-  [data-mode="edit"] .mrd-unmatched, [data-mode="expired"] .mrd-unmatched { color: var(--mrd-cold); }
-  .mrd-stream .mrd-matched {
-    position: absolute;
-    inset: auto 0 0;
-    clip-path: inset(0 calc(100% - var(--mrd-scan)) 0 0);
+  .mrd-prefix-caption {
+    position: relative;
+    height: 20px;
+    color: var(--mrd-stop-color);
+    font: 500 11px/15px var(--mono);
   }
-  .mrd-stream::after {
-    content: "";
+  .mrd-prefix-caption::before { content: ""; top: 0; height: 3px; opacity: .65; }
+  .mrd-prefix-caption span {
     position: absolute;
-    inset-block: 22px 0;
-    inset-inline-start: var(--mrd-scan);
-    border-inline-start: 1px solid var(--bg);
-    border-inline-end: 2px solid var(--mrd-stop);
-  }
-  .mrd-marker {
-    position: absolute;
-    inset-block-start: 0;
+    top: 5px;
     inset-inline-start: var(--mrd-position);
-    /* Anchor at the same fraction of the pill, so neither edge can leave the stream. */
+    /* Keep the caption inside the bar at either edge. */
     transform: translateX(calc(-1 * var(--mrd-position)));
-    width: max-content;
-    max-width: 100%;
-    padding: 1px var(--space-2xs);
-    border: 1px solid currentColor;
-    border-radius: var(--r-sm);
-    background: var(--bg);
-    color: var(--mrd-stop);
-    font: 500 var(--fs-2xs)/1.4 var(--mono);
+    white-space: nowrap;
   }
-  .mrd-stream-ends {
-    display: flex;
-    justify-content: space-between;
-    margin-block-start: var(--space-3xs);
-    color: var(--muted);
-    font: var(--fs-2xs)/1.4 var(--mono);
-  }
-  .mrd-tail { display: flex; width: var(--mrd-tail-width); text-align: center; }
-  .mrd-tail span { flex: 1; }
-  .mrd-meter { display: block; width: 100%; height: 7px; margin-block: var(--space-sm) var(--space-xs); border-radius: 999px; overflow: hidden; }
-
-  .mrd-clock {
-    --mrd-clock-tone: var(--mrd-read);
+  .mrd-prefix-clock {
     grid-area: clock;
     display: grid;
-    grid-template-areas: "label" "dial" "details";
+    grid-template-areas: "label" "dial" "status";
     align-content: center;
     justify-items: center;
-    gap: var(--space-3xs) var(--space-xs);
-    padding-inline-start: var(--space-sm);
-    border-inline-start: 1px solid var(--line);
+    gap: 4px 8px;
     text-align: center;
   }
-  .mrd-clock:is([data-state="warn"], [data-state="expired"]) { --mrd-clock-tone: var(--mrd-cold); }
-  .mrd-clock-label { grid-area: label; display: flex; align-items: center; gap: var(--space-3xs); }
-  .mrd-clock-label .mrd-pill { white-space: nowrap; }
-  .mrd-card .mrd-clock-dial { grid-area: dial; width: 86px; fill: none; }
-  .mrd-clock-ticks { stroke: var(--mrd-neutral); }
-  .mrd-clock-track { stroke: var(--line); transition: stroke .65s; }
-  [data-state="expired"] .mrd-clock-track { stroke: color-mix(in srgb, var(--mrd-cold) 35%, var(--line)); }
-  .mrd-clock-arc { stroke: var(--mrd-read); transition: stroke-dashoffset .65s ease-in-out; }
-  .mrd-clock-hand {
-    stroke: var(--text-2);
-    transform-origin: 48px 48px;
-    transition: transform .65s ease-in-out;
-  }
-  .mrd-clock-pin { fill: var(--text-2); }
-  .mrd-clock-details { grid-area: details; }
-  .mrd-clock-time { display: block; color: var(--text); font: 700 var(--fs-md)/1.2 var(--mono); }
-  .mrd-clock-status {
-    display: inline-block;
-    margin-block-start: var(--space-3xs);
-    padding: 2px var(--space-3xs);
-    border-radius: var(--r-sm);
-    background: color-mix(in srgb, var(--mrd-clock-tone) 9%, var(--bg));
-    color: var(--mrd-clock-tone);
+  .mrd-prefix-clock-label { grid-area: label; }
+  .mrd-prefix-dial { grid-area: dial; width: 82px; }
+  .mrd-prefix-track { stroke: var(--line); transition: stroke .65s; }
+  .mrd-prefix-arc { stroke: var(--mrd-read); transition: stroke-dashoffset .65s ease-in-out, opacity .65s; }
+  .mrd-prefix-time { font: 600 18px var(--mono); font-variant-numeric: tabular-nums; }
+  .mrd-prefix[data-expired] .mrd-prefix-track { stroke: color-mix(in srgb, var(--mrd-cold) 35%, var(--line)); }
+  .mrd-prefix[data-expired] .mrd-prefix-arc { opacity: 0; }
+  .mrd-prefix-status {
+    grid-area: status;
+    color: var(--mrd-stop-color);
     font: 500 var(--fs-2xs)/1.25 var(--body);
   }
+  .mrd-prefix + .mrd-results { margin-block-start: var(--space-sm); padding-block-start: var(--space-sm); border-block-start: 1px solid var(--line); }
   @container (width < 520px) {
-    .mrd-prefix { grid-template-areas: "clock" "stream"; grid-template-columns: minmax(0, 1fr); }
-    .mrd-clock {
-      grid-template-areas: "dial label" "dial details";
+    .mrd-prefix { grid-template-areas: "clock" "stream"; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .mrd-prefix-clock {
+      grid-template-areas: "dial label" "dial status";
       grid-template-columns: 54px minmax(0, 1fr);
       align-items: center;
       justify-items: start;
-      padding: 0 0 var(--space-xs);
-      border-inline-start: 0;
-      border-block-end: 1px solid var(--line);
       text-align: start;
     }
-    .mrd-card .mrd-clock-dial { width: 54px; }
+    .mrd-prefix-dial { width: 54px; }
+    .mrd-prefix-clock-label { align-self: end; }
+    .mrd-prefix-status { align-self: start; }
+    .mrd-prefix-next { margin-inline: auto; }
   }
+  .mrd-meter rect, .mrd-bar rect { fill: currentColor; }
+  .mrd-meter { display: block; width: 100%; height: 7px; margin-block: var(--space-sm) var(--space-xs); border-radius: 999px; overflow: hidden; }
   .mrd-results { display: grid; grid-template-columns: minmax(0, 1fr); }
   .mrd-result { grid-area: 1 / 1; visibility: hidden; }
   .mrd-result.is-current { visibility: visible; }
@@ -573,98 +513,83 @@ function keyHtml(items, classes = "") {
   return `<div class="mrd-legend ${classes}">${items.map(([tone, label]) => `<span class="mrd-key mrd-${tone}">${label}</span>`).join("")}</div>`;
 }
 
-function drawCacheClock(clock) {
-  const ticks = Array.from({ length: 12 }, (_, i) =>
-    `<line x1="48" x2="48" y1="17" y2="${i % 3 === 0 ? 23 : 21}" fill="none" transform="rotate(${30 * i} 48 48)"/>`
-  ).join("");
-  clock.html(`
-    <div class="mrd-clock-label"><strong class="mrd-panel-label">Cache clock</strong><span class="mrd-pill">1h TTL</span></div>
-    <svg class="mrd-clock-dial" viewBox="0 0 96 96" fill="none" aria-hidden="true">
-      <circle class="mrd-clock-track" cx="48" cy="48" r="38" fill="none" stroke-width="7"/>
-      <circle class="mrd-clock-arc" cx="48" cy="48" r="38" fill="none" stroke-width="7"
-        pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 48 48)"/>
-      <g class="mrd-clock-ticks" stroke-width="1.4" stroke-linecap="round">${ticks}</g>
-      <line class="mrd-clock-hand" x1="48" y1="53" x2="48" y2="25" fill="none" stroke-width="2.3" stroke-linecap="round"/>
-      <circle class="mrd-clock-pin" cx="48" cy="48" r="3"/>
-    </svg>
-    <div class="mrd-clock-details"><span class="mrd-clock-time"></span><span class="mrd-clock-status"></span></div>
-  `);
-  const arc = clock.select(".mrd-clock-arc");
-  const hand = clock.select(".mrd-clock-hand");
-  const time = clock.select(".mrd-clock-time");
-  const status = clock.select(".mrd-clock-status");
-  return (step) => {
-    const elapsed = 1 - step.clockFrac;
-    clock.attr("data-state", step.clockState);
-    arc.style("stroke-dashoffset", 100 * elapsed);
-    hand.style("transform", `rotate(${360 * elapsed}deg)`);
-    time.text(step.clockTime);
-    status.text(step.clockStatus);
-  };
-}
-
-function drawPrefix(chart) {
+function drawPrefix(chart, index) {
+  const clip = `mrd-prefix-round-${index}`;
   chart.html(`
     <div class="mrd-prefix">
-      <div class="mrd-clock"></div>
+      <div class="mrd-prefix-clock">
+        <span class="mrd-prefix-eyebrow mrd-prefix-clock-label">1h cache clock</span>
+        <svg class="mrd-prefix-dial" viewBox="0 0 92 92" fill="none" role="img">
+          <circle class="mrd-prefix-track" cx="46" cy="46" r="38" fill="none" stroke-width="5.5"/>
+          <circle class="mrd-prefix-arc" cx="46" cy="46" r="38" fill="none" stroke-width="5.5"
+            pathLength="100" stroke-dasharray="100 100" stroke-linecap="round" transform="rotate(-90 46 46)"/>
+          <text class="mrd-prefix-time" x="46" y="46" text-anchor="middle" dominant-baseline="central" fill="var(--text)"></text>
+        </svg>
+        <span class="mrd-prefix-status"></span>
+      </div>
       <div class="mrd-prefix-stream" aria-hidden="true">
-        <div class="mrd-stream-labels"></div>
-        <div class="mrd-panel-label">Cached prefix (previous request)<span class="mrd-evicted mrd-cold" hidden>evicted</span></div>
-        <svg class="mrd-cached" viewBox="0 0 ${end} 18" preserveAspectRatio="none" fill="none"></svg>
-        <div class="mrd-byte-compare">
-          <div class="mrd-match-bridge"></div>
-          <span class="mrd-mismatch" hidden>!=</span>
-          <span class="mrd-expiry" hidden>Same bytes, nothing left in cache</span>
+        <div class="mrd-prefix-eyebrow mrd-prefix-previous">Previous request<span class="mrd-prefix-alive"> (cached)</span><span class="mrd-prefix-evicted" hidden>evicted</span></div>
+        <div class="mrd-prefix-bars">
+          <svg class="mrd-prefix-cached" height="16" fill="none">
+            <g></g>
+            <text class="mrd-prefix-expiry" x="${bytePercent(tail / 2)}" y="8" text-anchor="middle" dominant-baseline="central" fill="var(--muted)" visibility="hidden">evicted from cache</text>
+          </svg>
+          <div class="mrd-prefix-eyebrow mrd-prefix-next">Next request</div>
+          <svg class="mrd-prefix-request" height="36" fill="none">
+            <defs><clipPath id="${clip}"><rect width="100%" height="36" rx="6" fill="white"/></clipPath></defs>
+            <g clip-path="url(#${clip})"><g></g><g></g></g>
+          </svg>
+          <div class="mrd-prefix-scan"></div>
+          <span class="mrd-prefix-mismatch" hidden>!=</span>
         </div>
-        <div class="mrd-panel-label">Next request</div>
-        <div class="mrd-stream">
-          <span class="mrd-marker"></span>
-          <svg class="mrd-request" viewBox="0 0 ${end} 24" preserveAspectRatio="none" fill="none"></svg>
-          <svg class="mrd-matched" viewBox="0 0 ${end} 24" preserveAspectRatio="none" fill="none"></svg>
-        </div>
-        <div class="mrd-stream-ends"><span>byte 0</span><span class="mrd-tail"><span>New</span><span class="mrd-diff-label" hidden>Diff</span></span></div>
-        <svg class="mrd-meter" viewBox="0 0 100 7" preserveAspectRatio="none" fill="none"></svg>
+        <div class="mrd-prefix-caption"><span></span></div>
       </div>
     </div>
   `);
   const layout = chart.select(".mrd-prefix");
-  const scan = layout.select(".mrd-prefix-stream");
-  const updateClock = drawCacheClock(layout.select(".mrd-clock"));
-  scan.select(".mrd-tail").style("--mrd-tail-width", `${bytePercent(end - tail)}%`);
   const bounds = d3.pairs(BOUNDARIES);
-  scan.select(".mrd-stream-labels").style("grid-template-columns", bounds.map(([a, b]) => `minmax(0, ${b - a}fr)`).join(" "))
-    .selectAll("span").data(["Tools", "System prompt", "Conversation", "Tail"]).join("span").text((d) => d);
-  const strips = bounds.map(([a, b]) => [a, b === end ? b : b - GAP]);
-  const cached = strips.slice(0, -1);
-  function drawStrips(svg, data, tone, height, y = 0) {
-    return svg.append("g").selectAll("rect").data(data).join("rect")
-      .attr("class", tone).attr("x", ([a]) => a).attr("y", y).attr("width", ([a, b]) => b - a).attr("height", height);
-  }
-  drawStrips(scan.select(".mrd-cached"), cached, null, 16, 1);
-  drawStrips(scan.select(".mrd-matched"), cached, "mrd-read", 24);
-  const request = scan.select(".mrd-request");
-  drawStrips(request, strips, "mrd-unmatched", 24);
-  const freshTail = drawStrips(request, [[tail, end]], "mrd-new", 24);
-  const diff = drawStrips(request, [[DIFF, end]], "mrd-new", 24).attr("opacity", 0.7);
-  const meter = scan.select(".mrd-meter");
-  const writtenShare = meter.append("rect").attr("height", 7).attr("width", 100);
-  const hitShare = meter.append("rect").attr("class", "mrd-read").attr("height", 7);
+  const labels = ["Tools", "System", "Conversation", "New"];
+  const cached = layout.select(".mrd-prefix-cached g").selectAll("rect").data(bounds.slice(0, -1)).join("rect")
+    .style("x", ([a]) => `calc(${bytePercent(a)} + .5px)`)
+    .style("width", ([a, b]) => `calc(${bytePercent(b - a)} - 2px)`)
+    .attr("height", 15).attr("y", 0.5).attr("fill-opacity", 0.25);
+  const request = layout.select(".mrd-prefix-request > g");
+  const fills = request.select("g:first-child");
+  const text = request.select("g:last-child");
 
   return (step, change) => {
-    const position = `${step.markerPos}%`;
-    const expired = step.mode === "expired";
-    layout.attr("data-mode", step.mode).style("--mrd-position", position);
-    scan.select(".mrd-marker").text(step.markerText);
-    scan.select(".mrd-mismatch").property("hidden", step.mode !== "edit");
-    scan.selectAll(".mrd-evicted, .mrd-expiry").property("hidden", !expired);
-    scan.select(".mrd-diff-label").property("hidden", !step.diff);
-    // Clip the green blocks and grow the bridge from one cursor so both rows scan in sync.
-    change(scan.interrupt().style("--mrd-scan", "0%")).style("--mrd-scan", position);
-    freshTail.attr("visibility", step.cold ? "hidden" : null).attr("width", (step.diff ? DIFF - GAP : end) - tail);
-    diff.attr("visibility", step.diff ? null : "hidden");
-    writtenShare.attr("class", step.cold ? "mrd-cold" : "mrd-new");
-    change(hitShare).attr("width", step.hit);
-    updateClock(step);
+    const { stop, cold, expired } = step;
+    const time = expired ? "00:00" : "59:45";
+    layout.attr("data-cold", cold ? "" : null).attr("data-expired", expired ? "" : null)
+      .style("--mrd-position", bytePercent(stop));
+    layout.select(".mrd-prefix-dial").attr("aria-label", `${time} remaining`);
+    layout.select(".mrd-prefix-arc").style("stroke-dashoffset", expired ? 100 : 4);
+    layout.select(".mrd-prefix-time").attr("fill", expired ? "var(--mrd-cold)" : "var(--text)").text(time);
+    layout.select(".mrd-prefix-status").text(step.clockStatus);
+    layout.select(".mrd-prefix-alive").property("hidden", !!expired);
+    layout.select(".mrd-prefix-evicted").property("hidden", !expired);
+    layout.select(".mrd-prefix-expiry").attr("visibility", expired ? null : "hidden");
+    layout.select(".mrd-prefix-mismatch").property("hidden", stop !== EDIT);
+    layout.select(".mrd-prefix-caption span").text(step.markerText);
+    cached.attr("fill", expired ? "none" : "var(--mrd-read)")
+      .attr("stroke", expired ? "var(--muted)" : "var(--mrd-read)")
+      .attr("stroke-opacity", expired ? 0.55 : null)
+      .attr("stroke-dasharray", expired ? "4 3" : null);
+
+    const segments = bounds.flatMap(([a, b], i) => {
+      if (a < stop && stop < b) return [[a, stop, "read"], [stop, b, "cold", labels[i]]];
+      if (a === tail && step.diff) return [[a, DIFF, "new", "New"], [DIFF, b, "new", "Diff"]];
+      return [[a, b, b <= stop ? "read" : cold ? "cold" : "new", labels[i]]];
+    });
+    fills.selectAll("rect").data(segments).join("rect")
+      .attr("x", ([a]) => bytePercent(a))
+      .style("width", ([a, b]) => b === end ? bytePercent(b - a) : `calc(${bytePercent(b - a)} - 1px)`)
+      .attr("height", 36).attr("fill", ([, , tone]) => `var(--mrd-${tone})`);
+    text.selectAll("text").data(segments.filter(([, , , label]) => label)).join("text")
+      .attr("class", "mrd-prefix-label").attr("fill", "light-dark(#fff, #141413)")
+      .attr("x", ([a, b]) => bytePercent((a + b) / 2)).attr("y", 18)
+      .attr("text-anchor", "middle").attr("dominant-baseline", "central").text(([, , , label]) => label);
+    change(layout.interrupt().style("--mrd-sweep", "0%")).style("--mrd-sweep", "100%");
   };
 }
 
@@ -697,7 +622,7 @@ function mountPlayback(root, { title, subtitle, legend, note, steps, interval, d
   counts.append("span").attr("class", "mrd-read").text((d) => d.read);
   counts.append("span").attr("class", (d) => d.cold ? "mrd-cold" : "mrd-new").text((d) => d.written);
   const detail = panels.append("div");
-  detail.append("strong").attr("class", "mrd-result-title").text((d) => d.title ?? d.button);
+  if (scene) detail.append("strong").attr("class", "mrd-result-title").text((d) => d.title ?? d.button);
   detail.append("p").text((d) => d.caption);
 
   let index = 0;
@@ -767,15 +692,15 @@ function mountPlayback(root, { title, subtitle, legend, note, steps, interval, d
   setPlaying(playing);
 }
 
-function mountPrefix(root) {
+function mountPrefix(root, index) {
   mountPlayback(root, {
     title: "How a prompt cache matches bytes and counts down",
-    subtitle: "A hit needs two things: identical leading bytes from byte 0, and time left on the cache clock",
-    legend: [["read", "Read from cache (1x)"], ["cold", "Written cold (40x)"], ["new", "New tail"]],
-    note: "Schematic byte stream with a 1-hour cache clock. Step 2 shows one 15-second production trace (12,934 read, 210,982 written). Step 4 shows the live Opus hold test across 15 edits.",
+    subtitle: "A hit needs identical leading bytes from byte 0 and time left on the clock",
+    legend: [["read", "Read (1x)"], ["cold", "Cold write (40x)"], ["new", "New tail"]],
+    note: "Schematic byte stream with a 1h cache clock. Step 2: one 15s trace (12,934 read, 210,982 cold). Step 4: live Opus hold test (15 edits).",
     steps: PREFIX_STEPS,
     interval: 4400,
-    draw: drawPrefix,
+    draw: (chart) => drawPrefix(chart, index),
   });
 }
 
