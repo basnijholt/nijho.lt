@@ -1,13 +1,5 @@
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 
-const LAYERS = [
-  ["Compact tool schemas", "Fewer, smaller tool definitions (previous post)", "50% smaller", "/post/designing-functions-for-ai/", "foundation"],
-  ["Freeze the system prompt", "Hold the prefix while warm, send edits as a tail diff", "99% warm hits", "#layer-1-freeze-the-system-prompt", "high"],
-  ["Prune on the cache clock", "Drop media in batches, replace old text once cold", "3 busts vs. 20", "#layer-2-prune-on-the-cache-clock", "mid-high"],
-  ["Compact while warm", "Fork the warm prefix and keep tool outputs recallable", "64% to 80% cheaper", "#layer-3-compact-while-the-cache-is-still-warm", "mid-low"],
-  ["Keep bulk out of the prompt", "Spill big outputs to disk, filter loops in code", "50 KiB cap", "#layer-4-keep-bulk-out-of-the-prompt", "low"],
-];
-
 // Stream widths are schematic; the counts report token shares.
 const BOUNDARIES = [0, 140, 430, 770, 1000];
 const [, , , tail, end] = BOUNDARIES;
@@ -49,7 +41,6 @@ const PREFIX_STEPS = [
 const ICONS = {
   up: "M8 13V3m-4 4 4-4 4 4",
   down: "M8 3v10m-4-4 4 4 4-4",
-  arrow: "M3 8h10m-4-4 4 4-4 4",
   pause: "M5.5 3.5v9m5-9v9",
   play: "M5 3.5 12 8l-7 4.5z",
   replay: "M3 7a5 5 0 1 1 1 4m-1-8v4h4",
@@ -91,75 +82,7 @@ const css = `
     border-block-start: 1px solid var(--line);
   }
   .mrd-card .mrd-icon { display: block; flex: none; width: 1em; height: 1em; fill: none; }
-  .mrd-card :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  .mrd-layers {
-    --mrd-node: 28px;
-    --mrd-gutter: var(--space-sm);
-    position: relative;
-    display: grid;
-    gap: var(--space-xs);
-    margin-block-start: var(--space-md);
-  }
-  .mrd-layer-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: var(--mrd-node) minmax(0, 1fr);
-    gap: var(--mrd-gutter);
-    align-items: center;
-    --mrd-tone: var(--mrd-read);
-  }
-  .mrd-layer-row[data-tone="foundation"] { --mrd-tone: var(--mrd-neutral); }
-  .mrd-layer-row:is([data-tone="mid-high"], [data-tone="low"]) { --mrd-tone: var(--mrd-new); }
-  .mrd-layer-row::before {
-    content: "";
-    position: absolute;
-    inset-block: calc(-1 * var(--space-xs)) 0;
-    inset-inline-start: calc((var(--mrd-node) - 2px) / 2);
-    width: 2px;
-    background: var(--line);
-    pointer-events: none;
-  }
-  .mrd-layer-row:first-child::before { inset-block-start: 50%; }
-  .mrd-layer-row:last-child::before { inset-block-end: 50%; }
-  .mrd-node { position: relative; width: var(--mrd-node); height: var(--mrd-node); }
-  .mrd-node circle { fill: var(--bg); stroke: var(--mrd-tone); stroke-width: 1.5px; }
-  [data-tone="foundation"] .mrd-node circle { stroke-dasharray: 3 2; }
-  .mrd-node text { fill: var(--mrd-tone); font: 600 13px var(--mono); }
-  .mrd-card a.mrd-layer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 1em;
-    align-items: center;
-    gap: var(--space-xs);
-    min-width: 0;
-    padding: var(--space-xs) var(--space-sm);
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    background: var(--bg);
-    color: var(--text);
-    text-decoration: none;
-    transition: border-color .15s, background-color .15s;
-  }
-  [data-tone="foundation"] a.mrd-layer { border: 1px dashed var(--mrd-neutral); }
-  .mrd-card a.mrd-layer:is(:hover, :focus-visible) { border-color: var(--mrd-tone); background: var(--surface-2); }
-  .mrd-layer-name { display: block; font: 700 var(--fs-md)/1.2 var(--display); }
-  .mrd-layer-rule { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--fs-xs); }
-  .mrd-proof {
-    justify-self: start;
-    padding: 2px var(--space-xs);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-2);
-    font: 500 var(--fs-2xs)/1.5 var(--mono);
-  }
-  .mrd-layer .mrd-icon { justify-self: end; color: var(--muted); transition: transform .15s; }
-  .mrd-layer:is(:hover, :focus-visible) .mrd-icon { color: var(--mrd-tone); transform: translateX(2px); }
-  @container (width < 470px) {
-    .mrd-layers { --mrd-gutter: var(--space-xs); }
-    .mrd-card a.mrd-layer { grid-template-columns: minmax(0, 1fr) 1em; }
-    .mrd-layer .mrd-icon { grid-area: 1 / 2; }
-    .mrd-proof { grid-row: 2; }
-  }
+  .mrd-card button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .mrd-toolbar, .mrd-steps, .mrd-controls, .mrd-legend, .mrd-counts {
     display: flex;
@@ -524,26 +447,6 @@ const css = `
 
 function cardHeader(title, subtitle) {
   return `<strong class="mrd-title">${title}</strong><p class="mrd-subtitle">${subtitle}</p>`;
-}
-
-function mountLayers(root) {
-  root.html(`
-    ${cardHeader("Four layers of context management", "Four runtime decisions on top of compact tool schemas")}
-    <div class="mrd-layers"></div>
-    <p class="mrd-note">Click any layer to jump straight to it. Layers 1 through 3 follow one rule: respect the prefix and the cache clock.</p>
-  `);
-  const rows = root.select(".mrd-layers").selectAll("div").data(LAYERS).join("div")
-    .attr("class", "mrd-layer-row").attr("data-tone", (d) => d[4]);
-  const nodes = rows.append("svg").attr("class", "mrd-node").attr("viewBox", "0 0 28 28").attr("aria-hidden", "true");
-  nodes.append("circle").attr("cx", 14).attr("cy", 14).attr("r", 12.5);
-  nodes.append("text").attr("x", 14).attr("y", 14).attr("text-anchor", "middle")
-    .attr("dominant-baseline", "central").text((_, i) => i);
-  const links = rows.append("a").attr("class", "mrd-layer").attr("href", (d) => d[3])
-    .html(`<span><span class="mrd-layer-name"></span><span class="mrd-layer-rule"></span></span><span class="mrd-proof"></span>${icon("arrow")}`);
-  links.insert("span", ":first-child").attr("class", "sr-only").text((_, i) => `Layer ${i}: `);
-  links.select(".mrd-layer-name").text((d) => d[0]);
-  links.select(".mrd-layer-rule").text((d) => d[1]);
-  links.select(".mrd-proof").text((d) => d[2]);
 }
 
 function keyHtml(items, classes = "") {
@@ -1222,7 +1125,6 @@ function mountBreakEven(root, index) {
 }
 
 const widgets = {
-  ".mr-context-layers": mountLayers,
   ".mr-prefix-cache": mountPrefix,
   ".mr-break-even": mountBreakEven,
   ".mr-compaction-flow": mountCompaction,

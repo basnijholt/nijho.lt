@@ -37,26 +37,6 @@ Cache hits stayed near 99%, and the model still followed the latest version of e
 In [Designing functions for AI isn't the same as designing them for humans]({{< ref "/post/designing-functions-for-ai" >}}), I cut my tool schemas in half, and those schemas stay fixed for an entire conversation.
 This post covers the four runtime layers that keep moving while the conversation runs.
 
-<div class="mr-context-layers" role="group" aria-label="Four layers of context management">
-<noscript>
-  <p><strong>Four layers of context management</strong></p>
-  <p>Four runtime decisions on top of compact tool schemas:</p>
-  <ol start="0">
-    <li><a href="/post/designing-functions-for-ai/">Compact tool schemas</a>: Fewer, smaller tool definitions (previous post).
-      50% smaller.</li>
-    <li><a href="#layer-1-freeze-the-system-prompt">Freeze the system prompt</a>: Hold the prefix while warm, send edits as a tail diff.
-      99% warm hits.</li>
-    <li><a href="#layer-2-prune-on-the-cache-clock">Prune on the cache clock</a>: Drop media in batches, replace old text once cold.
-      3 busts vs. 20.</li>
-    <li><a href="#layer-3-compact-while-the-cache-is-still-warm">Compact while warm</a>: Fork the warm prefix and keep tool outputs recallable.
-      64% to 80% cheaper.</li>
-    <li><a href="#layer-4-keep-bulk-out-of-the-prompt">Keep bulk out of the prompt</a>: Spill big outputs to disk, filter loops in code.
-      50 KiB cap.</li>
-  </ol>
-  <p>Layers 1 through 3 follow one rule: respect the prefix and the cache clock.</p>
-</noscript>
-</div>
-
 {{< toc >}}
 
 ## How a prompt cache works
