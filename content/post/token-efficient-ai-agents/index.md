@@ -24,10 +24,10 @@ categories:
   - level:intermediate
 ---
 
-Many [OpenClaw](https://openclaw.ai)-style {{< tooltip text="The host program wrapping a model API. It assembles the prompt, sends tool definitions, runs tool calls, and feeds the results back." >}}harnesses{{< /tooltip >}} preload workspace files straight into the system prompt.
+Many personal agent {{< tooltip text="The host program wrapping a model API. It assembles the prompt, sends tool definitions, runs tool calls, and feeds the results back." >}}harnesses{{< /tooltip >}} (like [OpenClaw](https://openclaw.ai), [MindRoom]({{< ref "/post/mindroom" >}}), and [Hermes Agent](https://hermes-agent.nousresearch.com/)) preload workspace files straight into the system prompt.
 `AGENTS.md` and `MEMORY.md` are the popular ones, and some add a `SOUL.md` or a list of skills.
 In a naive implementation, every time the agent writes a memory to `MEMORY.md`, or someone edits an instruction file, the system prompt changes and the prompt cache is gone.
-That hit me hard, because I run [15 to 40 coding sessions in parallel]({{< ref "/post/orchestrating-orchestrators" >}}), all inside [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)), the harness I build.
+That hit me hard, because I run [15 to 40 coding sessions in parallel]({{< ref "/post/orchestrating-orchestrators" >}}), all inside MindRoom ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)), the harness I build.
 They all share the same files, so one memory write wiped out the warm cache across dozens of live sessions at once.
 Over one busy stretch, cache writes made up 59% of my Opus bill.
 So I tried keeping the old prompt in place and appending each edit at the end of the conversation instead.
