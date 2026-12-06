@@ -191,7 +191,7 @@ Now side requests send exactly the same tool definitions as their parent thread,
 
 ### Quarantine volatile context to the tail
 
-Some context changes on every turn by nature: the current time, my GPS location, or the live state of a device.
+Some context changes on every turn by nature: the current time, {{< tooltip text="Injected by a custom plugin I use for local models, not something MindRoom collects." >}}my GPS location{{< /tooltip >}}, or the live state of a device.
 MindRoom renders that kind of context in a transient block on the newest turn only, after the cached history and never ahead of it.[^volatile-policy]
 It can change as often as it likes without moving the first changed byte into the conversation.
 
