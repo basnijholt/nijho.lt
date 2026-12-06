@@ -55,13 +55,13 @@ const COLD_CAUSES = [
   { cause: "Preloaded memory or turn context", short: "Memory, context", detail: "MEMORY.md reloads and per-turn context ahead of history", group: "Self-inflicted", pct: 10, n: 15 },
   { cause: "Side-fork tool schema mismatch", short: "Fork schemas", detail: "Background forks sent slightly different tool definitions", group: "Self-inflicted", pct: 6, n: 15 },
   { cause: "Idle past TTL, or first request", short: "Idle or first", detail: "Cache expired past 1h TTL or cold first turn", group: "Expired or first", pct: 14, n: 26 },
-  { cause: "Identical prefix, still missed", short: "Unexplained", detail: "Matching request bytes that still missed upstream", group: "Unexplained", pct: 11, n: 42 },
+  { cause: "Identical prefix, missed upstream", short: "Upstream miss", detail: "Matching leading bytes on my side, still missed upstream", group: "Upstream miss", pct: 11, n: 42 },
   { cause: "Other request kinds, new content", short: "Other", detail: "Small turns, new tasks, and other request types", group: "Other", pct: 8, n: 34 },
 ];
 const CAUSE_GROUPS = [
   { id: "Self-inflicted", label: "Self-inflicted (66%)", color: RED },
   { id: "Expired or first", label: "Expired or first (14%)", color: BLUE },
-  { id: "Unexplained", label: "Unexplained (11%)", color: SLATE },
+  { id: "Upstream miss", label: "Upstream miss (11%)", color: SLATE },
   { id: "Other", label: "Other (8%)", color: "#cbd5e1" },
 ];
 

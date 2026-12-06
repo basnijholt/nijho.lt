@@ -18,29 +18,29 @@ const bytePercent = (byte) => `${100 * byte / end}%`;
 const PREFIX_STEPS = [
   {
     button: "1. Warm hit",
-    caption: "The next request arrives 15 seconds later with an identical prefix. Only the new tail writes, and the clock resets.",
-    read: "~99% read from cache", written: "~1% new tail",
+    caption: "The next request arrives 15 seconds later with identical leading bytes. Matching sweeps from byte 0 to the tail, only the new message writes, and the clock resets.",
+    read: "~99% read (198k)", written: "~1% new (2k)", cost: "$0.06 input", hit: 99,
     clockStatus: "Resets to 60:00",
     markerText: "Matched to tail", stop: tail,
   },
   {
     button: "2. Edit near start",
-    caption: "An AGENTS.md edit stops the scan while the clock is warm. Only the bytes before the edit are read from cache.",
-    read: "5.8% read (12,934 tokens)", written: "94.2% written cold (210,982 tokens)", cold: true,
+    caption: "59 minutes are left on the clock, yet one bullet added to MEMORY.md or an edited rule in AGENTS.md stops the scan early. Tools stay cached while the entire history writes cold.",
+    read: "6% read (12k)", written: "94% written cold (188k)", cost: "$1.51 input (~27x)", hit: 6, cold: true,
     clockStatus: "Still warm, byte broke",
     markerText: "1st changed byte", stop: EDIT,
   },
   {
     button: "3. Clock runs out",
-    caption: "After 65 minutes idle, the cache evicts the prefix even though its bytes still match. The entire request writes cold and starts a fresh clock.",
-    read: "0% read from cache", written: "100% written cold (40x)", cold: true, expired: true,
+    caption: "Not a single byte changed, yet 65 minutes passed and the provider evicted the KV cache. Matching stops at byte 0, the whole prompt writes cold, and a fresh clock starts.",
+    read: "0% read", written: "100% written cold (200k)", cost: "$1.60 input", hit: 0, cold: true, expired: true,
     clockStatus: "65m idle, expired",
     markerText: "Expired at byte 0", stop: 0,
   },
   {
     button: "4. Edit at tail",
-    caption: "The system prompt stays identical, and the edit goes after the new message. The clock resets, and all 48 turns follow the edit.",
-    read: "98.6% to 99.0% read from cache", written: "~1% tail + diff", diff: true,
+    caption: "The leading system prompt stays byte-for-byte frozen while warm. The edit rides after the new user message as a short diff, the clock resets, and the model still follows the new rule.",
+    read: "~99% read (198k)", written: "~1% tail + diff (2.5k)", cost: "$0.06 input", hit: 98.8, diff: true,
     clockStatus: "Resets to 60:00",
     markerText: "Matched to tail", stop: tail,
   },
@@ -311,6 +311,8 @@ const css = `
   .mrd-result { grid-area: 1 / 1; visibility: hidden; }
   .mrd-result.is-current { visibility: visible; }
   .mrd-counts { margin-block-end: var(--space-xs); font: 500 var(--fs-2xs)/1.5 var(--mono); }
+  .mr-prefix-cache .mrd-counts { column-gap: var(--space-2xs); }
+  .mrd-cost { margin-inline-start: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .mrd-result-title { color: var(--text); font: 700 var(--fs-md)/1.25 var(--display); }
   .mrd-card .mrd-result p { margin-block-start: var(--space-3xs); }
 
@@ -459,6 +461,12 @@ const css = `
   .mrd-card .mrd-be-verdict { margin-block-start: var(--space-3xs); font-size: var(--fs-xs); }
   .mrd-be-verdict strong { font-weight: 600; }
   .mrd-be-verdict strong:not([class]) { color: var(--text); }
+  .mrd-card .mrd-be-usd {
+    margin-block-start: var(--space-3xs);
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+    font-variant-numeric: tabular-nums;
+  }
   .mrd-be-controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -589,7 +597,7 @@ function drawPrefix(chart, index) {
   return (step, change) => {
     const { stop, cold, expired } = step;
     const time = expired ? "00:00" : "59:45";
-    layout.attr("data-cold", cold ? "" : null).attr("data-expired", expired ? "" : null)
+    layout.attr("data-cold", cold ? "" : null).attr("data-expired", expired ? "" : null).attr("data-hit", step.hit)
       .style("--mrd-position", bytePercent(stop));
     layout.select(".mrd-prefix-dial").attr("aria-label", `${time} remaining`);
     layout.select(".mrd-prefix-arc").style("stroke-dashoffset", expired ? 100 : 4);
@@ -650,6 +658,8 @@ function mountPlayback(root, { title, subtitle, legend, note, steps, interval, d
   const counts = panels.append("div").attr("class", "mrd-counts");
   counts.append("span").attr("class", "mrd-read").text((d) => d.read);
   counts.append("span").attr("class", (d) => d.cold ? "mrd-cold" : "mrd-new").text((d) => d.written);
+  counts.filter((d) => d.cost).append("strong")
+    .attr("class", (d) => `mrd-cost mrd-${d.cold ? "cold" : "read"}`).text((d) => d.cost);
   const detail = panels.append("div");
   if (scene) detail.append("strong").attr("class", "mrd-result-title").text((d) => d.title ?? d.button);
   detail.append("p").text((d) => d.caption);
@@ -676,7 +686,7 @@ function mountPlayback(root, { title, subtitle, legend, note, steps, interval, d
     } else if (scene) {
       panels.selectAll(".mrd-bar, .mrd-meter").interrupt().attr("opacity", 1);
     }
-    if (announce) status.text(`${step.title ?? step.button}. ${step.read}. ${step.written}. ${step.caption}`);
+    if (announce) status.text([step.title ?? step.button, step.read, step.written, step.cost, step.caption].filter(Boolean).join(". "));
   }
 
   function schedule() {
@@ -722,11 +732,12 @@ function mountPlayback(root, { title, subtitle, legend, note, steps, interval, d
 }
 
 function mountPrefix(root, index) {
+  root.classed("mathjax_ignore", true);
   mountPlayback(root, {
     title: "How a prompt cache matches bytes and counts down",
     subtitle: "A hit needs identical leading bytes from byte 0 and time left on the clock",
     legend: [["read", "Read (1x)"], ["cold", "Cold write (40x)"], ["new", "New tail"]],
-    note: "Schematic byte stream with a 1h cache clock. Step 2: one 15s trace (12,934 read, 210,982 cold). Step 4: live Opus hold test (15 edits).",
+    note: "Example on a 200k-token Claude Opus prompt with 1h caching ($0.20/M read, $8.00/M write).",
     steps: PREFIX_STEPS,
     interval: 4400,
     draw: (chart) => drawPrefix(chart, index),
@@ -860,6 +871,7 @@ const BREAK_EVEN_FIELDS = [
   { tex: "w/r", label: "Write-to-read price", tone: "neutral", slider: [1, 50], bounds: [1, 100], step: "any" },
 ];
 const QUICK_RATIOS = [10, 20, 40];
+const OPUS_READ_USD = 0.20 / 1e6;
 const WARM_STRETCH = [5, 30];
 const CHART_REQUESTS = 2 * WARM_STRETCH[1];
 // Schematic prefix ahead of the edit. The break-even point does not depend on it.
@@ -910,6 +922,14 @@ const BREAK_EVEN_FORMULA = [
   '<i>N</i> = (<i>w</i> &minus; <i>r</i>) / <i>r</i> &times; <i class="mrd-cold">S</i> / <i class="mrd-new">D</i>',
 ];
 const RELATIONS = { "=": "=", "\\approx": "&asymp;", "<": "&lt;" };
+
+function formatUsd(v) {
+  if (v >= 1000) return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (v >= 0.01) return "$" + v.toFixed(v < 0.1 && Math.round(v * 1000) % 10 !== 0 ? 3 : 2);
+  // Four places for small amounts, with room for a single read token if that would round to zero.
+  const precision = v > 0 && v < 0.00005 ? 7 : 4;
+  return "$" + v.toFixed(precision).replace(/0+$/, "").replace(/\.$/, "");
+}
 
 function breakEvenResult(n) {
   if (n > 0 && n < 0.005) return ["<", "0.01", "under 0.01"];
@@ -1107,6 +1127,7 @@ function mountBreakEven(root, index) {
           <span class="mrd-tex" data-live="formula"></span><span class="mrd-tex" data-live="numbers"></span><span class="mrd-tex" data-live="answer"></span>
         </div>
         <p class="mrd-be-verdict"><strong></strong> <span></span></p>
+        <p class="mrd-be-usd mathjax_ignore" hidden></p>
       </div>
     </div>
     <div class="mrd-be-controls">${BREAK_EVEN_FIELDS.map(fieldHtml).join("")}</div>
@@ -1118,6 +1139,7 @@ function mountBreakEven(root, index) {
   const strip = root.select(".mrd-be-strip");
   const segments = strip.selectAll("span");
   const svg = root.select(".mrd-be-plot");
+  const usd = root.select(".mrd-be-usd").node();
   const chart = drawBreakEvenChart(svg, index);
   let values = [...BREAK_EVEN_PRESETS[0].values];
 
@@ -1152,7 +1174,8 @@ function mountBreakEven(root, index) {
 
   function render({ editing, animate = false } = {}) {
     const [deleted, suffix, ratio] = values;
-    const n = (ratio - 1) * suffix / deleted;
+    const rewrite = (ratio - 1) * suffix;
+    const n = rewrite / deleted;
     const [relation, result, spoken] = breakEvenResult(n);
     const [tone, verdict, detail] = breakEvenVerdict(n);
     animate &&= !motion.matches;
@@ -1163,7 +1186,7 @@ function mountBreakEven(root, index) {
     strip.classed("is-animated", animate);
     segments.data([STRIP_PREFIX, deleted, suffix]).style("flex-grow", (d) => d);
     setMath(live("saving"), `${texToken("mn", whole(deleted))}\\,r`, `${whole(deleted)} <i>r</i>`);
-    const cost = whole((ratio - 1) * suffix);
+    const cost = whole(rewrite);
     setMath(live("cost"), `${texToken("mn", cost)}\\,r`, `${cost} <i>r</i>`);
     setMath(live("formula"), ...BREAK_EVEN_FORMULA);
     setMath(
@@ -1174,6 +1197,12 @@ function mountBreakEven(root, index) {
     setMath(live("answer"), `${relation} ${texToken("mn", result, 'mathvariant="bold"')}`, `${RELATIONS[relation]} <b>${result}</b>`);
     root.select(".mrd-be-verdict strong").attr("class", tone ? `mrd-${tone}` : null).text(verdict);
     root.select(".mrd-be-verdict span").text(detail);
+    usd.hidden = ratio !== 40;
+    if (!usd.hidden) {
+      const onceUsd = formatUsd(rewrite * OPUS_READ_USD);
+      const saveUsd = formatUsd(deleted * OPUS_READ_USD);
+      usd.textContent = `At Claude Opus 1h prices ($0.20/M read, $8.00/M write): costs ${onceUsd} once to save ${saveUsd} per request.`;
+    }
 
     const summary = `Break-even after ${spoken} warm ${n === 1 ? "request" : "requests"}. ${verdict} ${detail}`;
     chart.update(n, spoken, animate);
