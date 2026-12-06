@@ -29,9 +29,9 @@ Many personal agent {{< tooltip text="The host program wrapping a model API. It 
 In a naive implementation, every time the agent writes a memory to `MEMORY.md`, or someone edits an instruction file, the system prompt changes and the prompt cache is gone.
 That hit me hard, because I run [15 to 40 coding sessions in parallel]({{< ref "/post/orchestrating-orchestrators" >}}), all inside MindRoom ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)), the harness I build.
 They all share the same files, so one memory write wiped out the warm cache across dozens of live sessions at once.
-Over one busy stretch, cache writes made up 59% of my Opus bill.
+Over one busy stretch in production, cache writes made up 59% of my Opus bill.
 So I tried keeping the old prompt in place and appending each edit at the end of the conversation instead.
-Cache hits stayed near 99%, and the model still followed the latest version of each file on every turn.
+In a live test across 15 prompt edits, cache reads stayed near 99%, and the model still followed the latest version of each file on every turn.
 **A longer prompt with a small edit at the end is often far cheaper than a shorter prompt with an edit near the start.**
 
 In [Designing functions for AI isn't the same as designing them for humans]({{< ref "/post/designing-functions-for-ai" >}}), I cut my tool schemas in half, and those schemas stay fixed for an entire conversation.
@@ -147,6 +147,7 @@ MindRoom used to rebuild the system prompt whenever `AGENTS.md` or `MEMORY.md` c
 That kept the prompt short and current, and it also made every open thread write its history cold.
 Now a [prompt hold](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/providers/pipeline/prompt_hold.py) keeps sending the original system prompt, unchanged, for as long as the thread's cache is warm.
 Preloaded memory works the same way: each thread keeps its own [`MEMORY.md` snapshot](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/memory/_entrypoint_snapshots.py), persisted so that a backend restart doesn't reset it.
+When those snapshots lived only in RAM, a single backend restart forced 7 warm threads to rewrite about 1.2 million tokens in two and a half minutes.
 Any edit to either file goes in as a short unified diff {{< tooltip text="Anthropic only accepts a mid-conversation system message directly after a user message, before the next assistant reply. Placing it before the new user message returns HTTP 400 on the direct API, and OpenRouter silently turns it into plain user text." >}}after the newest user message{{< /tooltip >}}.
 Once the cache goes cold, or the diff grows past 8,000 characters, the hold resets and the next request sends the updated prompt in full.
 
@@ -182,7 +183,8 @@ Tool definitions sit at the very start of every request, so one changed definiti
 So tools that load on demand never change the list itself.
 On Anthropic they sit behind native tool loading.
 Everywhere else they sit behind a fixed pair of meta-tools, [`tool_search` and `call_tool`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/llm/tool_search.py), that find and run a tool without adding it to the list.
-Side requests such as background skill reviews also send exactly the same tool definitions as their parent thread, down to the last parameter.[^prefix-guards]
+In the production audit, all 16 background skill-review forks went cold because their tool definitions left out a single parameter.
+Now side requests send exactly the same tool definitions as their parent thread, down to the last parameter.[^prefix-guards]
 
 ### Quarantine volatile context to the tail
 
@@ -274,10 +276,11 @@ A cheap summary still has to keep the details that matter.
 In a week of my logs, over a third of compactions with follow-up turns (122 of 347) were followed by the agent repeating an exact tool call it had already made.
 Summaries naturally drop raw rows, file paths, and error text, so the agent went back and fetched them again.
 
-[mindroom#4720](https://github.com/mindroom-ai/mindroom/pull/4720) attacks that from three sides.
-[`read_tool_output`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/tool_output_lookup.py) can now search and fetch verbatim tool outputs that sit behind a compaction summary.
-The summarizer is told to cite the exact tool-call handle for every result that later work depends on.
-And the agent can call `compact_context`, a tool that compacts on demand, with a focus that says what the summary should keep, which works well at the boundary between subtasks.
+So I stopped expecting the summary to be perfect and made sure the agent can always get back to the original.
+That takes three pieces, which I shipped together in [one pull request](https://github.com/mindroom-ai/mindroom/pull/4720).
+First, [`read_tool_output`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/tool_output_lookup.py) can search and fetch the verbatim tool outputs archived behind a summary, so the agent reads the exact line instead of re-running the command.
+Second, the summarizer cites the exact tool-call handle for every output that later work depends on, so the agent knows where to look.
+Third, the agent can call `compact_context` to compact on demand, with a focus that says what the summary should keep, which works best at the boundary between subtasks.
 
 In an A/B evaluation across four models, with no hint anywhere in the prompt to use recall, every run with recall got all target rows right after automatic compaction (8/8 versus 4/8 without it).[^recall-eval]
 Redundant re-fetches dropped 80%, and follow-up input tokens fell by almost a third.
@@ -296,7 +299,7 @@ Redundant re-fetches dropped 80%, and follow-up input tokens fell by almost a th
       Summaries cite exact tool-call handles, and read_tool_output pulls verbatim archived lines instead of re-running commands.</li>
   </ol>
   <p>Warm-fork savings come from 4 model and provider setups.
-    Exact recall comes from an unprompted 4-model A/B evaluation (4 trials and 8 target rows per arm) after mindroom#4720.</p>
+    Exact recall comes from an unprompted 4-model A/B evaluation (4 trials and 8 target rows per arm) with compaction recall.</p>
 </noscript>
 </div>
 
@@ -368,36 +371,24 @@ The tool descriptions the sandbox shows on request are also 31% shorter, without
 </div>
 
 I benchmarked Code Mode against Pi in 40 live MCP runs across five models.
-Overall it was a tie on tokens, with a slightly faster loop for MindRoom.
-On seven of the eight tasks, MindRoom used 10% fewer tokens.
-On the one log-search task, my 50 KiB stdout cap let models print huge raw logs inline, which erased the win.[^code-mode-bench]
+MindRoom ran a faster loop, and on seven of the eight tasks it used 10% fewer tokens.
+Across all 40 runs, it still tied Pi on tokens.
+The reason was the one log-search task, where my 50 KiB stdout cap let models dump raw logs inline and erase the entire lead.[^code-mode-bench]
 The size of the cap matters as much as having one.
 
-## Other small leaks MindRoom plugs
+## What I haven't measured yet
 
-Keeping the prefix stable and watching the cache clock also covers a handful of smaller fixes.
+I haven't run a per-cause production audit since prompt holds shipped, so the two-thirds figure is from before the fix.
+The 30-step screenshot comparison is a simulation, not production numbers.
+The compaction-recall evaluation was small, with four models per arm.
+I haven't measured how often idle summaries go unread.
+And I haven't re-run Code Mode with a tighter stdout cap yet.
 
-| Trick | Layer | Rule it follows | Notes and impact |
-|---|---|---|---|
-| Voice audio stripping | Layer 2 | Keep audio in context only until it's answered | Raw audio bytes drop out once the message is transcribed and answered. |
-| Cache-aware model routing | Layer 2 | Never switch models while the cache is warm | An optional routing classifier moves simple threads to a cheaper model only once the cache is already cold, because another model can't reuse the warm prefix. |
-| Skipping recall in minimal subagents | Layer 4 | Don't pay for context the prompt won't use | Bounded Bash-only subagents ([Native harness tools]({{< ref "/post/native-harness-tools" >}})) skip the memory-recall classifier, which removed 57% of recall calls and 64% of their tokens. |
-| Desktop and browser state diffs | Layer 4 | Send only what changed | Accessibility trees and page snapshots send what changed since the last look instead of full dumps. |
-| Plain-Python polling (`watch_script`) | Layer 4 | Skip the LLM until something changes | Triggers check APIs or pull requests in plain Python for zero tokens and wake an agent only on a real event. |
-
-## What I measured and what I haven't
-
-| Part | What I measured | What I haven't yet |
-|---|---|---|
-| Prompt holds | 66% of cold-write cost was self-inflicted before the change. In a live test, 48/48 turns obeyed at 98.6% to 99.0% cached. | A per-cause production audit after the change |
-| Pruning | 3 cache breaks instead of 20 in a 30-step simulation based on a real 63-screenshot turn | The long-run effect on latency and tokens in production |
-| Warm compaction and recall | Fork 64% to 80% cheaper on compaction input, a quality tie in 120 blind comparisons. Exact recall 4/8 to 8/8 target rows, re-fetches down 80%. | A recall evaluation larger than 4 models per arm, and native compaction at scale |
-| Cache clocks and idle compaction | Warm rates by gap across 76,525 request pairs over 14 days | How often idle summaries go unread |
-| Bulk and Code Mode | A token tie with Pi over 40 runs, 10.1% fewer tokens on seven of eight tasks, 31% shorter descriptions | Whether a smaller stdout cap fixes the log-search task |
+## Start at byte zero
 
 If you build an agent harness, here's the check that found all of this for me.
-Grab two large requests in the same session that went cold seconds apart.
-Diff them from byte zero and find the first byte that differs, checking the tools first, then the system prompt, then the messages.
+Grab a large request that went cold only seconds after the previous one in the same session.
+Diff the two from byte zero and find the first byte that differs, checking the tools first, then the system prompt, then the messages.
 Do that before you touch any TTL setting.
 In my logs, the first changed byte was almost always an edit to `AGENTS.md` or a new bullet in `MEMORY.md`.
 
@@ -415,8 +406,8 @@ In my logs, the first changed byte was almost always an edit to `AGENTS.md` or a
   Edits to the leading system block alone were 50% of cold-write cost, all three self-inflicted causes added up to 66%, and expired or missing caches were 14%, with shares rounded so they sum to 99%.
   The remaining 11% had identical leading bytes on MindRoom's side and still missed upstream, for example because a concurrent request arrived while an earlier cache write was still in flight, or because the provider evicted the cache early.
   That day had frequent `AGENTS.md` and skill edits, and the skill catalog went through 8 versions.
-  Memory snapshots lived only in RAM at the time, so one backend restart made 7 warm threads rewrite about 1.2M tokens within two and a half minutes.
-  All 16 skill-review forks in the slice went cold, because their tool definitions left out one parameter.
+  Both Layer 1 examples come from this slice.
+  The restart hit 7 warm threads for about 1.2M rewritten tokens within two and a half minutes, while memory snapshots were still RAM-only, and the skill-review misses were 16 of 16 forks, all from one omitted tool parameter.
   Exact shares vary from day to day, but my own prompt edits outweighed cache expiry by a wide margin.
 [^hold-test]: I ran the prompt-hold test live on Opus, on a throwaway deployment.
   Across 15 one-line `AGENTS.md` edits (16 rule states, including 9 of 9 reverts), 48 of 48 turns followed the latest rule at 98.6% to 99.0% cache reads.
