@@ -328,7 +328,7 @@ On one task, Claude Sonnet had already read every file and found the answer, the
 For the third, I deleted every word of advice and shipped Freehand's factual meter straight: one status line, appended at the 50% and 80% crossings and after every third completed answer.
 
 ```text
-[meter] ctx ~104k/200k 52% (lim 234k) | cache warm 94% 60m | step 4, 6 tools | 1.4m | $0.42
+[meter] ctx 48k/200k 24% | cache warm 94% 60m | step 4, 6 tools | 1.4m | $0.42
 ```
 
 Manual compactions fell to 7 and model calls to 98, and the models still compacted at real phase boundaries while skipping tasks that were nearly done.[^meter-eval]
