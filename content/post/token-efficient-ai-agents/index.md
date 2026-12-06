@@ -36,6 +36,8 @@ In a live test across 15 prompt edits, cache reads stayed near 99%, and the mode
 
 In [Designing functions for AI isn't the same as designing them for humans]({{< ref "/post/designing-functions-for-ai" >}}), I cut my tool schemas in half, and those schemas stay fixed for an entire conversation.
 This post covers the four runtime layers that keep moving while the conversation runs.
+I earned every piece of this the hard way, from production bills, slow desktop turns, and agents repeating work after compaction.
+It turned out recent harness research landed on the same patterns independently, from [KV-cache field notes](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) and [observation masking](https://arxiv.org/abs/2508.21433) to [Context Language Models](https://arxiv.org/abs/2609.37725) and [Freehand](https://arxiv.org/abs/2612.02442).
 
 {{< toc >}}
 
@@ -140,6 +142,7 @@ None of these is a timer problem, and a longer TTL wouldn't have fixed any of th
 
 While a thread's cache is warm, I treat everything ahead of the conversation tail as append-only.
 The tools, the system prompt, and the earlier history stay exactly as they were sent, and anything new goes at the end.
+[Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) reached the same rules in production, calling KV-cache hit rate "the single most important metric for a production-stage AI agent" and keeping history append-only, timestamps out of the system prompt, and tool definitions fixed.
 
 ### Hold instructions and memory, append edits as a diff
 
@@ -224,6 +227,9 @@ Large text results from tools, 2 KiB or more, get the opposite treatment.
 MindRoom [leaves them untouched](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/tool_pruning.py) while the cache is warm.
 Once the cache has gone cold, or right before the context window forces a compaction, each old output is swapped for a short placeholder.
 The placeholder never changes afterwards, so every later request sends the same bytes and the new prefix stays warm.
+JetBrains Research tested this idea in [*The Complexity Trap*](https://arxiv.org/abs/2508.21433), calling it observation masking.
+On SWE-bench Verified across five models, replacing old tool outputs with short placeholders halved agent cost while matching LLM summarization, and a hybrid with summarization cut cost further.
+Waiting until the cache is cold gets that same payoff without paying for mid-run cache rewrites.
 
 Nothing is deleted along the way.
 Each placeholder carries a handle for [`read_tool_output`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/custom_tools/read_tool_output.py), a tool that fetches the stored output back, so the model can reread any part it still needs.[^pruning-caps]
@@ -284,6 +290,12 @@ Third, the agent can call `compact_context` to compact on demand, with a focus t
 
 In an A/B evaluation across four models, with no hint anywhere in the prompt to use recall, every run with recall got all target rows right after automatic compaction (8/8 versus 4/8 without it).[^recall-eval]
 Redundant re-fetches dropped 80%, and follow-up input tokens fell by almost a third.
+
+Giving frontier models control over their own context, instead of relying only on passive harness thresholds, is where recent research is converging too.
+Both [Context Language Models](https://arxiv.org/abs/2609.37725) and Microsoft Research Asia's [Freehand](https://arxiv.org/abs/2612.02442) let the model manage its own memory directly, and Freehand outscored Codex, Claude Code, and Gemini CLI across five domains at 49% lower cost.
+Both papers go a step further and let the model edit its transcript directly.
+CLMs pair that with custom self-hosted suffix caching, and Freehand uses it on multi-hour runs where cutting cumulative input by 64% outweighs the partial cache rebuilds, just as the break-even equation predicts.
+On commercial prefix-cached APIs and ordinary interactive threads, keeping history append-only while handing the model steerable compaction and exact recall captures most of that upside without breaking the cache.
 
 <div class="mr-compaction-flow" role="group" aria-label="How compaction hits the cache and keeps exact detail">
 <noscript>
@@ -393,8 +405,8 @@ Do that before you touch any TTL setting.
 In my logs, the first changed byte was almost always an edit to `AGENTS.md` or a new bullet in `MEMORY.md`.
 
 [^break-even]: The formula ignores the new tokens each request adds, since those are written either way, and it assumes the cache stays warm for all $N$ requests.
-  Meta's research on Context Language Models explores editable context files on self-hosted KV caches, where an edit in the middle doesn't have to discard everything after it.
-  Commercial prefix-caching APIs only match from the start, so this equation is the one I actually pay.
+  University of Washington and Meta's [Context Language Models](https://arxiv.org/abs/2609.37725) (CLMs) co-design Suffix Cache Reuse on self-hosted SGLang serving, so an edit in the middle doesn't discard everything after it.
+  Commercial prefix-caching APIs still match strictly from byte zero, so this equation is the one I actually pay.
 [^audit-cuts]: Several log cuts appear in this section, and they shouldn't be mixed.
   The turn-boundary numbers come from seven days of server usage logs on Opus, counting pairs of consecutive requests over 20,000 input tokens.
   Across 28,651 such pairs, same-turn requests stayed warm 98% of the time under five minutes and 94% at 5 to 60 minutes, while new-turn requests went cold 32% and 67% of the time.
