@@ -36,8 +36,8 @@ In a live test across 15 prompt edits, cache reads stayed near 99%, and the mode
 
 In [Designing functions for AI isn't the same as designing them for humans]({{< ref "/post/designing-functions-for-ai" >}}), I cut my tool schemas in half, and those schemas stay fixed for an entire conversation.
 This post covers the four runtime layers that keep moving while the conversation runs.
-I earned every piece of this the hard way, from production bills, slow desktop turns, and agents repeating work after compaction.
-It turned out recent harness research landed on the same patterns independently, from [KV-cache field notes](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) and [observation masking](https://arxiv.org/abs/2508.21433) to [Context Language Models](https://arxiv.org/abs/2609.37725) and [Freehand](https://arxiv.org/abs/2612.02442).
+Most of this came the hard way, from production bills, slow desktop turns, and agents repeating work after compaction, and turned out to match [Manus's KV-cache field notes](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) and JetBrains Research's [observation-masking study](https://arxiv.org/abs/2508.21433) independently.
+Where newer papers like [Context Language Models](https://arxiv.org/abs/2609.37725) and [Freehand](https://arxiv.org/abs/2612.02442) pushed further on letting models steer their own context, I adapted their ideas to fit commercial prefix caches and tested them head to head.
 
 {{< toc >}}
 
@@ -282,8 +282,7 @@ A cheap summary still has to keep the details that matter.
 In a week of my logs, over a third of compactions with follow-up turns (122 of 347) were followed by the agent repeating an exact tool call it had already made.
 Summaries naturally drop raw rows, file paths, and error text, so the agent went back and fetched them again.
 
-So I stopped expecting the summary to be perfect and made sure the agent can always get back to the original.
-That takes three pieces, which I shipped together in [one pull request](https://github.com/mindroom-ai/mindroom/pull/4720).
+So I stopped expecting the summary to be perfect and adapted the model-driven context ideas from [Context Language Models](https://arxiv.org/abs/2609.37725) (CLMs) to fit an append-only prefix cache, shipping three pieces together in [one pull request](https://github.com/mindroom-ai/mindroom/pull/4720).
 First, [`read_tool_output`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/tool_output_lookup.py) can search and fetch the verbatim tool outputs archived behind a summary, so the agent reads the exact line instead of re-running the command.
 Second, the summarizer cites the exact tool-call handle for every output that later work depends on, so the agent knows where to look.
 Third, the agent can call `compact_context` to compact on demand, with a focus that says what the summary should keep, which works best at the boundary between subtasks.
@@ -291,9 +290,7 @@ Third, the agent can call `compact_context` to compact on demand, with a focus t
 In an A/B evaluation across four models, with no hint anywhere in the prompt to use recall, every run with recall got all target rows right after automatic compaction (8/8 versus 4/8 without it).[^recall-eval]
 Redundant re-fetches dropped 80%, and follow-up input tokens fell by almost a third.
 
-Giving frontier models control over their own context, instead of relying only on passive harness thresholds, is where recent research is converging too.
-Both [Context Language Models](https://arxiv.org/abs/2609.37725) and Microsoft Research Asia's [Freehand](https://arxiv.org/abs/2612.02442) let the model manage its own memory directly, and Freehand outscored Codex, Claude Code, and Gemini CLI across five domains at 49% lower cost.
-Both papers go a step further and let the model edit its transcript directly.
+Both CLMs and Microsoft Research Asia's [Freehand](https://arxiv.org/abs/2612.02442), which outscored Codex, Claude Code, and Gemini CLI across five domains at 49% lower cost, go a step further and let the model edit its transcript directly.
 CLMs pair that with custom self-hosted suffix caching, and Freehand uses it on multi-hour runs where cutting cumulative input by 64% outweighs the partial cache rebuilds, just as the break-even equation predicts.
 On commercial prefix-cached APIs and ordinary interactive threads, keeping history append-only while handing the model steerable compaction and exact recall captures most of that upside without breaking the cache.
 
@@ -319,6 +316,23 @@ On commercial prefix-cached APIs and ordinary interactive threads, keeping histo
 
 Most compaction happens because a context window fills up.
 [Mid-turn compaction](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/mid_turn_compaction.py) checks every request against the context budget, and `compact_context` lets an agent compact right after a big phase of work.
+
+That only works if the agent knows how full its context is, and as the CLM paper showed, models are bad at guessing that without numbers.
+Whatever I show the model has to be appended at the end of the conversation, so it never breaks the cached prefix.
+I tested three append-only versions in [`context_gauge.py`](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/history/context_gauge.py) ([pull request](https://github.com/mindroom-ai/mindroom/pull/4847)) across 54 live runs, with three models and six tasks.
+
+The first came from the CLM paper: a one-shot prose warning at 50% that the model could call `compact_context`.
+The second adapted Freehand's compact status line but tacked on an explicit reminder at 50% and 80% to call `compact_context` soon, and it backfired.
+Manual compactions jumped from 11 to 18 and model calls rose from 110 to 127, because the models treated the reminder as an order.
+On one task, Claude Sonnet had already read every file and found the answer, then still compacted with the focus `Answer found: ... Just return the JSON.`, paying for a summary and an extra round-trip to print JSON it already had.
+For the third, I deleted every word of advice and shipped Freehand's factual meter straight: one status line, appended at the 50% and 80% crossings and after every third completed answer.
+
+```text
+[meter] ctx ~104k/200k 52% (lim 234k) | cache warm 94% 60m | step 4, 6 tools | 1.4m | $0.42
+```
+
+Manual compactions fell to 7 and model calls to 98, and the models still compacted at real phase boundaries while skipping tasks that were nearly done.[^meter-eval]
+Give the model the numbers and leave the decision alone.
 
 Idle threads are the more interesting case.
 With 15 to 40 threads open, most of them are waiting for me at any given moment.
@@ -392,7 +406,7 @@ The size of the cap matters as much as having one.
 
 I haven't run a per-cause production audit since prompt holds shipped, so the two-thirds figure is from before the fix.
 The 30-step screenshot comparison is a simulation, not production numbers.
-The compaction-recall evaluation was small, with four models per arm.
+The compaction-recall and context-meter evaluations were both small, with one run per cell.
 I haven't measured how often idle summaries go unread.
 And I haven't re-run Code Mode with a tighter stdout cap yet.
 
@@ -428,11 +442,11 @@ In my logs, the first changed byte was almost always an edit to `AGENTS.md` or a
   Cache reads slid from 97% to 88%, with a peak of about 3,200 written tokens on Turn 12.
   On Turn 13 the diff crossed the 8,000-character cap.
   That turn was one rewrite at 17% cached, and reads went back above 96% after it.
-[^volatile-policy]: In code, each piece of hook-provided context declares itself stable or volatile.
-  Volatile entries render inside a transient context block on the newest turn only, and the Anthropic cache breakpoints skip those blocks.
 [^prefix-guards]: Everywhere except Anthropic, deferred tools go through a portable BM25 search.
   I place Anthropic's cache breakpoints with a [cache ladder](https://github.com/mindroom-ai/mindroom/blob/main/src/mindroom/providers/cache_ladder.py): tools, the stable system prompt, and two trailing message steps.
   On OpenAI and OpenRouter, I send a cache key per agent.
+[^volatile-policy]: In code, each piece of hook-provided context declares itself stable or volatile.
+  Volatile entries render inside a transient context block on the newest turn only, and the Anthropic cache breakpoints skip those blocks.
 [^pruning-caps]: Pruning targets text results of 2 KiB or larger.
   Each `read_tool_output` call returns at most 14,000 bytes per page.
 [^fork-eval]: Across four model and provider setups, warm-fork compaction hit the cache 90% to 99.99% of the time and cut compaction input cost by 64% to 80%.
@@ -444,17 +458,25 @@ In my logs, the first changed byte was almost always an edit to `AGENTS.md` or a
   None of the 30 fork runs attempted a stray tool call.
   When the cache is already cold, a fork costs 30% to 70% more than a detached summary, because it carries the full system prompt and tool schemas.
   That's why MindRoom falls back to a detached summary when the cache is cold.
+[^provider-quirks]: Native compaction here means Anthropic `compact_20260112` / `compact-2026-09-04` and OpenAI Responses `context_management`.
+  OpenRouter supports it on its Anthropic Messages endpoint (`/api/v1/messages`) and its OpenAI Responses endpoint.
+  On OpenRouter's Chat Completions endpoint, Claude still runs and bills compaction, but the checkpoint block never comes back to the client.
+  Google's Gemini API currently has no native compaction endpoint for plain calls.
+  Claude checkpoints can also seed a later text compaction.
 [^recall-eval]: The evaluation ran four models per arm (8 runs total), with two exact benchmark rows checked per run (8 target rows per arm).
   On `main`, 0 of 4 runs got both rows right (4 of 8 target rows recalled).
   With `mindroom#4720`, 4 of 4 runs got both rows right (8 of 8 target rows recalled).
   Redundant re-fetches fell from 10 to 2, and input tokens on the third turn fell 31.6% (from 106k to 72.5k).
   Nothing in the prompt hinted that the agent should use recall, so every lookup was unprompted.
   With a sample this small, I read the direction of the result as solid and the exact percentages as rough.
-[^provider-quirks]: Native compaction here means Anthropic `compact_20260112` / `compact-2026-09-04` and OpenAI Responses `context_management`.
-  OpenRouter supports it on its Anthropic Messages endpoint (`/api/v1/messages`) and its OpenAI Responses endpoint.
-  On OpenRouter's Chat Completions endpoint, Claude still runs and bills compaction, but the checkpoint block never comes back to the client.
-  Google's Gemini API currently has no native compaction endpoint for plain calls.
-  Claude checkpoints can also seed a later text compaction.
+[^meter-eval]: Each arm ran three models (`openai/gpt-6.2-sol`, `anthropic/claude-sonnet-5.5`, `google/gemini-4-neon`) on six deterministic tasks through OpenRouter, for 18 runs per arm and 54 in total.
+  The legacy 50% prose warning passed 18/18 exact, with 11 manual and 5 automatic compactions, 110 model calls, and <span class="mathjax_ignore">$1.86</span>.
+  The meter plus an imperative 50%/80% advice line passed 18/18 exact, with 18 manual and 3 automatic compactions, 127 model calls, and <span class="mathjax_ignore">$2.07</span>.
+  The factual `[meter]` line alone passed 17/18 strict JSON checks, with 7 manual and 3 automatic compactions, 98 model calls, and <span class="mathjax_ignore">$1.58</span>.
+  All 18 of its runs had the right values, and the one miss was a Sonnet run that wrapped valid JSON in prose.
+  Each cell ran once, and the baseline was the legacy prose warning rather than a control with no notice at all.
+  The factual arm also ran after the first two without resetting upstream provider caches.
+  So I trust the drop in unnecessary manual compactions (18 to 7) and model calls (127 to 98) more than the raw dollar totals.
 [^idle-prior-art]: Idle compaction fires right before a conservative estimate of cache expiry.
   That is about 3 minutes 24 seconds on a 5-minute cache, or 50 minutes on a 1-hour cache.
   The idea isn't unique to MindRoom, and Claude Code also has gated idle-compaction paths.
