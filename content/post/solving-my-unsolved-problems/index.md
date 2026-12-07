@@ -230,35 +230,28 @@ Over the weekend, the orchestrator made 116 sub-agent runs across five models, a
 
 **Gate 1, the design debate.**
 Fable 5.2 and Astra read `main` and my old branch in parallel.
-Fable ran at `xhigh`, and Astra at its default high effort.
 Both converged on {{< tooltip text="Compressed Sparse Row: all rows packed into one flat values array, plus an offsets array that marks where each row starts and ends." >}}CSR{{< /tooltip >}}, a flat `values` array plus `offsets`, so storage stays rectangular.
 They split on the UX: Fable backed `j*` mapspecs, and Astra preferred explicit `explode` and `regroup` helpers.
-Agreement across two labs validated the storage.
-Their split pinpointed the one call only the maintainer should make.
+Agreement across two labs validated the storage, and their split pinpointed the one call only the maintainer should make.
 I knew which UX I wanted, so I picked `j*`.
 
 **Gate 2, rejecting working bloat.**
-Neon at `xhigh` built the full feature as a draft PR, reviewed by Sol, Opus, and Astra.[^1010]
+Neon built the full feature as a draft PR, reviewed by Sol, Opus, and Astra.[^1010]
 It was over 13,000 lines, and all 1,771 tests passed.
-It also had a 1,763-line second runner and 1,199 lines of speculative integrations.
-I didn't want to maintain that, so I rejected it.
-The orchestrator brought Fable in cold, again at `xhigh`, with zero sunk cost.
-It found four sources of bloat,[^audit]
-then wrote and ran a 405-line prototype that flattened the map, not just the data.
-Neon tested that idea in a 16-minute throwaway spike, at 221 runner lines with {{< tooltip text="A service that runs benchmarks in CI on every pull request and flags performance regressions." >}}CodSpeed{{< /tooltip >}} untouched.[^spike]
-Sol peeled off two small prerequisite bugfixes as standalone PRs.[^prereq]
-I cut speculative v1 scope, and Neon built the real PR.[^final]
-It has 1,292 net production lines, with zero changes to all five storage backends and both eager schedulers.
+It also added a second runner and speculative integrations I didn't want to maintain, so I rejected it.
+The orchestrator brought Fable in cold, with zero sunk cost.
+It pinpointed the bloat[^audit] and prototyped a cleaner idea: flatten the map, not just the data.
+A quick throwaway spike proved the idea held up.[^spike]
+I cut the speculative v1 scope, and Neon rebuilt the PR at 1,292 net production lines,
+with zero changes to the storage backends or eager schedulers.[^final]
 
 **Gate 3, correctness review vs. UX review.**
 Sol reviewed the diff first, then Opus and Astra checked correctness.
-A fresh, blind Astra pass caught two subtle bugs,
-which Neon fixed by deleting 45 lines of bookkeeping and adding 8.[^bugs]
+A fresh, blind Astra pass caught two edge-case bugs whose fix simplified the code instead of adding to it.[^bugs]
 Then I asked whether anyone had challenged the public API.
 Code reviewers check whether code matches its design, not whether a user will enjoy calling it.
-So Opus and Astra ran a separate UX pass, and Astra reversed its earlier stance to endorse `j*`.
-They caught `update_mapspec_axes` silently stripping the `*` on rename, turning a ragged axis regular.
-They also tightened visibility and added `iter_rows()`.[^api]
+So Opus and Astra ran a separate UX pass, where Astra reversed its earlier stance to endorse `j*`,
+and together they caught an API inconsistency and tightened the public surface.[^api]
 
 {{< plot name="modelWorkflow" caption="One orchestrator, four stages (design debate, first pass, cold audit and rebuild, reviews), and three gates where I stepped in." >}}
 
@@ -325,14 +318,11 @@ Try `pip install pipefunc==0.94.0`, and see the [release](https://github.com/pip
 [^spike]: Spike PR [#1011](https://github.com/pipefunc/pipefunc/pull/1011), opened 2026-12-05 18:00 PST and closed at 18:16 PST.
     It hit 221 runner lines and 795 net production lines overall, with CodSpeed 6/6 untouched and all 10 CI jobs from Python 3.11 to 3.14t green.
 
-[^prereq]: PR [#1012](https://github.com/pipefunc/pipefunc/pull/1012) added lazy Zarr initialization (+64 net production lines, `e5b191d`).
-    PR [#1013](https://github.com/pipefunc/pipefunc/pull/1013) fixed four small map-runner bugs (+32, `875617b`).
-    Opus and Astra approved both, and both merged on 2026-12-06.
-
 [^final]: PR [#1014](https://github.com/pipefunc/pipefunc/pull/1014), opened 2026-12-06 01:28 PST and merged at 20:06 PST as [`5eff75fb69244372471c8fc1a3216db6c7c0e6e1`](https://github.com/pipefunc/pipefunc/commit/5eff75fb69244372471c8fc1a3216db6c7c0e6e1).
     It has 25 commits, 18 production files (+1,375/-83), 3,154 test lines, and 154 docs lines, with 20/20 CI jobs green and 1,722 tests passed.
     The array types live in [`_ragged.py`](https://github.com/pipefunc/pipefunc/blob/5eff75fb69244372471c8fc1a3216db6c7c0e6e1/pipefunc/map/_ragged.py#L28).
-    Including the two prerequisite fixes, the feature is 1,388 net production lines.
+    Sol also peeled off two small prerequisite PRs ([#1012](https://github.com/pipefunc/pipefunc/pull/1012), +64 net lines, and [#1013](https://github.com/pipefunc/pipefunc/pull/1013), +32 net lines).
+    Including those, the feature is 1,388 net production lines.
 
 [^bugs]: If a parallel sibling task failed before the layout `.npz` file was written, loading a completed producer from disk failed.
     pipefunc now rebuilds the producer from its saved per-row files, which deleted 45 lines of sync-only bookkeeping.
