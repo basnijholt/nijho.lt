@@ -1,7 +1,7 @@
 // MindRoom collaboration, net production LOC by PR, and the pipefunc 0.94.0 MapSpec lowering.
 const STYLE_ID = "rg-frontier-model-plots-styles";
 const CSS = `
-  .rg-wf, .rg-map-lower, .rg-loc {
+  .rg-wf, .rg-map-lower, .rg-loc, .rg-hub, .rg-dag {
     color-scheme: light;
     --rg-surface: var(--mr-surface, var(--surface, light-dark(#f8fafc, #111827)));
     --rg-bg: var(--mr-bg, var(--bg, light-dark(#ffffff, #0b1120)));
@@ -11,6 +11,7 @@ const CSS = `
     --rg-accent: var(--mr-accent, var(--accent, light-dark(#2563eb, #60a5fa)));
     --rg-teal: light-dark(#0b5d56, #5eead4);
     --rg-orange: light-dark(#9a3412, #fdba74);
+    --rg-blue: light-dark(#1d4ed8, #93c5fd);
     --rg-body: var(--body, var(--mr-font, system-ui, -apple-system, sans-serif));
     --rg-mono: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     width: 100%;
@@ -20,11 +21,15 @@ const CSS = `
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .rg-wf,
     :root:not([data-theme="light"]) .rg-map-lower,
-    :root:not([data-theme="light"]) .rg-loc { color-scheme: dark; }
+    :root:not([data-theme="light"]) .rg-loc,
+    :root:not([data-theme="light"]) .rg-hub,
+    :root:not([data-theme="light"]) .rg-dag { color-scheme: dark; }
   }
   :root[data-theme="dark"] .rg-wf,
   :root[data-theme="dark"] .rg-map-lower,
-  :root[data-theme="dark"] .rg-loc { color-scheme: dark; }
+  :root[data-theme="dark"] .rg-loc,
+  :root[data-theme="dark"] .rg-hub,
+  :root[data-theme="dark"] .rg-dag { color-scheme: dark; }
 
   .rg-map-lower {
     padding: 12px;
@@ -127,7 +132,6 @@ const CSS = `
   .rg-legend-id { font-weight: 700; }
   .rg-loc-note, .rg-wf-note { padding-top: 7px; border-top: 1px solid var(--rg-line); }
 
-  .rg-wf { --rg-blue: light-dark(#1d4ed8, #93c5fd); }
   .rg-wf-google { --rg-lab: var(--rg-blue); }
   .rg-wf-anthropic { --rg-lab: var(--rg-orange); }
   .rg-wf-openai { --rg-lab: var(--rg-teal); }
@@ -189,6 +193,62 @@ const CSS = `
   .rg-wf-detail { font-size: 12px; font-variant-ligatures: none; }
   .rg-wf-detail .rg-code { white-space: nowrap; }
   .rg-wf-gate { border-color: color-mix(in srgb, var(--rg-text) 28%, var(--rg-line)); }
+
+  .rg-diagram-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+  .rg-diagram-stage { display: grid; align-content: start; gap: 6px; }
+  .rg-diagram-tag { padding: 2px 5px; border-radius: 5px; background: var(--rg-bg); color: var(--rg-muted); }
+  .rg-diagram-effort { margin-left: 4px; color: var(--rg-muted); font-size: 10px; font-weight: 500; }
+  .rg-diagram-footer {
+    display: grid;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--rg-line);
+    border-radius: var(--r-sm, 8px);
+    background: var(--rg-surface);
+  }
+  .rg-diagram-arrow { display: block; color: var(--rg-accent); }
+
+  .rg-hub-parent { --rg-tone: var(--rg-blue); width: fit-content; max-width: 100%; margin-inline: auto; }
+  .rg-hub:not(.is-wide) .rg-hub-parent { width: 100%; }
+  .rg-hub-fan { width: 100%; height: 36px; }
+  .rg-hub-spokes { display: grid; gap: 8px; }
+  .rg-hub.is-wide .rg-hub-spokes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .rg-hub-spoke { position: relative; --rg-tone: var(--rg-line); }
+  .rg-hub:not(.is-wide) .rg-hub-spoke:first-child { --rg-spoke-lead: 8px; }
+  .rg-hub:not(.is-wide) .rg-hub-spoke { padding: var(--rg-spoke-lead, 0px) 0 0 24px; }
+  .rg-hub-spoke:not(:last-child):has(.rg-hub-branch)::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto -8px 7.25px;
+    width: 1.5px;
+    background: var(--rg-accent);
+  }
+  .rg-hub-branch { position: absolute; inset: var(--rg-spoke-lead, 0px) auto auto 0; width: 24px; height: 26px; }
+  .rg-hub.is-wide .rg-hub-spoke > .rg-card { height: 100%; }
+  .rg-hub-heading { font-weight: 700; }
+
+  .rg-dag-header { --rg-tone: var(--rg-blue); margin-bottom: 9px; }
+  .rg-dag-top { justify-content: space-between; }
+  .rg-dag-name { color: var(--rg-text); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+  .rg-dag-composes { color: var(--rg-muted); margin-top: 3px; }
+  .rg-dag-stages { display: grid; }
+  .rg-dag.is-wide .rg-dag-stages { grid-template-columns: repeat(3, minmax(0, 1fr) 18px) minmax(0, 1fr); }
+  .rg-dag-arrow { width: 18px; height: 18px; margin-left: 13px; }
+  .rg-dag.is-wide .rg-dag-arrow { margin: 16px 0 0; }
+  .rg-dag-stage { --rg-tone: var(--rg-line); }
+  .rg-dag-heading { display: flex; align-items: center; gap: 5px; font-weight: 700; }
+  .rg-dag-gate {
+    margin-top: 3px;
+    padding: 5px 6px;
+    border: 1px dashed var(--rg-muted);
+    border-radius: var(--r-sm, 8px);
+    background: var(--rg-bg);
+  }
+  .rg-dag-review { display: grid; gap: 6px; }
+  .rg-dag-review > div + div { padding-top: 5px; border-top: 1px solid var(--rg-line); }
+  .rg-dag-loop { display: block; width: fit-content; border: 1px solid var(--rg-line); }
+
 `;
 
 const SUBSYSTEMS = [
@@ -206,7 +266,7 @@ const formatLines = new Intl.NumberFormat("en").format;
 
 const LABS = { google: "Google", anthropic: "Anthropic", openai: "OpenAI", human: "Me" };
 const MODEL_LABS = {
-  Neon: "google", "Fable 5.2": "anthropic", "Opus 5.5": "anthropic",
+  Neon: "google", "Gemini 4 Neon": "google", "Fable 5.2": "anthropic", "Opus 5.5": "anthropic",
   Astra: "openai", Sol: "openai",
 };
 const WORKFLOW = [
@@ -271,7 +331,112 @@ export function mapLowering({ width }) {
   return root;
 }
 
+function labLegend(human = false) {
+  return `<div class="rg-legend rg-wf-legend">${Object.entries(LABS).filter(([lab]) => human || lab !== "human")
+    .map(([lab, name]) => `<div class="rg-legend-item rg-wf-${lab}"><span class="rg-swatch"></span>${lab === "human" ? "Human" : name}</div>`)
+    .join("")}</div>`;
+}
+
+function modelChip(name, effort) {
+  return `<span class="rg-wf-chip rg-wf-${MODEL_LABS[name]}">${name}${effort ? `<small class="rg-diagram-effort">${effort}</small>` : ""}</span>`;
+}
+
+function diagramArrow(path, viewBox, className) {
+  return `<svg class="rg-diagram-arrow ${className}" viewBox="${viewBox}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="${path}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+}
+
+function orchestratorHub({ width }) {
+  ensureStyles();
+  const wide = width >= 600;
+  const root = document.createElement("div");
+  root.className = `rg-hub${wide ? " is-wide" : ""}`;
+  const roles = [
+    ["Design & cold audit", `${modelChip("Fable 5.2")} + ${modelChip("Astra")}`,
+      "Independent reads, debate, cold prototype. Zero sunk cost."],
+    ["Implement & fix", `${modelChip("Sol")} / ${modelChip("Neon")}`,
+      "Minimal mode (1 shell tool). Bounded spec in an isolated worktree."],
+    ["Staged review & UX", `${modelChip("Sol")} → ${modelChip("Opus 5.5")} + ${modelChip("Astra")}`,
+      "Cross-lab code audit, fresh blind re-checks, separate API pass."],
+  ];
+  const center = width / 2;
+  const left = (width - 24) / 6;
+  const down = "v23m-4 -4 4 4 4 -4";
+  const fan = `M${center} 0v13M${left} 13H${width - left}` +
+    [left, center, width - left].map((x) => `M${x} 13${down}`).join("");
+  const branch = diagramArrow("M8 0v12q0 6 6 6h10m-4 -4 4 4 -4 4", "0 0 24 26", "rg-hub-branch");
+  root.innerHTML = `
+    <div class="rg-card rg-diagram-stage rg-hub-parent">
+      <div class="rg-diagram-row"><strong class="rg-title">Orchestrator</strong>${modelChip("Gemini 4 Neon")}</div>
+      <div class="rg-sub">One context-rich parent per thread</div>
+      <div class="rg-diagram-row">${["AGENTS.md", "Skills", "Memories", "Human thread"]
+        .map((item) => `<span class="rg-code rg-diagram-tag">${item}</span>`).join("")}</div>
+    </div>
+    ${wide ? diagramArrow(fan, `0 0 ${width} 36`, "rg-hub-fan") : ""}
+    <div class="rg-hub-spokes">${roles.map(([role, models, detail]) => `
+      <div class="rg-hub-spoke">
+        ${wide ? "" : branch}
+        <div class="rg-card rg-diagram-stage">
+          <div class="rg-hub-heading">${role}</div>
+          <div class="rg-diagram-row">${models}</div>
+          <div class="rg-sub">${detail}</div>
+        </div>
+      </div>`).join("")}</div>
+    <div class="rg-diagram-footer">
+      ${labLegend()}
+      <div class="rg-note">Fresh minimal context per run (low token overhead, no sunk cost). Agents can also message peers or hand off threads.</div>
+    </div>`;
+  return root;
+}
+
+function workflowDag({ width }) {
+  ensureStyles();
+  const wide = width >= 660;
+  const root = document.createElement("div");
+  root.className = `rg-dag${wide ? " is-wide" : ""}`;
+  const arrow = diagramArrow(wide ? "M1 9h16m-4 -4 4 4 -4 4" : "M9 1v16m-4 -4 4 4 4 -4", "0 0 18 18", "rg-dag-arrow");
+  const review = `<div class="rg-dag-review">
+    <div><div class="rg-sub">Pre-gate</div>${modelChip("Sol")}</div>
+    <div><div class="rg-sub">Cross-lab parallel</div><div class="rg-diagram-row">${modelChip("Opus 5.5")} + ${modelChip("Astra")}</div></div>
+    <div><span class="rg-code rg-diagram-tag rg-dag-loop">↻ Fix → fresh blind pass</span></div>
+    <div class="rg-sub">Optional: <strong>Simplify</strong> → <strong>Verified SHA</strong></div>
+  </div>`;
+  const stages = [
+    ["Design consult", "foreach", `${modelChip("Astra", "xhigh")} ${modelChip("Neon", "xhigh")} ${modelChip("Opus 5.5")}`,
+      "Read-only parallel reads, JSON schema output", ""],
+    ["Synthesize", "", modelChip("Neon"), "Reconcile consensus and scope", `
+      <div class="rg-dag-gate"><div class="rg-diagram-row"><strong>Human gate</strong><span class="rg-code">ask_user</span></div>
+        <div class="rg-sub">Only on product or scope split</div></div>`],
+    ["Implement", "run()", modelChip("Sol", "xhigh"), "Isolated git worktree + remote tests", ""],
+    ["Staged review", "run()", "", "", review],
+  ];
+  root.innerHTML = `
+    <div class="rg-card rg-dag-header">
+      <div class="rg-diagram-row rg-dag-top">
+        <div class="rg-diagram-row"><strong class="rg-code rg-dag-name">design_implement_review.py</strong><span class="rg-code rg-diagram-tag">mindroom.workflow</span></div>
+        ${labLegend(true)}
+      </div>
+      <div class="rg-sub">Saved Python workflow: every node is cached and resumable</div>
+      <div class="rg-diagram-row rg-dag-composes"><span class="rg-sub">Composes</span>
+        <span class="rg-code">implement_and_review.py</span> + <span class="rg-code">pr_review_cycle.py</span></div>
+    </div>
+    <div class="rg-dag-stages">${stages.map(([title, badge, models, detail, extra], i) => `
+      <div class="rg-card rg-diagram-stage rg-dag-stage">
+        <div class="rg-dag-heading"><span class="rg-wf-number">${i + 1}</span><span>${title}</span></div>
+        ${badge ? `<div class="rg-diagram-row"><span class="rg-code rg-diagram-tag">${badge}</span>${i === 0 ? '<span class="rg-sub">parallel</span>' : ""}</div>` : ""}
+        ${models ? `<div class="rg-diagram-row">${models}</div>` : ""}
+        ${detail ? `<div class="rg-sub">${detail}</div>` : ""}
+        ${extra}
+      </div>`).join(arrow)}</div>
+    <div class="rg-note rg-diagram-footer">Every agent(), shell(), and tool() call is saved. A failure or restart resumes from the last completed node.</div>`;
+  return root;
+}
+
 export default {
+  orchestratorHub,
+  workflowDag,
+
   modelWorkflow({ width }) {
     ensureStyles();
     const columns = width >= 680 ? 4 : width >= 460 ? 2 : 1;
