@@ -1,7 +1,7 @@
 ---
 title: "Solving my unsolved problems"
-subtitle: "Frontier models are clearing the multi-year backlog in my open-source libraries, from a Rust backend for Adaptive to ragged arrays in pipefunc"
-summary: "For years, a few problems sat unsolved in my own open-source libraries. Now AI is clearing them: a Rust triangulation backend for Adaptive, and ragged arrays in pipefunc, where five frontier models in one MindRoom thread found the architecture I had missed for two years. The shipped design lowers ragged maps onto the existing 1-D runner without touching any storage backend or scheduler."
+subtitle: "Frontier models are clearing my backlog of unsolved problems, from a 2014 physics question to a Rust backend for Adaptive and ragged arrays in pipefunc"
+summary: "For years, I carried a few problems I couldn't solve. Now AI is clearing them: a 2014 tethered-bead physics problem in two minutes, a Rust triangulation backend for Adaptive almost in one shot, and ragged arrays in pipefunc, where five frontier models in one MindRoom thread found the architecture I had missed for two years. The shipped design lowers ragged maps onto the existing 1-D runner without touching any storage backend or scheduler."
 date: 2026-12-07
 draft: true
 featured: false
@@ -20,7 +20,7 @@ categories:
   - level:intermediate
 ---
 
-For years, a few problems sat unsolved in my own open-source libraries.
+For years, I carried a few problems I couldn't solve.
 They were hard for me, and time was short.
 Lately, they've started to fall.
 
@@ -31,10 +31,16 @@ while noting the path to rigorous human understanding will be arduous ([Nature](
 Days ago, OpenAI posted a [preprint](https://github.com/openai/math) claiming an internal model disproved the smooth 4D Poincaré conjecture,
 though topologists are still checking the work ([Nature](https://www.nature.com/articles/d41586-026-03994-0)).
 When AI labs announce results on problems of that caliber,
-it's less surprising that problems that felt hard to me are yielding too.
-Mine are tiny next to a Millennium Problem.
+it's less surprising that mine are yielding too,
+even though they're tiny next to a Millennium Problem.
 
-The first was in [Adaptive]({{< ref "/post/advent-of-open-source/16-adaptive" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/python-adaptive/adaptive)), my library for adaptively sampling functions.
+The oldest dates from November 2014, my internship in [William Shih's lab](https://wyss.harvard.edu/team/core-faculty/william-shih/) at Harvard's Wyss Institute.
+I tried to analytically model how a tethered bead pulled upward moves and rotates.
+I [asked about it](https://physics.stackexchange.com/questions/144635/langevin-equations-in-translational-and-rotational-direction) on Physics Stack Exchange, and the [follow-up](https://physics.stackexchange.com/questions/145065/torque-angular-velocity-keeping-track-of-the-rotation-of-a-sphere) still has zero answers.
+With a physics bachelor's, I never cracked it.
+A few months ago, I handed it to an AI agent, and it solved the full thing in two minutes.
+
+The second was in [Adaptive]({{< ref "/post/advent-of-open-source/16-adaptive" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/python-adaptive/adaptive)), my library for adaptively sampling functions.
 Since December 2018, I'd wanted a fast native backend for the N-dimensional triangulation in `LearnerND` ([issue #59](https://github.com/python-adaptive/adaptive/issues/59)).
 A C-extension draft from December 2019 [stalled](https://github.com/python-adaptive/adaptive/pull/243).
 In April 2026, AI let me convert the triangulation algorithms almost in one shot
@@ -43,16 +49,17 @@ It shipped as an optional backend in Adaptive `v1.5`,
 30 to 300x faster standalone and 3.3x faster end-to-end in `LearnerND`.[^adaptive]
 But porting a known algorithm to Rust was mostly an implementation problem.
 
-The second was an architecture problem.
+The third was an architecture problem, and it didn't fall to a two-minute prompt or a one-shot rewrite.
 Since November 2024, I've known exactly what ragged, or variable-length, arrays should look like
 in [pipefunc]({{< ref "/post/advent-of-open-source/20-pipefunc" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/pipefunc/pipefunc), [docs](https://pipefunc.readthedocs.io/en/latest/concepts/ragged-arrays/)), my library for building function pipelines in Python.
 But I never found an architecture I wanted to maintain.
 This past weekend, it shipped in pipefunc `v0.94.0`, closing the [original issue](https://github.com/pipefunc/pipefunc/issues/443).
-It took a different workflow: five frontier models from Anthropic, OpenAI, and Google,
+It took five frontier models from Anthropic, OpenAI, and Google,
 coordinated by one orchestrator in [MindRoom]({{< ref "/post/mindroom" >}}) while I steered.
 
 {{% callout note %}}
-**TL;DR:** AI is finally clearing problems that sat in my own libraries for years.
+**TL;DR:** AI is finally clearing problems I left unsolved for years,
+from a 2014 physics question to my own open-source libraries.
 For ragged arrays in pipefunc, the hard part was architecture,
 and it took five frontier models collaborating in one MindRoom thread.
 The result {{< tooltip text="Rewrites them into a simpler form that the existing code already knows how to run." >}}lowers{{< /tooltip >}} ragged maps onto the existing 1-D runner without touching any storage backend or scheduler.
@@ -194,8 +201,8 @@ I didn't need a model to invent `j*`.
 I brought two years of UX clarity and stepped in at three gates:
 picking `j*`, rejecting the first pass, and asking for a UX review.
 
-Adaptive's Rust backend waited over seven years, and ragged arrays waited two.
-The backlog of problems I put off for years isn't stuck anymore.
+The bead problem waited twelve years, Adaptive's Rust backend over seven, and ragged arrays two.
+My backlog of unsolved problems isn't stuck anymore.
 
 Try `pip install pipefunc==0.94.0`, and see the [release](https://github.com/pipefunc/pipefunc/releases/tag/v0.94.0) and the [ragged arrays docs](https://pipefunc.readthedocs.io/en/latest/concepts/ragged-arrays/).
 
