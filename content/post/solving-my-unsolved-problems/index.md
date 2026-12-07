@@ -37,7 +37,7 @@ even though they're tiny next to a Millennium Problem.
 The oldest dates from November 2014, my internship in [William Shih's lab](https://wyss.harvard.edu/team/core-faculty/william-shih/) at Harvard's Wyss Institute.
 I tried to analytically model how a tethered bead pulled upward moves and rotates.
 My [question on Physics Stack Exchange](https://physics.stackexchange.com/questions/145065/torque-angular-velocity-keeping-track-of-the-rotation-of-a-sphere) still has zero answers twelve years later.
-With a physics bachelor's, I never cracked it.
+At the time I was just a physics bachelor's student, and I never cracked it.
 A few months ago, I handed it to an AI agent, and it solved the full thing in two minutes.
 
 The second was in [Adaptive]({{< ref "/post/advent-of-open-source/16-adaptive" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/python-adaptive/adaptive)), my library for adaptively sampling functions.
