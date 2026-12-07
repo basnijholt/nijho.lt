@@ -1,6 +1,6 @@
 ---
-title: "I knew the UX for two years. Five models cracked the architecture. 🧩"
-subtitle: "Inside the MindRoom thread where models from Anthropic, OpenAI, and Google designed, prototyped, and shipped ragged arrays on pipefunc's existing engine"
+title: "Solving my unsolved problems"
+subtitle: "After two years stuck on ragged arrays in pipefunc, five frontier models in one MindRoom thread cracked the architecture"
 summary: "Since November 2024 I knew exactly how variable-length arrays should look in pipefunc, but I never found an architecture I wanted to maintain. This weekend one MindRoom orchestrator had five frontier models debate the design, build a first pass I rejected, audit it cold, and prove a simpler idea with running code. The shipped design lowers ragged maps onto the existing 1-D runner without touching any storage backend or scheduler."
 date: 2026-12-06
 draft: true
@@ -65,9 +65,15 @@ results = pipeline.map({"doc": ["hello world", "", "ragged arrays rock"]})
 # results["total"].output          -> array([10, 0, 16])
 ```
 
-The `j*` marks an axis whose length can differ per row: two chunks, none, and three.
-Every mapped output in pipefunc lives in a rectangular array.
-The storage backends and schedulers all assume that shape.
+<div class="rg-explorer" role="region" aria-label="Interactive ragged array explorer">
+  <noscript><p>Enable JavaScript to interact with the ragged array explorer (comparing CSR <code>values</code> and <code>offsets</code> against padded <code>MaskedArray</code> storage).</p></noscript>
+</div>
+
+The `j*` marks an axis whose length can differ per row.
+Click a row, chunk, or offset above, search across chunks, or edit the documents.
+Flip to `Padded (MaskedArray)` to see the slots my old approach wasted.
+Every mapped output in pipefunc lives in a rectangular array,
+and the storage backends and schedulers all assume that shape.
 
 In March 2025, I sketched a separate storage class just for irregular outputs.[^672]
 It added a second storage hierarchy, so it stayed a draft.
@@ -113,9 +119,6 @@ A debate can go in circles, but running code settles it.
 
 ## Flattening the map, not just the data
 
-In the example from earlier, `offsets` is `[0, 2, 2, 5]`, and row `i` is `values[offsets[i]:offsets[i + 1]]`.
-The repeated `2` is the empty document.
-
 The first pass flattened the data and then built a new runner to walk it.
 Fable's prototype flattened the map too.
 [`MapSpec.lowered`](https://github.com/pipefunc/pipefunc/blob/5eff75fb69244372471c8fc1a3216db6c7c0e6e1/pipefunc/map/_mapspec.py#L277) rewrites ragged mapspecs into regular ones the existing runner already knows.
@@ -124,7 +127,7 @@ It still runs once per document and packs its outputs into CSR.
 The consumer `chunks[i, j*] -> scores[i, j*]` lowers to `chunks[j] -> scores[j]`.
 That's a plain 1-D map over the five flat chunks, so the existing runner handles the parallel work.
 
-{{< plot name="csrLowering" caption="MapSpec.lowered turns the consumer into a 1-D map over the five flat chunks, so no second runner is needed, and the storage backends and schedulers stay unchanged." >}}
+{{< plot name="mapLowering" caption="After MapSpec.lowered, the producer runs once per document, the consumer maps over flat chunks, and the reducer slices scores by offsets, with no second runner and no storage or scheduler changes." >}}
 
 Neon first tested it in a throwaway spike with two hard budgets:
 at most 600 runner lines and no regression in {{< tooltip text="A service that runs benchmarks in CI on every pull request and flags performance regressions." >}}CodSpeed{{< /tooltip >}}.
@@ -211,3 +214,5 @@ Try `pip install pipefunc==0.94.0`, and see the [release](https://github.com/pip
     Plain `iter(arr)` on multi-parent arrays now raises `NotImplementedError`, matching `len()` and `__getitem__`.
     `update_mapspec_axes` now preserves whether each axis is ragged or regular, and it's atomic on error.
     The fixes landed in commits `470acea` and `1fc5179`.
+
+<script type="module" src="ragged-explorer.js"></script>

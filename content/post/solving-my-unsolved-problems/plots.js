@@ -1,7 +1,7 @@
-// MindRoom collaboration, net production LOC by PR, and the pipefunc 0.94.0 CSR lowering.
+// MindRoom collaboration, net production LOC by PR, and the pipefunc 0.94.0 MapSpec lowering.
 const STYLE_ID = "rg-frontier-model-plots-styles";
 const CSS = `
-  .rg-wf, .rg-wrap, .rg-loc {
+  .rg-wf, .rg-map-lower, .rg-loc {
     color-scheme: light;
     --rg-surface: var(--mr-surface, var(--surface, light-dark(#f8fafc, #111827)));
     --rg-bg: var(--mr-bg, var(--bg, light-dark(#ffffff, #0b1120)));
@@ -19,19 +19,66 @@ const CSS = `
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .rg-wf,
-    :root:not([data-theme="light"]) .rg-wrap,
+    :root:not([data-theme="light"]) .rg-map-lower,
     :root:not([data-theme="light"]) .rg-loc { color-scheme: dark; }
   }
   :root[data-theme="dark"] .rg-wf,
-  :root[data-theme="dark"] .rg-wrap,
+  :root[data-theme="dark"] .rg-map-lower,
   :root[data-theme="dark"] .rg-loc { color-scheme: dark; }
 
-  .rg-wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(148px, 0.52fr) minmax(0, 1.25fr);
-    gap: 10px;
+  .rg-map-lower {
+    padding: 12px;
+    border: 1px solid var(--rg-line);
+    border-radius: var(--r, 14px);
+    background: var(--rg-surface);
   }
-  .rg-wrap.is-narrow { grid-template-columns: minmax(0, 1fr); }
+  .rg-lower-flow {
+    display: grid;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .rg-map-lower.is-wide .rg-lower-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rg-lower-stage {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--rg-line);
+    border-top: 3px solid var(--rg-tone);
+    border-radius: var(--r-sm, 8px);
+    background: var(--rg-bg);
+  }
+  .rg-lower-stage:nth-child(1) { --rg-tone: var(--rg-teal); }
+  .rg-lower-stage:nth-child(2) { --rg-tone: var(--rg-orange); }
+  .rg-lower-stage:nth-child(3) { --rg-tone: var(--rg-accent); }
+  .rg-lower-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; }
+  .rg-lower-role { color: var(--rg-muted); font-size: 12px; font-weight: 600; }
+  .rg-lower-map {
+    display: grid;
+    gap: 4px;
+    margin-block: 2px;
+    padding: 6px;
+    border-radius: var(--r-sm, 8px);
+    background: var(--rg-surface);
+  }
+  .rg-map-lower .rg-code { overflow-wrap: anywhere; }
+  .rg-map-lower .rg-title .rg-code { font-size: inherit; font-weight: 650; }
+  .rg-lower-heading .rg-code { font-weight: 600; }
+  .rg-lower-before { color: var(--rg-muted); }
+  .rg-lower-after { font-weight: 700; }
+  .rg-lower-arrow {
+    position: absolute;
+    z-index: 1;
+    bottom: -15px;
+    left: 14px;
+    color: var(--rg-accent);
+    background: var(--rg-surface);
+    font: 600 14px/16px var(--rg-mono);
+  }
+  .rg-map-lower.is-wide .rg-lower-arrow { inset: 46% -13px auto auto; }
+
   .rg-card {
     min-width: 0;
     padding: 12px 10px;
@@ -40,16 +87,9 @@ const CSS = `
     border-top: 3px solid var(--rg-tone);
     border-radius: var(--r, 10px);
   }
-  .rg-card--ragged { --rg-tone: var(--rg-teal); }
-  .rg-card--runner { --rg-tone: var(--rg-orange); }
-  .rg-card--ragged, .rg-card--runner {
-    background: color-mix(in srgb, var(--rg-tone) 4%, var(--rg-surface));
-  }
   .rg-title { color: var(--rg-tone); font-size: 15px; font-weight: 700; }
   .rg-sub, .rg-note { color: var(--rg-muted); font-size: 12px; }
-  .rg-mapspec { margin: 2px 0; overflow-wrap: anywhere; }
-  .rg-code, .rg-pill, .rg-arrow, .rg-cell { font: 11px/1.4 var(--rg-mono); }
-  .rg-inline-code { display: inline; }
+  .rg-code { font: 11px/1.4 var(--rg-mono); }
   .rg-rows { display: grid; gap: 4px; margin: 10px 0 6px; }
   .rg-row {
     padding: 4px 7px;
@@ -67,9 +107,6 @@ const CSS = `
     font-size: 11px;
     font-weight: 700;
   }
-  .rg-doc-first { --rg-doc-tone: var(--rg-teal); }
-  .rg-doc-last { --rg-doc-tone: var(--rg-orange); }
-  .rg-doc-label { color: var(--rg-doc-tone, var(--rg-muted)); }
   .rg-badge {
     padding: 0 5px;
     border-radius: 999px;
@@ -78,49 +115,6 @@ const CSS = `
     font-weight: 500;
     white-space: nowrap;
   }
-  .rg-mid { display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; }
-  .rg-step { font-size: 13px; font-weight: 700; }
-  .rg-step-action { display: block; white-space: nowrap; }
-  .rg-pill {
-    padding: 3px 6px;
-    border: 1px solid var(--rg-accent);
-    border-radius: 999px;
-    background: var(--rg-bg);
-    white-space: nowrap;
-  }
-  .rg-arrow { color: var(--rg-accent); font-size: 18px; font-weight: 600; line-height: 1; }
-  .rg-offsets {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 2px 5px;
-    padding: 4px 6px;
-    border: 1px solid var(--rg-line);
-    border-radius: var(--r-sm, 6px);
-    background: var(--rg-surface);
-  }
-  .rg-offset-label { color: var(--rg-muted); }
-  .rg-strip {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    margin-top: 10px;
-    border: 1px solid var(--rg-line);
-    border-radius: var(--r-sm, 6px);
-    background: var(--rg-bg);
-    text-align: center;
-    overflow: hidden;
-  }
-  .rg-strip > * { background: color-mix(in srgb, var(--rg-doc-tone) 10%, var(--rg-bg)); }
-  .rg-strip-label { padding-block: 3px; border-bottom: 1px solid var(--rg-line); font-size: 11px; font-weight: 700; }
-  .rg-strip-label.rg-doc-first { grid-column: span 2; border-right: 1px solid var(--rg-line); }
-  .rg-strip-label.rg-doc-last { grid-column: span 3; }
-  .rg-cell { padding-block: 6px; overflow-wrap: anywhere; }
-  .rg-cell:not(:last-child) { border-right: 1px solid var(--rg-line); }
-  .rg-empty { margin-top: 5px; }
-  .rg-actions { display: grid; gap: 6px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--rg-line); }
-  .rg-action { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px; font-size: 12px; }
-  .rg-action-label { font-weight: 700; }
-  .rg-total { margin-top: 3px; font-weight: 600; }
 
   .rg-loc {
     --rg-first-pr: light-dark(#a65037, #e28b72);
@@ -197,8 +191,6 @@ const CSS = `
   .rg-wf-gate { border-color: color-mix(in srgb, var(--rg-text) 28%, var(--rg-line)); }
 `;
 
-const DOCS = [["hello", "world"], [], ["ragged", "arrays", "rock"]];
-const DOC_CLASSES = ["rg-doc-first", "", "rg-doc-last"];
 const SUBSYSTEMS = [
   ["Runner and eager hooks", 1919, 280],
   ["MapSpec and shapes", 1243, 275],
@@ -248,6 +240,37 @@ function ensureStyles() {
   document.head.appendChild(style);
 }
 
+export function mapLowering({ width }) {
+  ensureStyles();
+  const wide = width >= 600;
+  const root = document.createElement("div");
+  root.className = `rg-map-lower${wide ? " is-wide" : ""}`;
+  const stages = [
+    ["Producer", "split_doc", "doc[i] -> chunks[i, j*]", "doc[i] -> chunks[i]",
+      'Run once per doc. Pack CSR as <span class="rg-code">values</span> and <span class="rg-code">offsets</span>.'],
+    ["Consumer", "score_chunk", "chunks[i, j*] -> scores[i, j*]", "chunks[j] -> scores[j]",
+      'Map over flat <span class="rg-code">values</span> in 1-D. Keep the runner and schedulers unchanged.'],
+    ["Reducer", "sum_scores", "scores[i, :] -> total[i]", "total = [10, 0, 16]",
+      'Slice flat <span class="rg-code">scores</span> by <span class="rg-code">offsets</span> and sum each row.'],
+  ];
+  root.innerHTML = `
+    <div class="rg-title"><span class="rg-code">MapSpec.lowered</span>: Flatten the map</div>
+    <div class="rg-lower-flow">${stages.map(([role, func, before, after, note], i) => `
+      <div class="rg-lower-stage">
+        <div class="rg-lower-heading">
+          <span class="rg-lower-role">${i + 1}. ${role}</span>
+          <strong class="rg-code">${func}</strong>
+        </div>
+        <div class="rg-lower-map">
+          <div class="rg-code rg-lower-before">${before}</div>
+          <div class="rg-code rg-lower-after">${i < 2 ? 'Lowered: ' : ''}${after}</div>
+        </div>
+        <div class="rg-sub">${note}</div>
+        ${i < 2 ? `<span class="rg-lower-arrow" aria-hidden="true">${wide ? "→" : "↓"}</span>` : ""}
+      </div>`).join("")}</div>`;
+  return root;
+}
+
 export default {
   modelWorkflow({ width }) {
     ensureStyles();
@@ -289,60 +312,7 @@ export default {
     return root;
   },
 
-  csrLowering({ width }) {
-    ensureStyles();
-    const narrow = width < 560;
-    const root = document.createElement("div");
-    root.className = narrow ? "rg-wrap is-narrow" : "rg-wrap";
-    const rows = DOCS.map((words, i) => `
-      <div class="rg-row">
-        <div class="rg-row-head">
-          <div class="rg-doc-label ${DOC_CLASSES[i]}">doc ${i}</div>
-          <div class="rg-badge">len ${words.length}</div>
-        </div>
-        <div class="rg-code">[${words.map((word) => `"${word}"`).join(", ")}]</div>
-      </div>`).join("");
-    const cells = DOCS.flatMap((words, i) => words.map((word) =>
-      `<div class="rg-cell ${DOC_CLASSES[i]}">${word}</div>`
-    )).join("");
-    root.innerHTML = `
-      <div class="rg-card rg-card--ragged">
-        <div class="rg-title">Ragged rows</div>
-        <div class="rg-code rg-mapspec">doc[i] -> chunks[i, j*]</div>
-        <div class="rg-sub">Variable lengths per parent</div>
-        <div class="rg-rows">${rows}</div>
-        <div class="rg-note">No padding sentinels</div>
-      </div>
-      <div class="rg-mid">
-        <div class="rg-step">Pack as CSR<div class="rg-step-action">+ lower consumer <span class="rg-code rg-inline-code">j*</span></div></div>
-        <div class="rg-pill">MapSpec.lowered</div>
-        <div class="rg-arrow" aria-hidden="true">${narrow ? "↓" : "→"}</div>
-        <div class="rg-offsets rg-code"><div class="rg-offset-label">offsets</div><div>[0, 2, 2, 5]</div></div>
-        <div class="rg-note">5 flat items, 1-D index</div>
-      </div>
-      <div class="rg-card rg-card--runner">
-        <div class="rg-title">Existing 1-D runner</div>
-        <div class="rg-code rg-mapspec">chunks[j] -> scores[j]</div>
-        <div class="rg-sub">Unchanged storage and schedulers</div>
-        <div class="rg-strip">
-          <div class="rg-strip-label rg-doc-label rg-doc-first">doc 0</div>
-          <div class="rg-strip-label rg-doc-label rg-doc-last">doc 2</div>
-          ${cells}
-        </div>
-        <div class="rg-note rg-empty">doc 1: empty slice <div class="rg-code rg-inline-code">[2:2]</div></div>
-        <div class="rg-actions">
-          <div class="rg-action">
-            <div class="rg-action-label">Map</div>
-            <div><div class="rg-code rg-inline-code">scores</div> runs over all 5 items in parallel</div>
-          </div>
-          <div class="rg-action">
-            <div class="rg-action-label">Reduce</div>
-            <div><div class="rg-code rg-inline-code">offsets</div> slices rows back <div class="rg-code rg-total">-> total = [10, 0, 16]</div></div>
-          </div>
-        </div>
-      </div>`;
-    return root;
-  },
+  mapLowering,
 
   locComparison({ Plot, width }) {
     ensureStyles();
