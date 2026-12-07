@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>Solving my unsolved problems</title>
+  <desc>One orchestrator and five models from three labs tackle the backlog. Sol's $0.39 is the median for a fresh
+        full-diff review at high effort. The ragged-array patch has 100% line and branch coverage.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="glow-teal" cx="76%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-blue" cx="78%" cy="80%" r="42%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-left" cx="12%" cy="40%" r="36%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background & ambient glows -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow-left)"/>
+  <rect width="1200" height="630" fill="url(#glow-teal)"/>
+  <rect width="1200" height="630" fill="url(#glow-blue)"/>
+
+  <!-- Subtle dot grid on left -->
+  <g fill="#94a3b8" opacity="0.08">
+    <circle cx="44" cy="44" r="1.4"/><circle cx="44" cy="80" r="1.4"/><circle cx="44" cy="116" r="1.4"/><circle cx="44" cy="152" r="1.4"/><circle cx="44" cy="188" r="1.4"/><circle cx="44" cy="224" r="1.4"/><circle cx="44" cy="260" r="1.4"/><circle cx="44" cy="296" r="1.4"/><circle cx="44" cy="332" r="1.4"/><circle cx="44" cy="368" r="1.4"/><circle cx="44" cy="404" r="1.4"/><circle cx="44" cy="440" r="1.4"/><circle cx="44" cy="476" r="1.4"/><circle cx="44" cy="512" r="1.4"/><circle cx="44" cy="548" r="1.4"/><circle cx="44" cy="584" r="1.4"/><circle cx="80" cy="44" r="1.4"/><circle cx="80" cy="80" r="1.4"/><circle cx="80" cy="116" r="1.4"/><circle cx="80" cy="152" r="1.4"/><circle cx="80" cy="188" r="1.4"/><circle cx="80" cy="224" r="1.4"/><circle cx="80" cy="260" r="1.4"/><circle cx="80" cy="296" r="1.4"/><circle cx="80" cy="332" r="1.4"/><circle cx="80" cy="368" r="1.4"/><circle cx="80" cy="404" r="1.4"/><circle cx="80" cy="440" r="1.4"/><circle cx="80" cy="476" r="1.4"/><circle cx="80" cy="512" r="1.4"/><circle cx="80" cy="548" r="1.4"/><circle cx="80" cy="584" r="1.4"/><circle cx="116" cy="44" r="1.4"/><circle cx="116" cy="80" r="1.4"/><circle cx="116" cy="116" r="1.4"/><circle cx="116" cy="152" r="1.4"/><circle cx="116" cy="188" r="1.4"/><circle cx="116" cy="224" r="1.4"/><circle cx="116" cy="260" r="1.4"/><circle cx="116" cy="296" r="1.4"/><circle cx="116" cy="332" r="1.4"/><circle cx="116" cy="368" r="1.4"/><circle cx="116" cy="404" r="1.4"/><circle cx="116" cy="440" r="1.4"/><circle cx="116" cy="476" r="1.4"/><circle cx="116" cy="512" r="1.4"/><circle cx="116" cy="548" r="1.4"/><circle cx="116" cy="584" r="1.4"/><circle cx="152" cy="44" r="1.4"/><circle cx="152" cy="80" r="1.4"/><circle cx="152" cy="116" r="1.4"/><circle cx="152" cy="152" r="1.4"/><circle cx="152" cy="188" r="1.4"/><circle cx="152" cy="224" r="1.4"/><circle cx="152" cy="260" r="1.4"/><circle cx="152" cy="296" r="1.4"/><circle cx="152" cy="332" r="1.4"/><circle cx="152" cy="368" r="1.4"/><circle cx="152" cy="404" r="1.4"/><circle cx="152" cy="440" r="1.4"/><circle cx="152" cy="476" r="1.4"/><circle cx="152" cy="512" r="1.4"/><circle cx="152" cy="548" r="1.4"/><circle cx="152" cy="584" r="1.4"/><circle cx="188" cy="44" r="1.4"/><circle cx="188" cy="80" r="1.4"/><circle cx="188" cy="116" r="1.4"/><circle cx="188" cy="152" r="1.4"/><circle cx="188" cy="188" r="1.4"/><circle cx="188" cy="224" r="1.4"/><circle cx="188" cy="260" r="1.4"/><circle cx="188" cy="296" r="1.4"/><circle cx="188" cy="332" r="1.4"/><circle cx="188" cy="368" r="1.4"/><circle cx="188" cy="404" r="1.4"/><circle cx="188" cy="440" r="1.4"/><circle cx="188" cy="476" r="1.4"/><circle cx="188" cy="512" r="1.4"/><circle cx="188" cy="548" r="1.4"/><circle cx="188" cy="584" r="1.4"/><circle cx="224" cy="44" r="1.4"/><circle cx="224" cy="80" r="1.4"/><circle cx="224" cy="116" r="1.4"/><circle cx="224" cy="152" r="1.4"/><circle cx="224" cy="188" r="1.4"/><circle cx="224" cy="224" r="1.4"/><circle cx="224" cy="260" r="1.4"/><circle cx="224" cy="296" r="1.4"/><circle cx="224" cy="332" r="1.4"/><circle cx="224" cy="368" r="1.4"/><circle cx="224" cy="404" r="1.4"/><circle cx="224" cy="440" r="1.4"/><circle cx="224" cy="476" r="1.4"/><circle cx="224" cy="512" r="1.4"/><circle cx="224" cy="548" r="1.4"/><circle cx="224" cy="584" r="1.4"/><circle cx="260" cy="44" r="1.4"/><circle cx="260" cy="80" r="1.4"/><circle cx="260" cy="116" r="1.4"/><circle cx="260" cy="152" r="1.4"/><circle cx="260" cy="188" r="1.4"/><circle cx="260" cy="224" r="1.4"/><circle cx="260" cy="260" r="1.4"/><circle cx="260" cy="296" r="1.4"/><circle cx="260" cy="332" r="1.4"/><circle cx="260" cy="368" r="1.4"/><circle cx="260" cy="404" r="1.4"/><circle cx="260" cy="440" r="1.4"/><circle cx="260" cy="476" r="1.4"/><circle cx="260" cy="512" r="1.4"/><circle cx="260" cy="548" r="1.4"/><circle cx="260" cy="584" r="1.4"/><circle cx="296" cy="44" r="1.4"/><circle cx="296" cy="80" r="1.4"/><circle cx="296" cy="116" r="1.4"/><circle cx="296" cy="152" r="1.4"/><circle cx="296" cy="188" r="1.4"/><circle cx="296" cy="224" r="1.4"/><circle cx="296" cy="260" r="1.4"/><circle cx="296" cy="296" r="1.4"/><circle cx="296" cy="332" r="1.4"/><circle cx="296" cy="368" r="1.4"/><circle cx="296" cy="404" r="1.4"/><circle cx="296" cy="440" r="1.4"/><circle cx="296" cy="476" r="1.4"/><circle cx="296" cy="512" r="1.4"/><circle cx="296" cy="548" r="1.4"/><circle cx="296" cy="584" r="1.4"/><circle cx="332" cy="44" r="1.4"/><circle cx="332" cy="80" r="1.4"/><circle cx="332" cy="116" r="1.4"/><circle cx="332" cy="152" r="1.4"/><circle cx="332" cy="188" r="1.4"/><circle cx="332" cy="224" r="1.4"/><circle cx="332" cy="260" r="1.4"/><circle cx="332" cy="296" r="1.4"/><circle cx="332" cy="332" r="1.4"/><circle cx="332" cy="368" r="1.4"/><circle cx="332" cy="404" r="1.4"/><circle cx="332" cy="440" r="1.4"/><circle cx="332" cy="476" r="1.4"/><circle cx="332" cy="512" r="1.4"/><circle cx="332" cy="548" r="1.4"/><circle cx="332" cy="584" r="1.4"/><circle cx="368" cy="44" r="1.4"/><circle cx="368" cy="80" r="1.4"/><circle cx="368" cy="116" r="1.4"/><circle cx="368" cy="152" r="1.4"/><circle cx="368" cy="188" r="1.4"/><circle cx="368" cy="224" r="1.4"/><circle cx="368" cy="260" r="1.4"/><circle cx="368" cy="296" r="1.4"/><circle cx="368" cy="332" r="1.4"/><circle cx="368" cy="368" r="1.4"/><circle cx="368" cy="404" r="1.4"/><circle cx="368" cy="440" r="1.4"/><circle cx="368" cy="476" r="1.4"/><circle cx="368" cy="512" r="1.4"/><circle cx="368" cy="548" r="1.4"/><circle cx="368" cy="584" r="1.4"/><circle cx="404" cy="44" r="1.4"/><circle cx="404" cy="80" r="1.4"/><circle cx="404" cy="116" r="1.4"/><circle cx="404" cy="152" r="1.4"/><circle cx="404" cy="188" r="1.4"/><circle cx="404" cy="224" r="1.4"/><circle cx="404" cy="260" r="1.4"/><circle cx="404" cy="296" r="1.4"/><circle cx="404" cy="332" r="1.4"/><circle cx="404" cy="368" r="1.4"/><circle cx="404" cy="404" r="1.4"/><circle cx="404" cy="440" r="1.4"/><circle cx="404" cy="476" r="1.4"/><circle cx="404" cy="512" r="1.4"/><circle cx="404" cy="548" r="1.4"/><circle cx="404" cy="584" r="1.4"/><circle cx="440" cy="44" r="1.4"/><circle cx="440" cy="80" r="1.4"/><circle cx="440" cy="116" r="1.4"/><circle cx="440" cy="152" r="1.4"/><circle cx="440" cy="188" r="1.4"/><circle cx="440" cy="224" r="1.4"/><circle cx="440" cy="260" r="1.4"/><circle cx="440" cy="296" r="1.4"/><circle cx="440" cy="332" r="1.4"/><circle cx="440" cy="368" r="1.4"/><circle cx="440" cy="404" r="1.4"/><circle cx="440" cy="440" r="1.4"/><circle cx="440" cy="476" r="1.4"/><circle cx="440" cy="512" r="1.4"/><circle cx="440" cy="548" r="1.4"/><circle cx="440" cy="584" r="1.4"/><circle cx="476" cy="44" r="1.4"/><circle cx="476" cy="80" r="1.4"/><circle cx="476" cy="116" r="1.4"/><circle cx="476" cy="152" r="1.4"/><circle cx="476" cy="188" r="1.4"/><circle cx="476" cy="224" r="1.4"/><circle cx="476" cy="260" r="1.4"/><circle cx="476" cy="296" r="1.4"/><circle cx="476" cy="332" r="1.4"/><circle cx="476" cy="368" r="1.4"/><circle cx="476" cy="404" r="1.4"/><circle cx="476" cy="440" r="1.4"/><circle cx="476" cy="476" r="1.4"/><circle cx="476" cy="512" r="1.4"/><circle cx="476" cy="548" r="1.4"/><circle cx="476" cy="584" r="1.4"/><circle cx="512" cy="44" r="1.4"/><circle cx="512" cy="80" r="1.4"/><circle cx="512" cy="116" r="1.4"/><circle cx="512" cy="152" r="1.4"/><circle cx="512" cy="188" r="1.4"/><circle cx="512" cy="224" r="1.4"/><circle cx="512" cy="260" r="1.4"/><circle cx="512" cy="296" r="1.4"/><circle cx="512" cy="332" r="1.4"/><circle cx="512" cy="368" r="1.4"/><circle cx="512" cy="404" r="1.4"/><circle cx="512" cy="440" r="1.4"/><circle cx="512" cy="476" r="1.4"/><circle cx="512" cy="512" r="1.4"/><circle cx="512" cy="548" r="1.4"/><circle cx="512" cy="584" r="1.4"/><circle cx="548" cy="44" r="1.4"/><circle cx="548" cy="80" r="1.4"/><circle cx="548" cy="116" r="1.4"/><circle cx="548" cy="152" r="1.4"/><circle cx="548" cy="188" r="1.4"/><circle cx="548" cy="224" r="1.4"/><circle cx="548" cy="260" r="1.4"/><circle cx="548" cy="296" r="1.4"/><circle cx="548" cy="332" r="1.4"/><circle cx="548" cy="368" r="1.4"/><circle cx="548" cy="404" r="1.4"/><circle cx="548" cy="440" r="1.4"/><circle cx="548" cy="476" r="1.4"/><circle cx="548" cy="512" r="1.4"/><circle cx="548" cy="548" r="1.4"/><circle cx="548" cy="584" r="1.4"/><circle cx="584" cy="44" r="1.4"/><circle cx="584" cy="80" r="1.4"/><circle cx="584" cy="116" r="1.4"/><circle cx="584" cy="152" r="1.4"/><circle cx="584" cy="188" r="1.4"/><circle cx="584" cy="224" r="1.4"/><circle cx="584" cy="260" r="1.4"/><circle cx="584" cy="296" r="1.4"/><circle cx="584" cy="332" r="1.4"/><circle cx="584" cy="368" r="1.4"/><circle cx="584" cy="404" r="1.4"/><circle cx="584" cy="440" r="1.4"/><circle cx="584" cy="476" r="1.4"/><circle cx="584" cy="512" r="1.4"/><circle cx="584" cy="548" r="1.4"/><circle cx="584" cy="584" r="1.4"/>
+  </g>
+
+  <!-- Left column: Editorial Typography -->
+  <rect x="64" y="64" width="44" height="4" rx="2" fill="url(#accent-line)"/>
+  <text x="122" y="71" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" font-weight="600"
+        letter-spacing="0.14em" fill="#94a3b8">NIJHO.LT</text>
+
+  <g font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="56" font-weight="800" letter-spacing="-0.02em">
+    <text x="64" y="186" fill="#f8fafc">Solving my</text>
+    <text x="64" y="252" fill="#60a5fa">unsolved</text>
+    <text x="64" y="318" fill="#f8fafc">problems</text>
+  </g>
+
+  <g font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" fill="#94a3b8">
+    <text x="64" y="376">One orchestrator, minimal models from three labs,</text>
+    <text x="64" y="406">and a durable MindRoom workflow in Python.</text>
+  </g>
+
+  <!-- Bottom-left key metrics strip -->
+  <g transform="translate(64, 490)">
+    <rect x="0" y="0" width="156" height="80" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="16" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#f8fafc">116 runs</text>
+    <text x="16" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">5 models, 3 labs</text>
+    <rect x="166" y="0" width="192" height="80" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="182" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#2dd4bf">6,211 → 1,292</text>
+    <text x="182" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">net prod lines</text>
+    <rect x="368" y="0" width="146" height="80" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="384" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#60a5fa">3 gates</text>
+    <text x="384" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">human check-ins</text>
+  </g>
+
+  <!-- Right column: the backlog and the durable workflow -->
+  <clipPath id="clip-backlog">
+    <rect x="620" y="58" width="512" height="192" rx="14"/>
+  </clipPath>
+  <rect x="620" y="58" width="512" height="192" rx="14" fill="#151d29"/>
+  <rect x="620" y="58" width="512" height="192" rx="14" fill="#2dd4bf" fill-opacity="0.04"/>
+  <rect x="620" y="58" width="512" height="4" fill="#2dd4bf" clip-path="url(#clip-backlog)"/>
+  <rect x="620" y="58" width="512" height="192" rx="14" fill="none"
+        stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="646" y="100" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19" font-weight="800"
+        fill="#2dd4bf">Unsolved backlog</text>
+  <rect x="982" y="82" width="124" height="26" rx="13" fill="#0f766e"
+        fill-opacity="0.22" stroke="#2dd4bf" stroke-opacity="0.55"/>
+  <text x="1044" y="99.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace"
+        font-size="12" font-weight="700" letter-spacing="0.1em"
+        fill="#99f6e4">3 CLEARED</text>
+  <line x1="646" y1="120" x2="1106" y2="120" stroke="#334155" stroke-opacity="0.8"/>
+  <rect x="636" y="200" width="480" height="30" rx="7" fill="#fb923c" fill-opacity="0.09" stroke="#fb923c" stroke-opacity="0.28"/>
+  <text x="646" y="150" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="400"
+        fill="#64748b">2014</text>
+  <text x="704" y="150" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" font-weight="400"
+        fill="#e2e8f0">Tethered-bead physics</text>
+  <text x="1106" y="150" text-anchor="end" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="13"
+        font-weight="400" fill="#99f6e4">2 min</text>
+  <text x="646" y="184" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="400"
+        fill="#64748b">2018</text>
+  <text x="704" y="184" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" font-weight="400"
+        fill="#e2e8f0">Adaptive Rust backend</text>
+  <text x="1106" y="184" text-anchor="end" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="13"
+        font-weight="400" fill="#99f6e4">almost in one shot</text>
+  <text x="646" y="220" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="700"
+        fill="#fb923c">2024</text>
+  <text x="704" y="220" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" font-weight="700"
+        fill="#f8fafc">pipefunc ragged arrays</text>
+  <text x="1106" y="220" text-anchor="end" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12"
+        font-weight="700" fill="#fed7aa">architecture</text>
+
+  <line x1="876" y1="252" x2="876" y2="321" stroke="#60a5fa" stroke-width="2.5"/>
+  <polygon points="868,320 884,320 876,333" fill="#60a5fa"/>
+  <rect x="686" y="278" width="380" height="28" rx="14" fill="#101d35"
+        stroke="#60a5fa" stroke-width="1.3"/>
+  <text x="876" y="296.5" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" font-weight="700"
+        fill="#f1f5f9" xml:space="preserve">Hard architecture → <tspan fill="#93c5fd">durable Python workflow</tspan></text>
+
+  <clipPath id="clip-workflow">
+    <rect x="620" y="334" width="512" height="236" rx="14"/>
+  </clipPath>
+  <rect x="620" y="334" width="512" height="236" rx="14" fill="#151d29"/>
+  <rect x="620" y="334" width="512" height="236" rx="14" fill="#60a5fa" fill-opacity="0.04"/>
+  <rect x="620" y="334" width="512" height="4" fill="#60a5fa" clip-path="url(#clip-workflow)"/>
+  <rect x="620" y="334" width="512" height="236" rx="14" fill="none"
+        stroke="#60a5fa" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="646" y="376" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19" font-weight="800"
+        fill="#60a5fa">Durable MindRoom workflow</text>
+  <rect x="982" y="358" width="124" height="26" rx="13" fill="#2563eb"
+        fill-opacity="0.22" stroke="#60a5fa" stroke-opacity="0.55"/>
+  <text x="1044" y="375.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace"
+        font-size="11.5" font-weight="700" letter-spacing="0.08em"
+        fill="#dbeafe">RESUME-SAFE</text>
+  <line x1="646" y1="394" x2="1106" y2="394" stroke="#334155" stroke-opacity="0.8"/>
+  <text x="646" y="434" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">MODELS</text>
+  <rect x="726" y="408" width="120" height="44" rx="8" fill="#ea580c"
+        fill-opacity="0.14" stroke="#fb923c" stroke-opacity="0.55"/>
+  <text x="786" y="426" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="12.5" font-weight="700"
+        fill="#fed7aa">Anthropic</text>
+  <text x="786" y="442" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11"
+        fill="#cbd5e1">Fable · Opus</text>
+  <rect x="856" y="408" width="120" height="44" rx="8" fill="#0f766e"
+        fill-opacity="0.16" stroke="#2dd4bf" stroke-opacity="0.55"/>
+  <text x="916" y="426" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="12.5" font-weight="700"
+        fill="#99f6e4">OpenAI</text>
+  <text x="916" y="442" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11"
+        fill="#cbd5e1">Astra · Sol</text>
+  <rect x="986" y="408" width="120" height="44" rx="8" fill="#2563eb"
+        fill-opacity="0.16" stroke="#60a5fa" stroke-opacity="0.55"/>
+  <text x="1046" y="426" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="12.5" font-weight="700"
+        fill="#dbeafe">Google</text>
+  <text x="1046" y="442" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11"
+        fill="#cbd5e1">Gemini 4 Neon</text>
+
+  <text x="646" y="487" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">REVIEW</text>
+  <rect x="726" y="464" width="124" height="38" rx="8" fill="#0f766e"
+        fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.6"/>
+  <text x="788" y="487.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace"
+        font-size="12.5" font-weight="700" fill="#99f6e4">Sol · $0.39</text>
+  <path d="M854,483 H872 m-4,-4 l4,4 -4,4" fill="none" stroke="#94a3b8"
+        stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="876" y="464" width="230" height="38" rx="8" fill="#111827" stroke="#334155"/>
+  <text x="991" y="487.5" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif"
+        font-size="13" fill="#94a3b8" xml:space="preserve"><tspan fill="#fed7aa" font-weight="700">Opus 5.5</tspan> + <tspan fill="#99f6e4" font-weight="700">Astra</tspan></text>
+
+  <text x="646" y="536" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#64748b">RESULT</text>
+  <rect x="726" y="514" width="380" height="36" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="916" y="536.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12.5"
+        fill="#94a3b8" xml:space="preserve"><tspan fill="#93c5fd" font-weight="700">pipefunc v0.94.0</tspan> · <tspan fill="#99f6e4">MapSpec.lowered</tspan> · <tspan fill="#e2e8f0">100% cov</tspan></text>
+</svg>
