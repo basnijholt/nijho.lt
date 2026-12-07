@@ -42,7 +42,7 @@ A few months ago, I handed it to an AI agent, and it solved the full thing in tw
 
 The second was in [Adaptive]({{< ref "/post/advent-of-open-source/16-adaptive" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/python-adaptive/adaptive)), my library for adaptively sampling functions.
 Since December 2018, I'd wanted a fast native backend for the N-dimensional triangulation in {{< tooltip text="Adaptive's learner for functions of many variables, built on a triangulation of the sampled points." >}}<code>LearnerND</code>{{< /tooltip >}} ([issue #59](https://github.com/python-adaptive/adaptive/issues/59)).
-A C-extension draft from December 2019 [stalled](https://github.com/python-adaptive/adaptive/pull/243).
+A [December 2019 C-extension PR](https://github.com/python-adaptive/adaptive/pull/243) only targeted a few small functions, not the whole algorithm.
 In April 2026, AI let me convert the triangulation algorithms almost in one shot
 into [`adaptive-triangulation`](https://github.com/python-adaptive/adaptive-triangulation), a clean {{< tooltip text="A library for writing Python extensions in Rust." >}}PyO3{{< /tooltip >}} Rust crate.
 It shipped as an optional backend in Adaptive `v1.5`,
