@@ -1,5 +1,5 @@
 ---
-title: "Why self-learning agent skills bloat, and how I trimmed mine 🧹"
+title: "Making automatic skill learning actually useful 🧹"
 subtitle: "What 100 audited rules and a few A/B tests taught me about automatic skill learning"
 summary: "I modeled my MindRoom skill learner on Hermes Agent, and my agent's library filled up with generic advice, old incidents, and copies of its own memory. Here's what I measured, why I think skills should come from the user, and how I changed the learner."
 date: 2026-12-07
