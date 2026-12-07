@@ -140,14 +140,16 @@ When needed, agents can also message each other directly or hand work to another
 
 ## From ad-hoc orchestration to durable workflows
 
-Turning a working pattern into a workflow follows the same philosophy as making a skill.
+Once an orchestration pattern works reliably by hand, MindRoom lets me turn it into a [durable workflow](https://docs.mindroom.chat/tools/workflows/):
+a plain Python script that wires sub-agent calls, shell steps, and human check-ins together in code.
+
+Turning a pattern into a workflow follows the same philosophy as making a skill.
 As I wrote in [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}):
 "You only know what to put in it after you've repeated it."
 I never design a workflow up front in the abstract.
-I do the thing by hand with my agent several times,
+I do the thing by hand with my agent several times, guided only by `AGENTS.md` and my skills,
 until the pattern settles and I know what actually works.
-After this multi-model loop had worked repeatedly by hand, guided only by `AGENTS.md` and my skills,
-I saved it as a MindRoom workflow.
+Only then do I save it as Python code.
 
 Why Python instead of more instructions in `AGENTS.md`?
 If you use Claude Code or Codex, you've probably felt this.
@@ -160,7 +162,7 @@ when to stop and ask me, and how much it may spend are enforced instead of hoped
 
 If you know Claude Code's [dynamic workflows](https://code.claude.com/docs/en/workflows), the idea is similar.
 There, a sandboxed JavaScript script orchestrates Claude subagents.
-MindRoom's [durable workflows](https://docs.mindroom.chat/tools/workflows/) are far more general, because they're full Python.
+MindRoom's durable workflows are far more general, because they're full Python.
 That allows any agent graph: any {{< tooltip text="Directed acyclic graph: a network of steps that flows forward without loops, where branches can split apart and merge back together." >}}DAG{{< /tooltip >}}, diamond-shaped fan-out and fan-in, or review loops.
 Agents can message each other directly, and small workflows call each other like functions.
 My design workflow, for example, simply calls an implement-and-review workflow at the end.
@@ -208,6 +210,7 @@ def main(args):
 
 ### Why GPT-6.2 Sol always reviews first
 
+Inside that implement-and-review stage, GPT-6.2 Sol always reviews the diff before Opus or Astra ever see it.
 The reason is simple: cost.
 In my own logs, a fresh review of a full diff by GPT-6.2 Sol at its default `high` effort
 has a median cost of $0.39.
@@ -223,15 +226,22 @@ When Sol goes first, it requests changes 68% of the time (219 of 320 threads).
 By the time Opus and Astra see the diff, they're much more likely to approve on the first pass.
 Opus's first-pass approval rate rises from 71% to 85%, and Astra's from 30% to 37%.[^review-cost]
 
+Putting Sol in front does make any single review cycle longer, since Opus and Astra wait for Sol to approve first.
+In practice, I barely feel that latency.
+As I explained in [my previous post]({{< ref "/post/orchestrating-orchestrators" >}}), I run many threads in parallel,
+and they don't surface back to me until they're done or need more input.
+The whole staged loop stays hands-off.
+
 ## Inside the pipefunc thread
 
 On Friday, December 4, I handed ragged arrays to one MindRoom thread.
 Over the weekend, the orchestrator made 116 sub-agent runs across five models, and I stepped in at three gates.[^runs]
 
 **Gate 1, the design debate.**
-Fable 5.2 and Astra read `main` and my old branch in parallel.
+Fable 5.2 and Astra read `main` and my old draft branch in parallel.
 Both converged on {{< tooltip text="Compressed Sparse Row: all rows packed into one flat values array, plus an offsets array that marks where each row starts and ends." >}}CSR{{< /tooltip >}}, a flat `values` array plus `offsets`, so storage stays rectangular.
-They split on the UX: Fable backed `j*` mapspecs, and Astra preferred explicit `explode` and `regroup` helpers.
+They split on the UX: Fable backed marking variable-length axes directly in the pipeline spec (`j*`),
+while Astra preferred explicit `explode` and `regroup` helpers.
 Agreement across two labs validated the storage, and their split pinpointed the one call only the maintainer should make.
 I knew which UX I wanted, so I picked `j*`.
 
