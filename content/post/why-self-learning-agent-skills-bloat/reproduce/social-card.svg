@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="glow-teal" cx="78%" cy="80%" r="42%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-amber" cx="76%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-left" cx="12%" cy="40%" r="36%">
+      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background & ambient glows -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow-left)"/>
+  <rect width="1200" height="630" fill="url(#glow-teal)"/>
+  <rect width="1200" height="630" fill="url(#glow-amber)"/>
+
+  <!-- Subtle dot grid on left -->
+  <g fill="#94a3b8" opacity="0.08">
+    <circle cx="44" cy="44" r="1.4"/><circle cx="44" cy="80" r="1.4"/><circle cx="44" cy="116" r="1.4"/><circle cx="44" cy="152" r="1.4"/><circle cx="44" cy="188" r="1.4"/><circle cx="44" cy="224" r="1.4"/><circle cx="44" cy="260" r="1.4"/><circle cx="44" cy="296" r="1.4"/><circle cx="44" cy="332" r="1.4"/><circle cx="44" cy="368" r="1.4"/><circle cx="44" cy="404" r="1.4"/><circle cx="44" cy="440" r="1.4"/><circle cx="44" cy="476" r="1.4"/><circle cx="44" cy="512" r="1.4"/><circle cx="44" cy="548" r="1.4"/><circle cx="44" cy="584" r="1.4"/><circle cx="80" cy="44" r="1.4"/><circle cx="80" cy="80" r="1.4"/><circle cx="80" cy="116" r="1.4"/><circle cx="80" cy="152" r="1.4"/><circle cx="80" cy="188" r="1.4"/><circle cx="80" cy="224" r="1.4"/><circle cx="80" cy="260" r="1.4"/><circle cx="80" cy="296" r="1.4"/><circle cx="80" cy="332" r="1.4"/><circle cx="80" cy="368" r="1.4"/><circle cx="80" cy="404" r="1.4"/><circle cx="80" cy="440" r="1.4"/><circle cx="80" cy="476" r="1.4"/><circle cx="80" cy="512" r="1.4"/><circle cx="80" cy="548" r="1.4"/><circle cx="80" cy="584" r="1.4"/><circle cx="116" cy="44" r="1.4"/><circle cx="116" cy="80" r="1.4"/><circle cx="116" cy="116" r="1.4"/><circle cx="116" cy="152" r="1.4"/><circle cx="116" cy="188" r="1.4"/><circle cx="116" cy="224" r="1.4"/><circle cx="116" cy="260" r="1.4"/><circle cx="116" cy="296" r="1.4"/><circle cx="116" cy="332" r="1.4"/><circle cx="116" cy="368" r="1.4"/><circle cx="116" cy="404" r="1.4"/><circle cx="116" cy="440" r="1.4"/><circle cx="116" cy="476" r="1.4"/><circle cx="116" cy="512" r="1.4"/><circle cx="116" cy="548" r="1.4"/><circle cx="116" cy="584" r="1.4"/><circle cx="152" cy="44" r="1.4"/><circle cx="152" cy="80" r="1.4"/><circle cx="152" cy="116" r="1.4"/><circle cx="152" cy="152" r="1.4"/><circle cx="152" cy="188" r="1.4"/><circle cx="152" cy="224" r="1.4"/><circle cx="152" cy="260" r="1.4"/><circle cx="152" cy="296" r="1.4"/><circle cx="152" cy="332" r="1.4"/><circle cx="152" cy="368" r="1.4"/><circle cx="152" cy="404" r="1.4"/><circle cx="152" cy="440" r="1.4"/><circle cx="152" cy="476" r="1.4"/><circle cx="152" cy="512" r="1.4"/><circle cx="152" cy="548" r="1.4"/><circle cx="152" cy="584" r="1.4"/><circle cx="188" cy="44" r="1.4"/><circle cx="188" cy="80" r="1.4"/><circle cx="188" cy="116" r="1.4"/><circle cx="188" cy="152" r="1.4"/><circle cx="188" cy="188" r="1.4"/><circle cx="188" cy="224" r="1.4"/><circle cx="188" cy="260" r="1.4"/><circle cx="188" cy="296" r="1.4"/><circle cx="188" cy="332" r="1.4"/><circle cx="188" cy="368" r="1.4"/><circle cx="188" cy="404" r="1.4"/><circle cx="188" cy="440" r="1.4"/><circle cx="188" cy="476" r="1.4"/><circle cx="188" cy="512" r="1.4"/><circle cx="188" cy="548" r="1.4"/><circle cx="188" cy="584" r="1.4"/><circle cx="224" cy="44" r="1.4"/><circle cx="224" cy="80" r="1.4"/><circle cx="224" cy="116" r="1.4"/><circle cx="224" cy="152" r="1.4"/><circle cx="224" cy="188" r="1.4"/><circle cx="224" cy="224" r="1.4"/><circle cx="224" cy="260" r="1.4"/><circle cx="224" cy="296" r="1.4"/><circle cx="224" cy="332" r="1.4"/><circle cx="224" cy="368" r="1.4"/><circle cx="224" cy="404" r="1.4"/><circle cx="224" cy="440" r="1.4"/><circle cx="224" cy="476" r="1.4"/><circle cx="224" cy="512" r="1.4"/><circle cx="224" cy="548" r="1.4"/><circle cx="224" cy="584" r="1.4"/><circle cx="260" cy="44" r="1.4"/><circle cx="260" cy="80" r="1.4"/><circle cx="260" cy="116" r="1.4"/><circle cx="260" cy="152" r="1.4"/><circle cx="260" cy="188" r="1.4"/><circle cx="260" cy="224" r="1.4"/><circle cx="260" cy="260" r="1.4"/><circle cx="260" cy="296" r="1.4"/><circle cx="260" cy="332" r="1.4"/><circle cx="260" cy="368" r="1.4"/><circle cx="260" cy="404" r="1.4"/><circle cx="260" cy="440" r="1.4"/><circle cx="260" cy="476" r="1.4"/><circle cx="260" cy="512" r="1.4"/><circle cx="260" cy="548" r="1.4"/><circle cx="260" cy="584" r="1.4"/><circle cx="296" cy="44" r="1.4"/><circle cx="296" cy="80" r="1.4"/><circle cx="296" cy="116" r="1.4"/><circle cx="296" cy="152" r="1.4"/><circle cx="296" cy="188" r="1.4"/><circle cx="296" cy="224" r="1.4"/><circle cx="296" cy="260" r="1.4"/><circle cx="296" cy="296" r="1.4"/><circle cx="296" cy="332" r="1.4"/><circle cx="296" cy="368" r="1.4"/><circle cx="296" cy="404" r="1.4"/><circle cx="296" cy="440" r="1.4"/><circle cx="296" cy="476" r="1.4"/><circle cx="296" cy="512" r="1.4"/><circle cx="296" cy="548" r="1.4"/><circle cx="296" cy="584" r="1.4"/><circle cx="332" cy="44" r="1.4"/><circle cx="332" cy="80" r="1.4"/><circle cx="332" cy="116" r="1.4"/><circle cx="332" cy="152" r="1.4"/><circle cx="332" cy="188" r="1.4"/><circle cx="332" cy="224" r="1.4"/><circle cx="332" cy="260" r="1.4"/><circle cx="332" cy="296" r="1.4"/><circle cx="332" cy="332" r="1.4"/><circle cx="332" cy="368" r="1.4"/><circle cx="332" cy="404" r="1.4"/><circle cx="332" cy="440" r="1.4"/><circle cx="332" cy="476" r="1.4"/><circle cx="332" cy="512" r="1.4"/><circle cx="332" cy="548" r="1.4"/><circle cx="332" cy="584" r="1.4"/><circle cx="368" cy="44" r="1.4"/><circle cx="368" cy="80" r="1.4"/><circle cx="368" cy="116" r="1.4"/><circle cx="368" cy="152" r="1.4"/><circle cx="368" cy="188" r="1.4"/><circle cx="368" cy="224" r="1.4"/><circle cx="368" cy="260" r="1.4"/><circle cx="368" cy="296" r="1.4"/><circle cx="368" cy="332" r="1.4"/><circle cx="368" cy="368" r="1.4"/><circle cx="368" cy="404" r="1.4"/><circle cx="368" cy="440" r="1.4"/><circle cx="368" cy="476" r="1.4"/><circle cx="368" cy="512" r="1.4"/><circle cx="368" cy="548" r="1.4"/><circle cx="368" cy="584" r="1.4"/><circle cx="404" cy="44" r="1.4"/><circle cx="404" cy="80" r="1.4"/><circle cx="404" cy="116" r="1.4"/><circle cx="404" cy="152" r="1.4"/><circle cx="404" cy="188" r="1.4"/><circle cx="404" cy="224" r="1.4"/><circle cx="404" cy="260" r="1.4"/><circle cx="404" cy="296" r="1.4"/><circle cx="404" cy="332" r="1.4"/><circle cx="404" cy="368" r="1.4"/><circle cx="404" cy="404" r="1.4"/><circle cx="404" cy="440" r="1.4"/><circle cx="404" cy="476" r="1.4"/><circle cx="404" cy="512" r="1.4"/><circle cx="404" cy="548" r="1.4"/><circle cx="404" cy="584" r="1.4"/><circle cx="440" cy="44" r="1.4"/><circle cx="440" cy="80" r="1.4"/><circle cx="440" cy="116" r="1.4"/><circle cx="440" cy="152" r="1.4"/><circle cx="440" cy="188" r="1.4"/><circle cx="440" cy="224" r="1.4"/><circle cx="440" cy="260" r="1.4"/><circle cx="440" cy="296" r="1.4"/><circle cx="440" cy="332" r="1.4"/><circle cx="440" cy="368" r="1.4"/><circle cx="440" cy="404" r="1.4"/><circle cx="440" cy="440" r="1.4"/><circle cx="440" cy="476" r="1.4"/><circle cx="440" cy="512" r="1.4"/><circle cx="440" cy="548" r="1.4"/><circle cx="440" cy="584" r="1.4"/><circle cx="476" cy="44" r="1.4"/><circle cx="476" cy="80" r="1.4"/><circle cx="476" cy="116" r="1.4"/><circle cx="476" cy="152" r="1.4"/><circle cx="476" cy="188" r="1.4"/><circle cx="476" cy="224" r="1.4"/><circle cx="476" cy="260" r="1.4"/><circle cx="476" cy="296" r="1.4"/><circle cx="476" cy="332" r="1.4"/><circle cx="476" cy="368" r="1.4"/><circle cx="476" cy="404" r="1.4"/><circle cx="476" cy="440" r="1.4"/><circle cx="476" cy="476" r="1.4"/><circle cx="476" cy="512" r="1.4"/><circle cx="476" cy="548" r="1.4"/><circle cx="476" cy="584" r="1.4"/><circle cx="512" cy="44" r="1.4"/><circle cx="512" cy="80" r="1.4"/><circle cx="512" cy="116" r="1.4"/><circle cx="512" cy="152" r="1.4"/><circle cx="512" cy="188" r="1.4"/><circle cx="512" cy="224" r="1.4"/><circle cx="512" cy="260" r="1.4"/><circle cx="512" cy="296" r="1.4"/><circle cx="512" cy="332" r="1.4"/><circle cx="512" cy="368" r="1.4"/><circle cx="512" cy="404" r="1.4"/><circle cx="512" cy="440" r="1.4"/><circle cx="512" cy="476" r="1.4"/><circle cx="512" cy="512" r="1.4"/><circle cx="512" cy="548" r="1.4"/><circle cx="512" cy="584" r="1.4"/><circle cx="548" cy="44" r="1.4"/><circle cx="548" cy="80" r="1.4"/><circle cx="548" cy="116" r="1.4"/><circle cx="548" cy="152" r="1.4"/><circle cx="548" cy="188" r="1.4"/><circle cx="548" cy="224" r="1.4"/><circle cx="548" cy="260" r="1.4"/><circle cx="548" cy="296" r="1.4"/><circle cx="548" cy="332" r="1.4"/><circle cx="548" cy="368" r="1.4"/><circle cx="548" cy="404" r="1.4"/><circle cx="548" cy="440" r="1.4"/><circle cx="548" cy="476" r="1.4"/><circle cx="548" cy="512" r="1.4"/><circle cx="548" cy="548" r="1.4"/><circle cx="548" cy="584" r="1.4"/><circle cx="584" cy="44" r="1.4"/><circle cx="584" cy="80" r="1.4"/><circle cx="584" cy="116" r="1.4"/><circle cx="584" cy="152" r="1.4"/><circle cx="584" cy="188" r="1.4"/><circle cx="584" cy="224" r="1.4"/><circle cx="584" cy="260" r="1.4"/><circle cx="584" cy="296" r="1.4"/><circle cx="584" cy="332" r="1.4"/><circle cx="584" cy="368" r="1.4"/><circle cx="584" cy="404" r="1.4"/><circle cx="584" cy="440" r="1.4"/><circle cx="584" cy="476" r="1.4"/><circle cx="584" cy="512" r="1.4"/><circle cx="584" cy="548" r="1.4"/><circle cx="584" cy="584" r="1.4"/>
+  </g>
+
+  <!-- Left column: Editorial Typography -->
+  <rect x="64" y="64" width="44" height="4" rx="2" fill="url(#accent-line)"/>
+  <text x="122" y="71" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" font-weight="600" letter-spacing="0.14em" fill="#94a3b8">NIJHO.LT</text>
+
+  <text x="64" y="190" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="50" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">Making automatic</text>
+  <text x="64" y="254" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="50" font-weight="800" letter-spacing="-0.02em"><tspan fill="#2dd4bf">skill learning</tspan></text>
+  <text x="64" y="318" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="50" font-weight="800" letter-spacing="-0.02em" fill="#f8fafc">actually useful</text>
+
+  <text x="64" y="376" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19.5" fill="#94a3b8">Three choices I copied from Hermes Agent,</text>
+  <text x="64" y="406" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19.5" fill="#94a3b8">and what they did to my agent's skill library.</text>
+
+  <!-- Bottom-left key metrics strip -->
+  <g transform="translate(64, 488)">
+    <rect x="0" y="0" width="166" height="82" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="16" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#fb923c">60% waste</text>
+    <text x="16" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">in 100 audited rules</text>
+    <rect x="176" y="0" width="174" height="82" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="192" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#2dd4bf">4.5x fewer</text>
+    <text x="192" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">tokens, 0 trap errors</text>
+    <rect x="360" y="0" width="156" height="82" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>
+    <text x="376" y="35" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="20" font-weight="800" fill="#f8fafc">12x fewer</text>
+    <text x="376" y="59" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" fill="#94a3b8">daily skill reviews</text>
+  </g>
+
+  <!-- Right column: learner before and after -->
+  <clipPath id="clip-card-56"><rect x="620" y="56" width="516" height="222" rx="14"/></clipPath>
+  <rect x="620" y="56" width="516" height="222" rx="14" fill="#151d29"/>
+  <rect x="620" y="56" width="516" height="222" rx="14" fill="#fb923c" fill-opacity="0.05"/>
+  <rect x="620" y="56" width="516" height="4" fill="#fb923c" clip-path="url(#clip-card-56)"/>
+  <rect x="620" y="56" width="516" height="222" rx="14" fill="none" stroke="#fb923c" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="646" y="100" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19" font-weight="800" fill="#fb923c">Before: step-counter learner</text>
+  <rect x="996" y="80" width="118" height="26" rx="13" fill="#c2410c" fill-opacity="0.22" stroke="#fb923c" stroke-opacity="0.55"/>
+  <text x="1055.0" y="97.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="700" letter-spacing="0.1em" fill="#fed7aa">163 / DAY</text>
+  <line x1="646" y1="122" x2="1110" y2="122" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+  <clipPath id="clip-audit"><rect x="646" y="134" width="464" height="22" rx="5"/></clipPath>
+  <rect x="646.0" y="134" width="185.6" height="22" fill="#2dd4bf" fill-opacity="0.45" stroke="#2dd4bf" stroke-width="1.4" clip-path="url(#clip-audit)"/>
+  <text x="738.8" y="149.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="700" fill="#f8fafc">40% keep</text>
+  <text x="738.8" y="175" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="11.5" fill="#99f6e4">24% local traps · 16% prefs</text>
+  <rect x="831.6" y="134" width="278.4" height="22" fill="#fb923c" fill-opacity="0.42" stroke="#fb923c" stroke-width="1.4" clip-path="url(#clip-audit)"/>
+  <text x="970.8" y="149.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="700" fill="#f8fafc">60% waste</text>
+  <text x="970.8" y="175" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="11.5" fill="#fed7aa">28% generic · 19% stale · 13% dupes</text>
+  <text x="646" y="203" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">TRIGGER</text>
+  <text x="750" y="203" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>Every 10 tool steps (~once per message)</tspan></text>
+  <text x="646" y="229" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">PROMPT</text>
+  <text x="750" y="229" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="14" fill="#fed7aa">"Be ACTIVE"</tspan><tspan> → ~9 in 10 runs edited a skill</tspan></text>
+  <text x="646" y="255" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">LIBRARY</text>
+  <text x="750" y="255" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>32 learned skills grew to 6.1 MB</tspan></text>
+
+  <line x1="878" y1="278" x2="878" y2="335" stroke="#2dd4bf" stroke-width="2.5"/>
+  <polygon points="870,333 886,333 878,346" fill="#2dd4bf"/>
+  <rect x="748" y="299" width="260" height="28" rx="14" fill="#0f2826" stroke="#2dd4bf" stroke-width="1.3"/>
+  <text x="878" y="317.5" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#99f6e4">Evidence gate + 64 KB cap</text>
+
+  <clipPath id="clip-card-348"><rect x="620" y="348" width="516" height="226" rx="14"/></clipPath>
+  <rect x="620" y="348" width="516" height="226" rx="14" fill="#151d29"/>
+  <rect x="620" y="348" width="516" height="226" rx="14" fill="#2dd4bf" fill-opacity="0.05"/>
+  <rect x="620" y="348" width="516" height="4" fill="#2dd4bf" clip-path="url(#clip-card-348)"/>
+  <rect x="620" y="348" width="516" height="226" rx="14" fill="none" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="646" y="392" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="19" font-weight="800" fill="#2dd4bf">After: evidence-gated learner</text>
+  <rect x="988" y="372" width="126" height="26" rx="13" fill="#0f766e" fill-opacity="0.22" stroke="#2dd4bf" stroke-opacity="0.55"/>
+  <text x="1051.0" y="389.5" text-anchor="middle" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" font-weight="700" letter-spacing="0.1em" fill="#99f6e4">13.5 / DAY</text>
+  <line x1="646" y1="414" x2="1110" y2="414" stroke="#334155" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="646" y="434" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">Bloated live</text>
+  <text x="1110" y="434" text-anchor="end" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" fill="#fed7aa">3.62M tok · 3/30 errors</text>
+  <rect x="646" y="441" width="464" height="13" rx="4" fill="#1e293b"/>
+  <rect x="646" y="441" width="464.000" height="13" rx="4" fill="#fb923c" fill-opacity="0.42" stroke="#fb923c" stroke-width="1.2"/>
+  <text x="646" y="472" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">Compact</text>
+  <text x="1110" y="472" text-anchor="end" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="12" fill="#99f6e4">0.81M tok · 0/30 errors · 92% score</text>
+  <rect x="646" y="479" width="464" height="13" rx="4" fill="#1e293b"/>
+  <rect x="646" y="479" width="103.669" height="13" rx="4" fill="#2dd4bf" fill-opacity="0.45" stroke="#2dd4bf" stroke-width="1.2"/>
+  <text x="646" y="525" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">TRIGGER</text>
+  <text x="750" y="525" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>Corrections, tool failures, or skill errors</tspan></text>
+  <text x="646" y="551" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">FALSE EDITS</text>
+  <text x="750" y="551" font-family="'Inter', 'DejaVu Sans', system-ui, sans-serif" font-size="15" fill="#e2e8f0" xml:space="preserve"><tspan>3/12 → 0/12 on sessions to skip</tspan></text>
+</svg>

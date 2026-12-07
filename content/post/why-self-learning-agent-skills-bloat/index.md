@@ -5,6 +5,10 @@ summary: "I copied Hermes Agent's automatic skill learner into MindRoom nearly u
 date: 2026-12-07
 draft: true
 featured: false
+image:
+  caption: "Making automatic skill learning actually useful: before and after replacing Hermes Agent's step-counter learner with an evidence gate and 64 KB skill budget"
+  focal_point: ""
+  preview_only: true
 authors:
   - admin
 tags:
@@ -21,7 +25,7 @@ categories:
 
 My development agent was reviewing its own skills roughly once for every message I sent.
 Nearly nine times out of ten, it found something to edit.
-One of the things it learned was "run tests before pushing."
+One of the things it learned was "run tests before pushing." 😭
 
 In [MindRoom](https://github.com/mindroom-ai/mindroom), my open-source multi-agent framework ([introduced here]({{< ref "/post/mindroom" >}})), agents keep reusable know-how in [skills](https://docs.mindroom.chat/skills/).
 A skill is a small folder anchored by a {{< tooltip text="The main instruction file of a skill. Optional reference notes and scripts sit next to it in the same folder." >}}SKILL.md{{< /tooltip >}} file, loaded on demand instead of stuffed into every prompt.
