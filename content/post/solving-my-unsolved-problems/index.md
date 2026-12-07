@@ -128,12 +128,12 @@ From Anthropic, {{< tooltip text="Anthropic's frontier reasoning model." >}}Clau
 From OpenAI, {{< tooltip text="OpenAI's frontier reasoning model." >}}GPT-6.2 Astra{{< /tooltip >}} and {{< tooltip text="OpenAI's fast coding and review model." >}}GPT-6.2 Sol{{< /tooltip >}}.
 From Google, Gemini 4 Neon again.
 
-Three things make this work on hard architecture problems.
-Fresh context removes sunk cost, because a model auditing code it never wrote has nothing to defend.
-Models from different labs have different blind spots, so their disagreements are informative.
-And minimal mode keeps the overhead low.
-In my [native harness tests]({{< ref "/post/native-harness-tools" >}}), a minimal agent with one shell tool used 58 to 76% fewer tokens,
-with pass rates within a few runs of the standard agent.
+Three things make this work on hard architecture problems:
+
+1. **Fresh context removes sunk cost.** A model auditing code it never wrote has nothing to defend.
+2. **Different labs have different blind spots.** Their disagreements are informative.
+3. **Minimal mode keeps the overhead low.** In my [native harness tests]({{< ref "/post/native-harness-tools" >}}), a minimal agent with one shell tool used 58 to 76% fewer tokens, with pass rates within a few runs of the standard agent.
+
 When needed, agents can also message each other directly or hand work to another thread, while I stay in one.
 
 {{< plot name="orchestratorHub" caption="One context-rich orchestrator per thread dispatches bounded jobs to minimal, fresh-context sub-agents from Anthropic, OpenAI, and Google, and only comes to me at decision points." >}}
