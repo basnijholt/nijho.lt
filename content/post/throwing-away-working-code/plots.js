@@ -23,7 +23,7 @@ const CSS = `
   :root[data-theme="dark"] .rg-loc { color-scheme: dark; }
 
   .rg-wrap {
-    --rg-teal: light-dark(#0f766e, #5eead4);
+    --rg-teal: light-dark(#0b5d56, #5eead4);
     --rg-orange: light-dark(#9a3412, #fdba74);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(124px, 0.52fr) minmax(0, 1.25fr);
