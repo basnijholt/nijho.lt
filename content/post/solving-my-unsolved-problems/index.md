@@ -200,6 +200,23 @@ def main(args):
     return run("implement_and_review", args={"spec": consensus["spec"]})
 ```
 
+### Why GPT-6.2 Sol always reviews first
+
+The reason is simple: cost.
+In my own logs, a fresh review of a full diff by GPT-6.2 Sol at its default `high` effort
+has a median cost of $0.39.
+The same review costs $1.13 with Claude Opus 5.5 and $1.76 with GPT-6.2 Astra.
+With Astra at {{< tooltip text="An extra-high reasoning-effort setting, where the model thinks longer before answering." >}}<code>xhigh</code>{{< /tooltip >}}, it's $4.34, 11x more.
+
+{{< plot name="reviewCostByModel" caption="Median API cost of a fresh full-diff code review across 8,010 MindRoom sub-agent runs (Nov 16 to Dec 7, 2026). Default reasoning effort is high unless noted." >}}
+
+So Sol reviews first, and I only escalate to Opus and Astra once Sol fully approves.
+There's no point paying $2 to $4 for a heavyweight model to catch an obvious bug or a missing test
+that a $0.39 model would have caught just as well.
+When Sol goes first, it requests changes 68% of the time (219 of 320 threads).
+By the time Opus and Astra see the diff, they're much more likely to approve on the first pass.
+Opus's first-pass approval rate rises from 71% to 85%, and Astra's from 30% to 37%.[^review-cost]
+
 ## Inside the pipefunc thread
 
 On Friday, December 4, I handed ragged arrays to one MindRoom thread.
@@ -207,7 +224,7 @@ Over the weekend, the orchestrator made 116 sub-agent runs across five models, a
 
 **Gate 1, the design debate.**
 Fable 5.2 and Astra read `main` and my old branch in parallel.
-Fable ran at {{< tooltip text="An extra-high reasoning-effort setting, where the model thinks longer before answering." >}}<code>xhigh</code>{{< /tooltip >}}, and Astra at its default high effort.
+Fable ran at `xhigh`, and Astra at its default high effort.
 Both converged on {{< tooltip text="Compressed Sparse Row: all rows packed into one flat values array, plus an offsets array that marks where each row starts and ends." >}}CSR{{< /tooltip >}}, a flat `values` array plus `offsets`, so storage stays rectangular.
 They split on the UX: Fable backed `j*` mapspecs, and Astra preferred explicit `explode` and `regroup` helpers.
 Agreement across two labs validated the storage.
@@ -282,6 +299,15 @@ Try `pip install pipefunc==0.94.0`, and see the [release](https://github.com/pip
 [^720]: PR [#720](https://github.com/pipefunc/pipefunc/pull/720), from 2025-04-10 to its last commit on 2025-10-02: 104 commits, 13 production files, +580 net production lines, plus 2,334 test lines and 448 docs lines.
     It padded with `np.ma.MaskedArray` and `np.ma.masked`.
     PR [#881](https://github.com/pipefunc/pipefunc/pull/881) (31 commits, +1,299/-155) merged into its branch on 2025-09-24.
+
+[^review-cost]: From my MindRoom delegation logs: 8,010 completed fresh full-diff code reviews from 2026-11-16 to 2026-12-07, priced at API token rates with prompt caching.
+    All runs used `high` effort unless noted.
+    Median per review, with mean, interquartile range, and number of runs:
+    GPT-6.2 Sol $0.39 ($0.44, $0.21 to $0.60, 1,323), Sol at `xhigh` $0.94 ($0.97, $0.72 to $1.20, 95),
+    Claude Opus 5.5 $1.13 ($1.41, $0.64 to $1.88, 2,438), Gemini 4 Neon $1.29 ($1.49, $0.84 to $1.94, 120),
+    GPT-6.2 Astra $1.76 ($1.98, $1.06 to $2.63, 3,549), Claude Fable 5.2 $3.68 ($4.11, $2.31 to $4.66, 58),
+    and Astra at `xhigh` $4.34 ($4.55, $3.36 to $5.51, 427).
+    First-pass approvals without vs with a prior Sol review: Opus 425 of 602 (71%) vs 196 of 231 (85%), and Astra 168 of 564 (30%) vs 94 of 257 (37%).
 
 [^runs]: Completed sub-agent runs: 33 Gemini 4 Neon at `xhigh`, 28 Claude Opus 5.5, 26 GPT-6.2 Astra, 19 GPT-6.2 Sol at `xhigh`, 7 more Sol, and 3 Claude Fable 5.2 at `xhigh`.
 

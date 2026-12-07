@@ -1,7 +1,7 @@
-// MindRoom collaboration, net production LOC by PR, and the pipefunc 0.94.0 MapSpec lowering.
+// MindRoom collaboration and review costs, net production LOC by PR, and pipefunc 0.94.0 MapSpec lowering.
 const STYLE_ID = "rg-frontier-model-plots-styles";
 const CSS = `
-  .rg-wf, .rg-map-lower, .rg-loc, .rg-hub, .rg-dag {
+  .rg-wf, .rg-map-lower, .rg-loc, .rg-hub, .rg-dag, .rg-cost {
     color-scheme: light;
     --rg-surface: var(--mr-surface, var(--surface, light-dark(#f8fafc, #111827)));
     --rg-bg: var(--mr-bg, var(--bg, light-dark(#ffffff, #0b1120)));
@@ -23,13 +23,15 @@ const CSS = `
     :root:not([data-theme="light"]) .rg-map-lower,
     :root:not([data-theme="light"]) .rg-loc,
     :root:not([data-theme="light"]) .rg-hub,
-    :root:not([data-theme="light"]) .rg-dag { color-scheme: dark; }
+    :root:not([data-theme="light"]) .rg-dag,
+    :root:not([data-theme="light"]) .rg-cost { color-scheme: dark; }
   }
   :root[data-theme="dark"] .rg-wf,
   :root[data-theme="dark"] .rg-map-lower,
   :root[data-theme="dark"] .rg-loc,
   :root[data-theme="dark"] .rg-hub,
-  :root[data-theme="dark"] .rg-dag { color-scheme: dark; }
+  :root[data-theme="dark"] .rg-dag,
+  :root[data-theme="dark"] .rg-cost { color-scheme: dark; }
 
   .rg-map-lower {
     padding: 12px;
@@ -124,13 +126,15 @@ const CSS = `
   .rg-loc {
     --rg-first-pr: light-dark(#a65037, #e28b72);
     --rg-shipped-pr: light-dark(#2166af, #67adfa);
+  }
+  .rg-loc, .rg-cost {
     --rg-scope-fill: color-mix(in srgb, var(--rg-text) 7%, transparent);
   }
   .rg-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 5px; }
   .rg-legend-item { display: flex; align-items: baseline; gap: 6px; }
   .rg-swatch { width: 10px; height: 10px; align-self: center; flex: none; border-radius: 2px; }
   .rg-legend-id { font-weight: 700; }
-  .rg-loc-note, .rg-wf-note { padding-top: 7px; border-top: 1px solid var(--rg-line); }
+  .rg-loc-note, .rg-wf-note, .rg-cost-note { padding-top: 7px; border-top: 1px solid var(--rg-line); }
 
   .rg-wf-google { --rg-lab: var(--rg-blue); }
   .rg-wf-anthropic { --rg-lab: var(--rg-orange); }
@@ -263,6 +267,15 @@ const PRS = [
   { pr: "#1014", label: "After redesign", total: "1,292", color: "var(--rg-shipped-pr)" },
 ];
 const formatLines = new Intl.NumberFormat("en").format;
+const REVIEW_COSTS = [
+  { model: "GPT-6.2 Sol", lab: "openai", p50: 0.39, mult: "1x", stage: "gate", n: 1323 },
+  { model: "GPT-6.2 Sol (xhigh)", lab: "openai", p50: 0.94, mult: "2.4x", stage: "gate", n: 95 },
+  { model: "Claude Opus 5.5", lab: "anthropic", p50: 1.13, mult: "2.9x", stage: "heavy", n: 2438 },
+  { model: "Gemini 4 Neon", lab: "google", p50: 1.29, mult: "3.3x", stage: "heavy", n: 120 },
+  { model: "GPT-6.2 Astra", lab: "openai", p50: 1.76, mult: "4.5x", stage: "heavy", n: 3549 },
+  { model: "Claude Fable 5.2", lab: "anthropic", p50: 3.68, mult: "9.4x", stage: "heavy", n: 58 },
+  { model: "GPT-6.2 Astra (xhigh)", lab: "openai", p50: 4.34, mult: "11x", stage: "heavy", n: 427 },
+];
 
 const LABS = { google: "Google", anthropic: "Anthropic", openai: "OpenAI", human: "Me" };
 const MODEL_LABS = {
@@ -478,6 +491,72 @@ export default {
   },
 
   mapLowering,
+
+  reviewCostByModel({ Plot, width }) {
+    ensureStyles();
+    const narrow = width < 500;
+    const channels = { fy: "model", x: "p50" };
+    const chart = Plot.plot({
+      width,
+      height: 36 * REVIEW_COSTS.length + 55,
+      marginTop: 8,
+      marginLeft: narrow ? 108 : 144,
+      marginRight: 88,
+      marginBottom: 46,
+      style: { background: "transparent", fontFamily: "var(--rg-body)", fontSize: "12px" },
+      x: {
+        domain: [0, 4.8],
+        label: "Median cost per fresh code review (USD)",
+        labelAnchor: "center",
+        labelArrow: false,
+        grid: true,
+        ticks: narrow ? [0, 2, 4] : [0, 1, 2, 3, 4],
+        tickFormat: (d) => `$${d}`,
+      },
+      y: { axis: null },
+      fy: {
+        domain: REVIEW_COSTS.map(({ model }) => model),
+        label: null,
+        padding: 0.14,
+        tickSize: 0,
+        tickPadding: 8,
+        tickFormat: narrow ? (label) => label.replace(" (xhigh)", "\n(xhigh)") : undefined,
+      },
+      color: {
+        domain: ["openai", "anthropic", "google"],
+        range: ["var(--rg-teal)", "var(--rg-orange)", "var(--rg-blue)"],
+      },
+      marks: [
+        Plot.rect(REVIEW_COSTS.filter(({ stage }) => stage === "gate"), { fy: "model", fill: "var(--rg-scope-fill)", rx: 3 }),
+        Plot.barX(REVIEW_COSTS, { ...channels, fill: "lab", insetTop: 5, insetBottom: 5, rx: 2 }),
+        Plot.text(REVIEW_COSTS, {
+          ...channels,
+          text: ({ p50, mult }) => `$${p50.toFixed(2)} (${mult})`,
+          fill: "var(--text, var(--mr-text, currentColor))",
+          textAnchor: "start",
+          dx: 5,
+          fontSize: 11.5,
+        }),
+      ],
+    });
+    // The shortcode's container supplies the image role and accessible name.
+    chart.removeAttribute("role");
+    chart.removeAttribute("aria-label");
+    for (const node of chart.querySelectorAll("[role], [aria-label]")) {
+      node.removeAttribute("role");
+      node.removeAttribute("aria-label");
+    }
+
+    const root = document.createElement("div");
+    root.className = "rg-cost";
+    root.innerHTML = labLegend();
+    const note = document.createElement("div");
+    note.className = "rg-note rg-cost-note";
+    const total = formatLines(REVIEW_COSTS.reduce((sum, { n }) => sum + n, 0));
+    note.textContent = `Shaded rows: Stage 1 pre-gate (Sol). Default effort is high unless noted. n = ${total} reviews (Nov 16 to Dec 7, 2026).`;
+    root.append(chart, note);
+    return root;
+  },
 
   locComparison({ Plot, width }) {
     ensureStyles();
