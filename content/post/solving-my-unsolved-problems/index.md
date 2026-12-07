@@ -143,20 +143,34 @@ I do the thing by hand with my agent several times,
 until the pattern settles and I know what actually works.
 This multi-model loop had worked well for me repeatedly, so I saved it as a MindRoom workflow.
 
-Why Python instead of more prose in `AGENTS.md`?
-Over long threads and {{< tooltip text="When a conversation gets too long, older turns are summarized to free up room in the model's context window." >}}context compactions{{< /tooltip >}}, prose instructions drift.
-An orchestrator can skip a review stage or blur two roles.
-A [durable workflow](https://docs.mindroom.chat/tools/workflows/) is just a Python file at `workflows/<name>.py` in the agent's workspace,
-and it composes like normal code, with calls like `run("implement_and_review")` or `run("pr_review_cycle")`.
-Every `agent()`, `shell()`, and `tool()` call is saved as a node with its result.
-If a model fails, a tool times out, or MindRoom restarts,
-resuming reuses every finished call and picks up where it left off.
-{{< tooltip text="Running the same job over many inputs in parallel." >}}Fan-out{{< /tooltip >}} with `foreach`, structured answers with `schema=`, verifying the reviewed commit before pushing, peer messages, and cost limits
-become plain Python instead of hopeful prompting.
+Why Python instead of more instructions in `AGENTS.md`?
+If you use Claude Code or Codex, you've probably felt this.
+Instructions in `AGENTS.md` or `CLAUDE.md` are still just suggestions to the model.
+Over a long session and a few {{< tooltip text="When a conversation gets too long, older turns are summarized to free up room in the model's context window." >}}context compactions{{< /tooltip >}}, they drift.
+The agent skips a review stage, forgets to run a check, or blurs two roles.
+In a short Python script, the structure is real code.
+What runs in parallel, what waits for a structured answer,
+when to stop and ask me, and how much it may spend are enforced instead of hoped for.
 
-{{< plot name="workflowDag" caption="My saved design_implement_review.py workflow: parallel design reads, synthesis with an optional human gate, implementation, and staged cross-lab review. Finished nodes are reused on resume." >}}
+If you know Claude Code's [dynamic workflows](https://code.claude.com/docs/en/workflows), the idea is similar.
+There, a sandboxed JavaScript script orchestrates Claude subagents.
+MindRoom's [durable workflows](https://docs.mindroom.chat/tools/workflows/) are far more general, because they're full Python.
+That allows any agent graph: any {{< tooltip text="Directed acyclic graph: a network of steps that flows forward without loops, where branches can split apart and merge back together." >}}DAG{{< /tooltip >}}, diamond-shaped fan-out and fan-in, or review loops.
+Agents can message each other directly, and small workflows call each other like functions.
+My design workflow, for example, simply calls an implement-and-review workflow at the end.
+One graph can mix models from Anthropic, OpenAI, and Google.
+And it all runs inside MindRoom's harness, with tool approvals, pauses to ask me for input, and hard spend limits.
 
-Here's a simplified sketch of my saved `design_implement_review.py`:
+It's also fully durable.
+Every model call and shell step is saved as it finishes.
+If a model times out, something crashes, or the server restarts halfway through an hour-long run,
+resuming skips the finished steps and picks up right where it stopped.
+Nothing gets redone, and I don't burn the same tokens twice.
+In Claude Code, by contrast, exiting your session stops a run until you relaunch it.
+
+{{< plot name="workflowDag" caption="My saved design workflow: parallel design reads, a synthesis that asks me only if a decision remains, implementation, and staged cross-lab review. Finished steps are reused on resume." >}}
+
+Here's a simplified sketch of it:
 
 ```python
 """Design, implement, and review a feature with models from three labs."""
