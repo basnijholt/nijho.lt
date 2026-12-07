@@ -164,7 +164,7 @@ MindRoom's [durable workflows](https://docs.mindroom.chat/tools/workflows/) are 
 That allows any agent graph: any {{< tooltip text="Directed acyclic graph: a network of steps that flows forward without loops, where branches can split apart and merge back together." >}}DAG{{< /tooltip >}}, diamond-shaped fan-out and fan-in, or review loops.
 Agents can message each other directly, and small workflows call each other like functions.
 My design workflow, for example, simply calls an implement-and-review workflow at the end.
-One graph can mix models from Anthropic, OpenAI, and Google.
+One graph can mix any models you have configured, across cloud providers and local models on your own hardware.
 And it all runs inside MindRoom's harness, with tool approvals, pauses to ask me for input, and hard spend limits.
 
 It's also fully durable.
