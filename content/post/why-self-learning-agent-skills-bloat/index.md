@@ -24,9 +24,10 @@ Most of what it wrote wasn't worth keeping.
 
 In [MindRoom](https://github.com/mindroom-ai/mindroom), my open-source multi-agent framework ([introduced here]({{< ref "/post/mindroom" >}})), agents keep reusable know-how in [skills](https://docs.mindroom.chat/skills/).
 A skill is a small folder anchored by a {{< tooltip text="The main instruction file of a skill. Optional reference notes and scripts sit next to it in the same folder." >}}SKILL.md{{< /tooltip >}} file, loaded on demand instead of stuffed into every system prompt.
-After benchmarks like [SkillsBench](https://arxiv.org/abs/2602.11988) got me curious, I modeled MindRoom's first skill learner directly on [Hermes Agent](https://github.com/NousResearch/hermes-agent).
-A background reviewer reads recent conversations and saves reusable procedures as skills.
-I copied that design, and I hit the failure modes built into it.
+People kept citing automatic skill learning as one of their favorite features in [Hermes Agent](https://github.com/NousResearch/hermes-agent).
+So I copied the mechanism into MindRoom nearly unmodified: a background reviewer reads recent conversations and saves reusable procedures as skills.
+After running it live for a couple of months and glancing at the diffs my agent wrote, I started to suspect most of those skills weren't valuable at all.
+When I finally measured it, I hit the failure modes built into the design.
 Hermes still makes the same three choices that caused them.
 
 Fixing it sharpened my view on skills.
