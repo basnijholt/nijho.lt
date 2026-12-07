@@ -3,7 +3,7 @@ title: "Making automatic skill learning actually useful 🧹"
 subtitle: "Three design choices I copied from Hermes Agent, and what they did to my agent's skill library"
 summary: "I copied Hermes Agent's automatic skill learner into MindRoom nearly unmodified, and my agent's library filled up with noise. After auditing 100 learned rules, I think skills should come from user guidance instead of tasks a model already one-shots, so I changed when and how the learner writes."
 date: 2026-12-07
-draft: true
+draft: false
 featured: false
 image:
   caption: "Making automatic skill learning actually useful: before and after replacing Hermes Agent's step-counter learner with an evidence gate and 64 KB skill budget"
