@@ -49,6 +49,8 @@ It shipped as an optional backend in Adaptive `v1.5`,
 30 to 300x faster standalone and 3.3x faster end-to-end in `LearnerND`.[^adaptive]
 But porting a known algorithm to Rust was mostly an implementation problem.
 
+{{< figure src="learnernd-sphere.gif" width="400" caption="Adaptive's `LearnerND` sampling a 3D spherical shell with 5,000 points, cut away to show the cross-section. It packs points densely along the shell while leaving the flat exterior sparse." alt="Animated 3D cutaway point cloud from Adaptive's LearnerND showing 5,000 adaptively sampled points. Points pack densely in yellow and green along a thin spherical shell while the surrounding flat 3D volume stays sparsely sampled in dark purple." >}}
+
 The third was an architecture problem, and it didn't fall to a two-minute prompt or a one-shot rewrite.
 Since November 2024, I've known exactly what ragged, or variable-length, arrays should look like
 in [pipefunc]({{< ref "/post/advent-of-open-source/20-pipefunc" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/pipefunc/pipefunc), [docs](https://pipefunc.readthedocs.io/en/latest/concepts/ragged-arrays/)), my library for building function pipelines in Python.
@@ -69,6 +71,12 @@ pipefunc `v0.94.0` is the proof.
 {{< toc >}}
 
 ## The problem in 30 seconds
+
+{{% callout note %}}
+Feel free to skip this section if you don't care about the Python details.
+It's just quick context for the case study below, not essential to the story.
+Jump straight to [One orchestrator, many minimal models](#one-orchestrator-many-minimal-models).
+{{% /callout %}}
 
 Each pipefunc function can carry a {{< tooltip text="A short string like x[i] -> y[i] that says which input elements map to which output elements, so the library can loop and parallelize for you." >}}mapspec{{< /tooltip >}} that says how to loop over its inputs.
 Here's the document-chunking case from an [April 2025 issue](https://github.com/pipefunc/pipefunc/issues/718):
@@ -132,16 +140,14 @@ When needed, agents can also message each other directly or hand work to another
 
 ## From ad-hoc orchestration to durable workflows
 
-To be clear about timing: during the pipefunc weekend, there was no saved workflow yet.
-The orchestrator dispatched all 116 sub-agent runs itself, guided by prose rules in `AGENTS.md` and my skills.
-
-Turning that into a workflow follows the same philosophy as making a skill.
+Turning a working pattern into a workflow follows the same philosophy as making a skill.
 As I wrote in [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}):
 "You only know what to put in it after you've repeated it."
 I never design a workflow up front in the abstract.
 I do the thing by hand with my agent several times,
 until the pattern settles and I know what actually works.
-This multi-model loop had worked well for me repeatedly, so I saved it as a MindRoom workflow.
+After this multi-model loop had worked repeatedly by hand, guided only by `AGENTS.md` and my skills,
+I saved it as a MindRoom workflow.
 
 Why Python instead of more instructions in `AGENTS.md`?
 If you use Claude Code or Codex, you've probably felt this.
