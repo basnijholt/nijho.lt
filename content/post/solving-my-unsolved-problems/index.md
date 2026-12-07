@@ -3,8 +3,12 @@ title: "Solving my unsolved problems"
 subtitle: "How one orchestrator and minimal models from three labs cleared my backlog of unsolved problems, and why I turned that pattern into a durable MindRoom workflow"
 summary: "For years, I carried a few problems I couldn't solve. A 2014 physics problem fell in two minutes and a Rust backend for Adaptive almost in one shot. Ragged arrays in pipefunc were an architecture problem, and it took one MindRoom orchestrator dispatching minimal, fresh-context models from Anthropic, OpenAI, and Google. After that pattern worked repeatedly by hand, I saved it as a durable Python workflow. pipefunc v0.94.0 is the proof."
 date: 2026-12-07
-draft: true
+draft: false
 featured: false
+image:
+  caption: "Solving my unsolved problems: clearing a multi-year backlog with one orchestrator, minimal models from Anthropic, OpenAI, and Google, and a durable MindRoom workflow in Python"
+  focal_point: ""
+  preview_only: true
 authors:
   - admin
 tags:
