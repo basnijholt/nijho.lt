@@ -1,8 +1,8 @@
 ---
 title: "Solving my unsolved problems"
-subtitle: "After two years stuck on ragged arrays in pipefunc, five frontier models in one MindRoom thread cracked the architecture"
-summary: "Since November 2024 I knew exactly how variable-length arrays should look in pipefunc, but I never found an architecture I wanted to maintain. This weekend one MindRoom orchestrator had five frontier models debate the design, build a first pass I rejected, audit it cold, and prove a simpler idea with running code. The shipped design lowers ragged maps onto the existing 1-D runner without touching any storage backend or scheduler."
-date: 2026-12-06
+subtitle: "Frontier models are clearing the multi-year backlog in my open-source libraries, from a Rust backend for Adaptive to ragged arrays in pipefunc"
+summary: "For years, a few problems sat unsolved in my own open-source libraries. Now AI is clearing them: a Rust triangulation backend for Adaptive, and ragged arrays in pipefunc, where five frontier models in one MindRoom thread found the architecture I had missed for two years. The shipped design lowers ragged maps onto the existing 1-D runner without touching any storage backend or scheduler."
+date: 2026-12-07
 draft: true
 featured: false
 authors:
@@ -20,18 +20,41 @@ categories:
   - level:intermediate
 ---
 
-Since November 2024, I've known exactly what ragged, or variable-length, arrays should look like in [pipefunc]({{< ref "/post/advent-of-open-source/20-pipefunc" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/pipefunc/pipefunc), [docs](https://pipefunc.readthedocs.io/en/latest/concepts/ragged-arrays/)).
-pipefunc is my library for building function pipelines in Python.
-But I never found an architecture for them that I wanted to merge and maintain.
+For years, a few problems sat unsolved in my own open-source libraries.
+They were hard for me, and time was short.
+Lately, they've started to fall.
 
-This weekend, the feature shipped in pipefunc `v0.94.0`, and the [original issue](https://github.com/pipefunc/pipefunc/issues/443) is finally closed.
-An orchestrator in [MindRoom]({{< ref "/post/mindroom" >}}) coordinated five frontier models from Anthropic, OpenAI, and Google.
-Each had a distinct role, and I steered.
+Maybe that's no surprise.
+In November, Anthropic mathematician Levent Alpöge announced a formally verified proof of the Riemann hypothesis.
+The [Clay Mathematics Institute](https://www.claymath.org/news/millennium-prize-problems-update/) called the announcement historic,
+while noting the path to rigorous human understanding will be arduous ([Nature](https://www.nature.com/articles/d41586-026-03812-7)).
+Days ago, OpenAI posted a [preprint](https://github.com/openai/math) claiming an internal model disproved the smooth 4D Poincaré conjecture,
+though topologists are still checking the work ([Nature](https://www.nature.com/articles/d41586-026-03994-0)).
+When AI labs announce results on problems of that caliber,
+it's less surprising that problems that felt hard to me are yielding too.
+Mine are tiny next to a Millennium Problem.
+
+The first was in [Adaptive]({{< ref "/post/advent-of-open-source/16-adaptive" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/python-adaptive/adaptive)), my library for adaptively sampling functions.
+Since December 2018, I'd wanted a fast native backend for the N-dimensional triangulation in `LearnerND` ([issue #59](https://github.com/python-adaptive/adaptive/issues/59)).
+A C-extension draft from December 2019 [stalled](https://github.com/python-adaptive/adaptive/pull/243).
+In April 2026, AI let me convert the triangulation algorithms almost in one shot
+into [`adaptive-triangulation`](https://github.com/python-adaptive/adaptive-triangulation), a clean PyO3 Rust crate.
+It shipped as an optional backend in Adaptive `v1.5`,
+30 to 300x faster standalone and 3.3x faster end-to-end in `LearnerND`.[^adaptive]
+But porting a known algorithm to Rust was mostly an implementation problem.
+
+The second was an architecture problem.
+Since November 2024, I've known exactly what ragged, or variable-length, arrays should look like
+in [pipefunc]({{< ref "/post/advent-of-open-source/20-pipefunc" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/pipefunc/pipefunc), [docs](https://pipefunc.readthedocs.io/en/latest/concepts/ragged-arrays/)), my library for building function pipelines in Python.
+But I never found an architecture I wanted to maintain.
+This past weekend, it shipped in pipefunc `v0.94.0`, closing the [original issue](https://github.com/pipefunc/pipefunc/issues/443).
+It took a different workflow: five frontier models from Anthropic, OpenAI, and Google,
+coordinated by one orchestrator in [MindRoom]({{< ref "/post/mindroom" >}}) while I steered.
 
 {{% callout note %}}
-**TL;DR:** For two years I knew the UX for ragged arrays, but not the architecture.
-In one MindRoom thread, models debated, built a first pass I rejected,
-audited it cold, and prototyped a simpler idea.
+**TL;DR:** AI is finally clearing problems that sat in my own libraries for years.
+For ragged arrays in pipefunc, the hard part was architecture,
+and it took five frontier models collaborating in one MindRoom thread.
 The result {{< tooltip text="Rewrites them into a simpler form that the existing code already knows how to run." >}}lowers{{< /tooltip >}} ragged maps onto the existing 1-D runner without touching any storage backend or scheduler.
 {{% /callout %}}
 
@@ -75,11 +98,10 @@ Flip to `Padded (MaskedArray)` to see the slots my old approach wasted.
 Every mapped output in pipefunc lives in a rectangular array,
 and the storage backends and schedulers all assume that shape.
 
-In March 2025, I sketched a separate storage class just for irregular outputs.[^672]
+In March 2025, I sketched a separate storage class for irregular outputs.[^672]
 It added a second storage hierarchy, so it stayed a draft.
 In April, a second PR padded rows up to a hardcoded maximum length with a {{< tooltip text="A NumPy array with a mask that marks which entries are missing, used here to hide the padding cells." >}}<code>MaskedArray</code>{{< /tooltip >}}.
 The user with the chunking problem [pointed out](https://github.com/pipefunc/pipefunc/issues/718#issuecomment-2796900229) that they didn't know the maximum chunk count in advance.
-They just wanted to parallelize over the chunks.
 Hours later, I fed my notes and the whole codebase to {{< tooltip text="An earlier Google model, released in 2025." >}}Gemini 2.5{{< /tooltip >}}.
 [Its diagnosis](https://github.com/pipefunc/pipefunc/issues/718#issuecomment-2797538166) was that a real fix would require `pipefunc.map` itself to become aware of irregularity.
 I kept at that PR on and off until October 2025, across 104 commits and an extension PR.[^720]
@@ -90,8 +112,8 @@ Neither my limited time nor the models I used back then got me to a clean design
 
 On Friday, December 4, I handed the problem to one MindRoom thread, using my [multi-model workflow]({{< ref "/post/orchestrating-orchestrators" >}}).
 The orchestrator ran on {{< tooltip text="Google's frontier reasoning model." >}}Gemini 4 Neon{{< /tooltip >}}.
-Over the weekend it made 116 sub-agent runs across five models.
-Each run was a short, role-scoped task in its own fresh context, not one giant conversation.[^runs]
+Over the weekend it made 116 sub-agent runs across five models,
+each a short, role-scoped task with fresh context rather than one giant conversation.[^runs]
 
 {{< plot name="modelWorkflow" caption="One orchestrator, four stages (design debate, first pass, cold audit and rebuild, reviews), and three gates where I stepped in." >}}
 
@@ -108,9 +130,9 @@ Neon at `xhigh` then built the full feature as a draft PR.
 {{< tooltip text="OpenAI's fast coding and review model." >}}GPT-6.2 Sol{{< /tooltip >}}, {{< tooltip text="Anthropic's flagship coding and review model." >}}Claude Opus 5.5{{< /tooltip >}}, and Astra reviewed it.[^1010]
 It was over 13,000 lines, and all 1,771 tests passed.
 But it also built a 1,763-line second runner and 1,199 lines of speculative integrations.
-That wasn't what I wanted to maintain, so I sent the models back to the drawing board.
+I didn't want to maintain that, so I sent the models back to the drawing board.
 
-The orchestrator then brought Fable in cold, again at `xhigh`, to audit the first pass.
+The orchestrator then brought Fable in cold, again at `xhigh`, to audit it.
 Cold mattered: with no sunk context from writing that code, Fable had nothing to defend.
 It found four sources of bloat, including the duplicate runner.[^audit]
 Instead of just arguing, it wrote and ran a 405-line working prototype.
@@ -119,22 +141,21 @@ A debate can go in circles, but running code settles it.
 
 ## Flattening the map, not just the data
 
-The first pass flattened the data and then built a new runner to walk it.
+The first pass flattened the data, then built a new runner to walk it.
 Fable's prototype flattened the map too.
 [`MapSpec.lowered`](https://github.com/pipefunc/pipefunc/blob/5eff75fb69244372471c8fc1a3216db6c7c0e6e1/pipefunc/map/_mapspec.py#L277) rewrites ragged mapspecs into regular ones the existing runner already knows.
-The producer `doc[i] -> chunks[i, j*]` lowers to `doc[i] -> chunks[i]`.
-It still runs once per document and packs its outputs into CSR.
+The producer `doc[i] -> chunks[i, j*]` lowers to `doc[i] -> chunks[i]` and packs its outputs into CSR.
 The consumer `chunks[i, j*] -> scores[i, j*]` lowers to `chunks[j] -> scores[j]`.
-That's a plain 1-D map over the five flat chunks, so the existing runner handles the parallel work.
+That's a plain 1-D map, so the existing runner handles the parallel work.
 
-{{< plot name="mapLowering" caption="After MapSpec.lowered, the producer runs once per document, the consumer maps over flat chunks, and the reducer slices scores by offsets, with no second runner and no storage or scheduler changes." >}}
+{{< plot name="mapLowering" caption="After MapSpec.lowered, the producer runs once per document, the consumer maps over flat chunks, and the reducer slices by offsets. No second runner, no storage or scheduler changes." >}}
 
 Neon first tested it in a throwaway spike with two hard budgets:
 at most 600 runner lines and no regression in {{< tooltip text="A service that runs benchmarks in CI on every pull request and flags performance regressions." >}}CodSpeed{{< /tooltip >}}.
 It came in at 221 runner lines with CodSpeed untouched, and I closed it after 16 minutes.[^spike]
-Sol at `xhigh` peeled off two small, generic bugfixes as standalone PRs.[^prereq]
-I also cut speculative v1 scope: ragged outputs with `xarray`, Slurm, and Adaptive, plus `RaggedArray` JSON payloads in Pydantic.
-Those combinations fail loudly instead of half-working.
+Sol at `xhigh` peeled off two small bugfixes as standalone PRs.[^prereq]
+I also cut speculative v1 scope (`xarray`, Slurm, Adaptive, and `RaggedArray` JSON in Pydantic),
+which now fails loudly instead of half-working.
 Then Neon built the real PR from Fable's plan.[^final]
 
 {{< plot name="locComparison" caption="Net production lines: first pass (#1010, 6,211) vs merged rebuild (#1014, 1,292). The core engine shrank from 5,012 to 1,282." >}}
@@ -157,23 +178,29 @@ Code reviewers check whether code matches its design, not whether a user will en
 So Opus and Astra ran a separate UX pass.
 Astra reversed its earlier `explode` and `regroup` stance and endorsed `j*`.
 Neon then hid two internal helpers, made two arguments keyword-only, and added `iter_rows()`.
-The UX review's best catch was in `update_mapspec_axes`.
-Renaming an axis could silently strip the `*` and turn a ragged axis into a regular one.[^api]
+The UX review's best catch: renaming an axis with `update_mapspec_axes`
+could silently strip the `*`, turning a ragged axis regular.[^api]
 
 ## What changed
 
 My earlier attempts weren't short on code.
 Every past design tried to teach the engine about ragged shapes.
-That goes for #672 and #720, for Gemini 2.5's diagnosis, and for this weekend's first pass.
+That goes for #672, #720, Gemini 2.5's diagnosis, and the first pass from #1010.
 The shipped design teaches it far less by lowering ragged maps onto regular ones.
 Today's frontier models found that once each had a distinct role.
 Independent reads, a cold audit with running code, hard budgets,
-and a separate UX pass each checked the work from a different angle.
+and a separate UX pass each checked a different angle.
 I didn't need a model to invent `j*`.
 I brought two years of UX clarity and stepped in at three gates:
 picking `j*`, rejecting the first pass, and asking for a UX review.
 
+Adaptive's Rust backend waited over seven years, and ragged arrays waited two.
+The backlog of problems I put off for years isn't stuck anymore.
+
 Try `pip install pipefunc==0.94.0`, and see the [release](https://github.com/pipefunc/pipefunc/releases/tag/v0.94.0) and the [ragged arrays docs](https://pipefunc.readthedocs.io/en/latest/concepts/ragged-arrays/).
+
+[^adaptive]: [`adaptive-triangulation`](https://github.com/python-adaptive/adaptive-triangulation) is about 4,165 lines of Rust across five files.
+    It landed in Adaptive through PR [#493](https://github.com/python-adaptive/adaptive/pull/493) and PR [#499](https://github.com/python-adaptive/adaptive/pull/499).
 
 [^672]: Draft PR [#672](https://github.com/pipefunc/pipefunc/pull/672), opened 2025-03-05: 2 commits, 4 files, +81 net production lines.
     It added a 72-line `_irregular.py` storage class and widened index types in `_run.py` and the Slurm executor.
