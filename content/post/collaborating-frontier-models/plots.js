@@ -1,7 +1,7 @@
-// pipefunc 0.94.0 document-chunking example and verified net production LOC by PR.
-const STYLE_ID = "rg-csr-lowering-styles";
+// MindRoom collaboration, net production LOC by PR, and the pipefunc 0.94.0 CSR lowering.
+const STYLE_ID = "rg-frontier-model-plots-styles";
 const CSS = `
-  .rg-wrap, .rg-loc {
+  .rg-wf, .rg-wrap, .rg-loc {
     color-scheme: light;
     --rg-surface: var(--mr-surface, var(--surface, light-dark(#f8fafc, #111827)));
     --rg-bg: var(--mr-bg, var(--bg, light-dark(#ffffff, #0b1120)));
@@ -9,6 +9,8 @@ const CSS = `
     --rg-text: var(--mr-text, var(--text, light-dark(#0f172a, #e2e8f0)));
     --rg-muted: var(--mr-text-muted, var(--muted, light-dark(#475569, #94a3b8)));
     --rg-accent: var(--mr-accent, var(--accent, light-dark(#2563eb, #60a5fa)));
+    --rg-teal: light-dark(#0b5d56, #5eead4);
+    --rg-orange: light-dark(#9a3412, #fdba74);
     --rg-body: var(--body, var(--mr-font, system-ui, -apple-system, sans-serif));
     --rg-mono: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     width: 100%;
@@ -16,17 +18,17 @@ const CSS = `
     font: 13px/1.4 var(--rg-body);
   }
   @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .rg-wf,
     :root:not([data-theme="light"]) .rg-wrap,
     :root:not([data-theme="light"]) .rg-loc { color-scheme: dark; }
   }
+  :root[data-theme="dark"] .rg-wf,
   :root[data-theme="dark"] .rg-wrap,
   :root[data-theme="dark"] .rg-loc { color-scheme: dark; }
 
   .rg-wrap {
-    --rg-teal: light-dark(#0b5d56, #5eead4);
-    --rg-orange: light-dark(#9a3412, #fdba74);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(124px, 0.52fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1fr) minmax(148px, 0.52fr) minmax(0, 1.25fr);
     gap: 10px;
   }
   .rg-wrap.is-narrow { grid-template-columns: minmax(0, 1fr); }
@@ -77,9 +79,8 @@ const CSS = `
     white-space: nowrap;
   }
   .rg-mid { display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; }
-  .rg-step { max-width: 14ch; font-size: 13px; font-weight: 700; }
-  .rg-wrap.is-narrow .rg-step { max-width: none; }
-  .rg-step-action { display: inline-block; white-space: nowrap; }
+  .rg-step { font-size: 13px; font-weight: 700; }
+  .rg-step-action { display: block; white-space: nowrap; }
   .rg-pill {
     padding: 3px 6px;
     border: 1px solid var(--rg-accent);
@@ -130,7 +131,70 @@ const CSS = `
   .rg-legend-item { display: flex; align-items: baseline; gap: 6px; }
   .rg-swatch { width: 10px; height: 10px; align-self: center; flex: none; border-radius: 2px; }
   .rg-legend-id { font-weight: 700; }
-  .rg-loc-note { padding-top: 7px; border-top: 1px solid var(--rg-line); }
+  .rg-loc-note, .rg-wf-note { padding-top: 7px; border-top: 1px solid var(--rg-line); }
+
+  .rg-wf { --rg-blue: light-dark(#1d4ed8, #93c5fd); }
+  .rg-wf-google { --rg-lab: var(--rg-blue); }
+  .rg-wf-anthropic { --rg-lab: var(--rg-orange); }
+  .rg-wf-openai { --rg-lab: var(--rg-teal); }
+  .rg-wf-human { --rg-lab: var(--rg-text); }
+  .rg-wf-header {
+    --rg-tone: var(--rg-blue);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .rg-wf-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 3px; }
+  .rg-wf-byline .rg-title { color: var(--rg-text); }
+  .rg-wf-chip {
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--rg-lab) 35%, var(--rg-line));
+    border-radius: 999px;
+    color: var(--rg-lab);
+    background: color-mix(in srgb, var(--rg-lab) 5%, var(--rg-bg));
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .rg-wf-legend { gap: 4px 10px; padding-bottom: 0; font-size: 11px; }
+  .rg-wf-legend .rg-swatch { width: 7px; height: 7px; border-radius: 50%; background: var(--rg-lab); }
+  .rg-wf-grid { display: grid; gap: 10px; margin-block: 10px; }
+  .rg-wf-stage { --rg-tone: var(--rg-line); }
+  .rg-wf-stage-heading { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+  /* Share the heading row so wrapped titles align without reserving two lines at every width. */
+  .rg-wf-grid.is-wide .rg-wf-stage {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 8px;
+  }
+  .rg-wf-grid.is-wide .rg-wf-stage-heading { min-height: 2.2em; }
+  .rg-wf-number {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border: 1px solid var(--rg-line);
+    border-radius: var(--r-sm, 6px);
+    background: var(--rg-bg);
+    font: 11px/1 var(--rg-mono);
+  }
+  .rg-wf-stage .rg-rows { margin: 8px 0 0; }
+  .rg-wf-grid.is-wide .rg-rows { align-self: start; margin: 0; }
+  .rg-wf-grid.is-stacked .rg-row {
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+  .rg-wf-grid.is-stacked .rg-row-head { margin: 0; }
+  .rg-wf-actors { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; }
+  .rg-wf-actor { color: var(--rg-lab); white-space: nowrap; }
+  .rg-wf-detail { font-size: 12px; font-variant-ligatures: none; }
+  .rg-wf-detail .rg-code { white-space: nowrap; }
+  .rg-wf-gate { border-color: color-mix(in srgb, var(--rg-text) 28%, var(--rg-line)); }
 `;
 
 const DOCS = [["hello", "world"], [], ["ragged", "arrays", "rock"]];
@@ -143,10 +207,38 @@ const SUBSYSTEMS = [
   ["Cut v1 integrations", 1199, 10],
 ];
 const PRS = [
-  { pr: "#1010", label: "First working AI PR", total: "6,211", color: "var(--rg-first-pr)" },
-  { pr: "#1014", label: "Shipped lowering PR", total: "1,292", color: "var(--rg-shipped-pr)" },
+  { pr: "#1010", label: "First pass", total: "6,211", color: "var(--rg-first-pr)" },
+  { pr: "#1014", label: "After redesign", total: "1,292", color: "var(--rg-shipped-pr)" },
 ];
 const formatLines = new Intl.NumberFormat("en").format;
+
+const LABS = { google: "Google", anthropic: "Anthropic", openai: "OpenAI", human: "Me" };
+const MODEL_LABS = {
+  Neon: "google", "Fable 5.2": "anthropic", "Opus 5.5": "anthropic",
+  Astra: "openai", Sol: "openai",
+};
+const WORKFLOW = [
+  ["Design debate", [
+    [["Fable 5.2"], '<span class="rg-code">j*</span> + CSR', "xhigh"],
+    [["Astra"], '<span class="rg-code">explode</span> / <span class="rg-code">regroup</span>'],
+    [["Me"], 'picked <span class="rg-code">j*</span> UX'],
+  ]],
+  ["First full pass", [
+    [["Neon"], '<span class="rg-code">#1010</span> (+13,136 lines, green tests)', "xhigh"],
+    [["Sol", "Opus 5.5", "Astra"], "code review"],
+    [["Me"], "rejected bloat, restart"],
+  ]],
+  ["Audit & rebuild", [
+    [["Fable 5.2"], "audit + 405-line prototype", "xhigh"],
+    [["Neon"], 'spike <span class="rg-code">#1011</span>, clean <span class="rg-code">#1014</span> (1,292 prod)', "xhigh"],
+    [["Sol"], 'prereqs <span class="rg-code">#1012</span>, <span class="rg-code">#1013</span>', "xhigh"],
+  ]],
+  ["Code & API critique", [
+    [["Sol", "Opus 5.5", "Astra"], "code reviews"],
+    [["Me"], "asked for UX pass"],
+    [["Opus 5.5", "Astra"], 'API critique -> <span class="rg-code">v0.94.0</span>'],
+  ]],
+];
 
 function ensureStyles() {
   if (document.getElementById(STYLE_ID)) return;
@@ -157,6 +249,46 @@ function ensureStyles() {
 }
 
 export default {
+  modelWorkflow({ width }) {
+    ensureStyles();
+    const columns = width >= 680 ? 4 : width >= 460 ? 2 : 1;
+    const root = document.createElement("div");
+    root.className = "rg-wf";
+    const legend = Object.entries(LABS).map(([lab, name]) => `
+      <div class="rg-legend-item rg-wf-${lab}"><span class="rg-swatch"></span>${name}</div>`).join("");
+    const stages = WORKFLOW.map(([title, rows], i) => `
+      <div class="rg-card rg-wf-stage">
+        <div class="rg-wf-stage-heading"><span class="rg-wf-number">${i + 1}</span><span>${title}</span></div>
+        <div class="rg-rows">${rows.map(([actors, detail, effort]) => `
+          <div class="rg-row${actors[0] === "Me" ? " rg-wf-gate" : ""}">
+            <div class="rg-row-head">
+              <div class="rg-wf-actors">${actors.map((actor) => actor === "Me"
+                ? '<span class="rg-wf-chip rg-wf-human">Me</span>'
+                : `<span class="rg-wf-actor rg-wf-${MODEL_LABS[actor]}">${actor}</span>`).join(" ")}</div>
+              ${effort ? `<span class="rg-badge">${effort}</span>` : ""}
+            </div>
+            <div class="rg-wf-detail">${detail}</div>
+          </div>`).join("")}</div>
+      </div>`).join("");
+    root.innerHTML = `
+      <div class="rg-card rg-wf-header">
+        <div>
+          <div class="rg-wf-byline">
+            <span class="rg-title">MindRoom orchestrator</span>
+            <span class="rg-wf-chip rg-wf-google">Gemini 4 Neon</span>
+          </div>
+          <div class="rg-sub">116 subagent runs across 3 labs (Dec 4-6, 2026)</div>
+        </div>
+        <div class="rg-legend rg-wf-legend">${legend}</div>
+      </div>
+      <div class="rg-wf-grid${columns === 4 ? " is-wide" : columns === 1 ? " is-stacked" : ""}"
+           style="grid-template-columns: ${columns === 1 ? "minmax(0, 1fr)" : `repeat(${columns}, minmax(0, 1fr))`}">
+        ${stages}
+      </div>
+      <div class="rg-note rg-wf-note">Human steering at 3 gates (UX choice, bloat reset, API critique). Models debated, prototyped, built, and reviewed across labs.</div>`;
+    return root;
+  },
+
   csrLowering({ width }) {
     ensureStyles();
     const narrow = width < 560;
@@ -182,7 +314,7 @@ export default {
         <div class="rg-note">No padding sentinels</div>
       </div>
       <div class="rg-mid">
-        <div class="rg-step">Pack as CSR <div class="rg-step-action">+ lower <div class="rg-code rg-inline-code">j*</div></div></div>
+        <div class="rg-step">Pack as CSR<div class="rg-step-action">+ lower consumer <span class="rg-code rg-inline-code">j*</span></div></div>
         <div class="rg-pill">MapSpec.lowered</div>
         <div class="rg-arrow" aria-hidden="true">${narrow ? "↓" : "→"}</div>
         <div class="rg-offsets rg-code"><div class="rg-offset-label">offsets</div><div>[0, 2, 2, 5]</div></div>
@@ -190,7 +322,7 @@ export default {
       </div>
       <div class="rg-card rg-card--runner">
         <div class="rg-title">Existing 1-D runner</div>
-        <div class="rg-code rg-mapspec">chunks[_rag_0]</div>
+        <div class="rg-code rg-mapspec">chunks[j] -> scores[j]</div>
         <div class="rg-sub">Unchanged storage and schedulers</div>
         <div class="rg-strip">
           <div class="rg-strip-label rg-doc-label rg-doc-first">doc 0</div>
