@@ -78,6 +78,8 @@ The packages come from [nixpkgs](https://github.com/NixOS/nixpkgs), one huge Git
 According to [Repology](https://repology.org/repositories/statistics/newest), nixpkgs unstable has about 121,000 projects, more than any other repository, and about 73,000 of them are at their newest version, also more than any other.[^repology]
 When I need some obscure tool, it's almost always already there.
 
+{{< plot name="repoSizes" caption="Projects per package repository, from [Repology](https://repology.org/repositories/statistics/total) on 2026-12-09, with the dark part at its newest version. One rolling or latest release per repository. The AUR is user-submitted and unofficial. Hover for exact numbers." >}}
+
 You don't even have to install a package to use it.
 `nix shell nixpkgs#ffmpeg` drops you into a shell where `ffmpeg` exists.
 Close that shell, and your system is exactly as it was before.
