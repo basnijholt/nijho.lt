@@ -46,7 +46,7 @@ Every call went through my [Matrix](https://matrix.org/) server in Germany, and 
 So I asked my agent to add a second {{< tooltip text="A LiveKit SFU, a selective forwarding unit. It relays the audio of a call between the participants without mixing or re-encoding it." >}}media server{{< /tooltip >}} close to me, plus a router that sends each call to the nearest one.
 It suggested [Hetzner](https://www.hetzner.com/), which I already use, but Hetzner had gotten a lot more expensive since RAM prices went through the roof.
 I went with [Vultr](https://www.vultr.com/) instead, which has VMs for $5 a month.
-I just pasted the API key into a {{< tooltip text="A masked field in MindRoom. The agent can use the key, but it can never see it." >}}secrets prompt{{< /tooltip >}}, and about fifteen minutes later it told me the machine was running.
+I just pasted the API key into a {{< tooltip text="A masked field in MindRoom that stores the key in Agent Keys. MindRoom adds the key to the agent's outgoing API requests, so the agent can use it but never sees it." >}}secrets prompt{{< /tooltip >}}, and about fifteen minutes later it told me the machine was running.
 
 So I SSHed into it.
 I should have expected it, and I've had this exact experience before, but it still blew my mind.
