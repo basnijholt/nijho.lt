@@ -1,0 +1,194 @@
+---
+title: "Nix + AI: A heavenly match 😇"
+subtitle: "Why a declarative operating system is the safest place to let AI agents loose, and how they removed the hardest part of Nix"
+summary: "What Nix and NixOS are, why declarative systems matter once AI agents run commands on your machines, and how agents took away the learning curve that kept me away from Nix for years. My dotfiles now define 17 NixOS hosts, and I've barely written a line of that config myself."
+date: 2026-12-09
+draft: false
+featured: false
+authors:
+  - admin
+tags:
+  - nixos
+  - nix
+  - agentic-coding
+  - homelab
+categories:
+  - Homelab
+  - level:beginner
+---
+
+{{% callout note %}}
+**TL;DR:** On a normal Linux system, an AI agent that runs a hundred commands leaves behind a machine nobody can reproduce.
+On NixOS, the whole system is a text file in Git, so everything an agent does is a diff I can review, commit, or revert.
+Nix used to be too hard for me to write.
+Now agents write it, and my dotfiles define 17 NixOS hosts with barely a line written by me.
+{{% /callout %}}
+
+{{< toc >}}
+
+I love reproducibility.
+I'm a scientist at heart, and every paper I published comes with the code to reproduce it.
+Most of my blog posts do too.
+
+Part of it is that I hate doing things more than once.
+I'm the guy from [that xkcd](https://xkcd.com/1205/) who spends an hour automating a 15-minute task, even when I think I'll only ever do it once.
+That's kind of pointless, I know, but it makes me understand things better.
+And luckily, I often end up doing something adjacent later, and the code saves me then.
+I've also spent a lot of time on reproducible code environments, and I even built [UniDep]({{< ref "/post/advent-of-open-source/13-unidep" >}}) for that.
+Nix is reproducibility for a whole computer, so once I discovered it, I fell in love.
+At least with the idea, because the language took a lot longer, but more on that later.
+
+Last week I noticed some latency when I was on a voice call with my AI agent.
+Part of that latency is on the model provider's side, and I can't do anything about it.
+But part of it was mine.
+Every call went through my Matrix server in Germany, and I live near Seattle.
+
+So I asked my agent to add a second media server close to me, plus a router that sends each call to the nearest one.
+It suggested Hetzner, which I already use, but Hetzner had gotten a lot more expensive since RAM prices went through the roof.
+I went with [Vultr](https://www.vultr.com/) instead, which has VMs for $5 a month.
+I gave my agent the API key through a secrets prompt, and about fifteen minutes later it told me the machine was running.
+
+So I SSHed into it.
+I should have expected it, and I've had this exact experience before, but it still blew my mind.
+It was just my machine.
+Same dotfiles, same tools, same prompts, same everything as on every other machine I have.
+The entry for the new host in my flake is seven lines.[^diff]
+
+I've written about NixOS a lot this year.
+I moved my [homelab from Proxmox]({{< ref "/post/proxmox-to-nixos" >}}), my [NAS from TrueNAS]({{< ref "/post/truenas-to-nixos" >}}), and my [last btrfs machine to ZFS]({{< ref "/post/btrfs-to-zfs" >}}).
+I explained [the whole homelab]({{< ref "/post/homelab-explained" >}}), and I gave my AI server a [gaming mode]({{< ref "/post/gaming-on-nixos" >}}) that turns it into a gaming PC for a game night and back into an AI server when I quit.
+Almost all of those posts are also about AI agents.
+This one is about only that combination, and it's meant for people who have heard of Nix but never really looked at it.
+
+## What Nix actually is
+
+"Nix" is confusingly the name of three related things.
+
+1. **A package manager.** It runs on Linux and macOS, next to whatever you already use.
+2. **A language.** It's a small functional language that describes how to build packages and configure systems.
+3. **NixOS.** It's a Linux distribution where the entire operating system is built by that package manager from a config written in that language.
+
+The package manager is the clever part.
+Every package is built from a recipe, and the result goes into `/nix/store` under a path that contains a hash of all its inputs, like `/nix/store/<hash>-python3-3.13.1`.
+Change a version, a build flag, or a dependency, and you get a different hash and a different path.
+So two versions of the same library can live side by side without ever overwriting each other.
+And "it works on my machine" actually means it works on yours too, because your machine builds exactly the same thing.
+
+The packages come from [nixpkgs](https://github.com/NixOS/nixpkgs), one huge Git repository with the recipes and NixOS modules.
+According to [Repology](https://repology.org/repositories/statistics/newest), nixpkgs unstable has about 121,000 projects, more than any other repository, and about 73,000 of them are at their newest version, also more than any other.[^repology]
+When I need some obscure tool, it's almost always already there.
+
+You don't even have to install a package to use it.
+`nix shell nixpkgs#ffmpeg` drops you into a shell where `ffmpeg` exists.
+Close that shell, and your system is exactly as it was before.
+This turns out to matter a lot for agents, because it means an agent can run any tool on the fly.
+
+## Imperative versus declarative
+
+On most systems, you set up a machine *imperatively*.
+You run commands, one after another, and each one changes the state of the machine.
+
+```bash
+sudo apt install nginx
+sudo ufw allow 80
+sudo systemctl enable --now nginx
+```
+
+After a year of this, the machine is the sum of every command anyone ever ran on it.
+Nobody knows exactly what that sum is.
+You can't diff it, you can't review it, and you can't rebuild it on a new machine without doing archaeology.
+
+On NixOS, you set up a machine *declaratively*.
+You describe the end state in a config file, and NixOS figures out how to get there.
+
+```nix
+services.nginx.enable = true;
+networking.firewall.allowedTCPPorts = [ 80 ];
+```
+
+Then `nixos-rebuild switch` builds the whole system from that config and switches to it.
+Packages, services, users, the firewall, and almost everything in `/etc` come from the config.
+Remove those two lines and rebuild, and nginx is gone, including its open port.
+
+Each rebuild creates a new *generation*, and the old ones stay around.
+If a change breaks something, I pick the previous generation and I'm back on the exact system I had before.
+This even works if a rebuild bricks the machine, which is extremely unlikely.
+Say I build a config that blocks USB, and my keyboard stops working.
+I just reboot, and the boot menu lists my previous generations, so I pick one from before the change.
+With [flakes](https://wiki.nixos.org/wiki/Flakes), a lock file pins the exact version of nixpkgs, so the same config gives the same system today, next year, or on a brand new $5 VM in Seattle.
+
+## Why this matters once AI agents run commands
+
+I run my agents in {{< tooltip text="The agent runs every command without asking me for approval first." >}}YOLO mode{{< /tooltip >}}, all day, on my own machines.
+On an imperative system, that is scary.
+An agent can run a hundred commands to fix a problem, succeed, and leave behind a system that nobody can reproduce, not even the agent.
+Maybe it edited a file in `/etc`, installed two packages it ended up not needing, and changed a setting it forgot to mention.
+That's why I didn't dare touch my old TrueNAS box with an agent at all.
+
+On NixOS, the diff is the state.
+That changes a few things.
+
+- **I can review it.** An agent's change to my infrastructure is a Git diff, just like a change to code.
+- **I can undo it.** If it's wrong, I `git revert` it. If a host breaks, I roll back to the previous generation in seconds.
+- **The agent can check its own work.** `nixos-rebuild build` evaluates and builds the new system without activating it, so many mistakes show up as errors before they touch the running machine.
+- **It's all text.** Agents are much better with text than with buttons. An agent can't reliably click through a web UI to set up a VLAN, but it can write `networking.firewall.allowedTCPPorts = [ 9000 ];` right next to the service that needs it.
+- **The agent can read the source.** When it doesn't know a module option, it reads the module in nixpkgs, because all of it is in one repository.
+- **It can use any tool without installing it.** If an agent needs `ffmpeg`, `jq`, or some obscure converter for one command, it runs it with `nix shell`, and the system doesn't change.
+
+This is also why the Vultr box was my machine the moment it booted.
+It didn't get set up by an agent running commands.
+It got built from the same config as my other hosts, plus a few lines that say what is different about it.
+
+## Nix is hard to write, and agents don't care
+
+All of this sounds great, and it's not new.
+What kept me away from Nix for years was the language.
+I initially despised it.
+I couldn't figure out how it worked, and most of the pain was deciphering the terribly bad error messages Nix gives.
+I also already had my own way of managing my dotfiles with [Dotbot and dotbins]({{< ref "/post/dotfiles" >}}).
+For a long time I only used [nix-darwin](https://github.com/LnL7/nix-darwin) on my Mac, to list Homebrew packages and app settings.
+
+That learning curve is mostly gone now.
+I describe what I want, and the agent writes the Nix.
+I never even see those error messages anymore, because the agent reads them and fixes the config.
+When I [moved my homelab to NixOS]({{< ref "/post/proxmox-to-nixos" >}}), a friend who has used NixOS for years complimented me on how nicely the config was structured.
+The funny thing is that I did all of it with agentic AI over many sessions.
+Since June 2025, my dotfiles have 1,018 commits that touch the NixOS config.[^commits]
+
+So the two fix each other.
+Agents remove the hardest part of Nix, and Nix removes the scariest part of agents.
+
+## What this looks like day to day
+
+A few examples from this year, each with its own post:
+
+- For the NAS, an agent got root SSH to the live TrueNAS box with strict read-only instructions. It inventoried pools, shares, exports, and replication tasks, and I [reviewed the Nix it proposed]({{< ref "/post/truenas-to-nixos" >}}).
+- On game night, two Xbox controllers wouldn't stop vibrating. I described the symptom into my phone, and [two minutes later]({{< ref "/post/gaming-on-nixos" >}}) the agent had found the cause in the kernel logs and fixed it.
+- For [zfs-tenant]({{< ref "/post/zfs-tenant" >}}), an agent built a throwaway NixOS VM test with a real ZFS pool before writing any code.
+- A new laptop takes [about four commands]({{< ref "/post/macos-hotkey-app-switcher" >}}), and the app switcher I built in one afternoon came with its own nix-darwin module.
+- My Docker stacks mostly run on `latest`, and the rare breakage took a [five-word prompt]({{< ref "/post/homelab-explained" >}}) to fix.
+
+## Where it falls short
+
+Nix doesn't stop an agent from running imperative commands.
+There are far fewer of them, mostly small things like turning a service off or restarting it.
+But NixOS only helps if the fix ends up in the config.
+An agent that edits a file under `/etc` by hand creates the same drift as on any other distro.
+
+Nix also doesn't protect data.
+NixOS makes the system disposable, but my files are only safe because of [ZFS snapshots and verified backups]({{< ref "/post/btrfs-to-zfs" >}}).
+
+And agents still trip over things that are specific to Nix.
+Python wheels look for `libstdc++` in places where NixOS doesn't put it, and `nix-shell` environments sometimes fail on a missing build input before a single test runs.
+
+## Conclusion
+
+When I started with Nix, I couldn't figure out how it worked.
+Now it runs my homelab, my NAS, my AI server, and my Macs, and AI agents are the reason I got there.
+If you've heard of Nix and bounced off the language like I did, try it again with an agent writing the config.
+
+[^diff]: The full pull request was bigger, about 400 added lines, because it also added the call router and locked the new server down. The part that made the machine mine is the seven-line `mkHost` entry, which pulls in the same shared modules and home-manager config as every other host.
+
+[^repology]: Repology, "newest" statistics, checked 2026-12-08. By percentage, smaller repositories like Homebrew are more up to date, but no repository has more packages at their newest version.
+
+[^commits]: Counted on `basnijholt/dotfiles` main (`e89ade4`, 2026-12-08) with `git log --no-merges --oneline -- configs/nixos | wc -l`. The first commit, "add nixos config", is from 2025-06-22. The 17 hosts are the directories under `configs/nixos/hosts/`, including VMs, containers, and cloud servers.
