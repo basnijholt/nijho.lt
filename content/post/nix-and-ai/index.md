@@ -51,7 +51,7 @@ I just pasted the API key into a {{< tooltip text="A masked field in MindRoom th
 I didn't even need to log in, but out of curiosity, I SSHed into it.
 I should have expected it, and I've had this exact experience before, but it still blew my mind.
 It was just my machine.
-Same [dotfiles](https://github.com/basnijholt/dotfiles), same tools, same prompts, same everything as on every other machine I have.
+Same [dotfiles](https://github.com/basnijholt/dotfiles), same tools, same shell prompt, same everything as on every other machine I have.
 The [entry for the new host](https://github.com/basnijholt/dotfiles/pull/241) in my flake is seven lines.[^diff]
 
 I've written about NixOS a lot this year.
