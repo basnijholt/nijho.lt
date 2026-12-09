@@ -15,3 +15,26 @@ function placeAll() {
 placeAll();
 addEventListener("load", placeAll); // web fonts can reflow the text after the first pass
 addEventListener("resize", placeAll);
+
+// Taps: a tap toggles its tooltip, and a tap anywhere else closes it. Phones never fire click on plain text, so the
+// outside tap is caught with pointerdown on the whole page; it runs before the tapped tooltip's own click.
+let open = null;
+
+function close() {
+  open?.classList.remove("is-open");
+  open = null;
+}
+
+for (const tip of document.querySelectorAll(".hover-tip")) {
+  tip.addEventListener("click", () => {
+    if (tip === open) return close();
+    open = tip;
+    tip.classList.add("is-open");
+  });
+}
+addEventListener("pointerdown", (event) => {
+  if (!open?.contains(event.target)) close();
+});
+addEventListener("keydown", (event) => {
+  if (event.key === "Escape") close();
+});
