@@ -62,7 +62,9 @@ I've written about NixOS a lot this year.
 I moved my [homelab from Proxmox]({{< ref "/post/proxmox-to-nixos" >}}), my [NAS from TrueNAS]({{< ref "/post/truenas-to-nixos" >}}), and my [last btrfs machine to ZFS]({{< ref "/post/btrfs-to-zfs" >}}).
 I explained [the whole homelab]({{< ref "/post/homelab-explained" >}}), and I gave my AI server a [gaming mode]({{< ref "/post/gaming-on-nixos" >}}) that turns it into a gaming PC for a game night and back into an AI server when I quit.
 Almost all of those posts are also about AI agents.
-This one is about only that combination, and it's meant for people who have heard of Nix but never really looked at it.
+I actually started writing this post in October 2025, but because I kept writing other things related to Nix, I never got to finishing it.
+After talking with some folks, it sounded like a post focused on Nix itself would be more interesting.
+So this one is about only that combination, and it's meant for people who have heard of Nix but never really looked at it.
 
 ## What Nix actually is
 
