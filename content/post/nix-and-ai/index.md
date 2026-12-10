@@ -74,8 +74,7 @@ So this one is about only that combination, and it's meant for people who have h
 2. **A language.** It's a small {{< tooltip text="Everything is an expression that evaluates to a value, nothing is mutated in place, and a whole system config is one big computed value." >}}functional language{{< /tooltip >}} that describes how to build packages and configure systems.
 3. **[NixOS](https://nixos.org/).** It's a Linux distribution where the entire operating system is built by that package manager from a config written in that language.
 
-The package manager is the clever part.
-Every package is built from a recipe, and the result goes into `/nix/store` under a path that contains a {{< tooltip text="The source code, the build script, the compiler, and every dependency, all the way down." >}}hash of all its inputs{{< /tooltip >}}, like `/nix/store/<hash>-python3-3.13.1`.
+The package manager builds every package from a recipe and puts the result in `/nix/store` under a path that contains a {{< tooltip text="The source code, the build script, the compiler, and every dependency, all the way down." >}}hash of all its inputs{{< /tooltip >}}, like `/nix/store/<hash>-python3-3.13.1`.
 Change a version, a build flag, or a dependency, and you get a different hash and a different path.
 So two versions of the same library can live side by side without ever overwriting each other.
 And "it works on my machine" actually means it works on yours too, because your machine builds exactly the same thing.
