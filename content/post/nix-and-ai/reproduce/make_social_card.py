@@ -8,11 +8,8 @@ The SVG filename intentionally omits "featured" so Hugo's
 `(.Resources.ByType "image").GetMatch "*featured*"` always resolves to
 `featured.png`.
 
-The two cards mirror the imperative and declarative snippets in `../index.md`,
-and the metrics mirror its numbers: 17 NixOS hosts in basnijholt/dotfiles
-(`configs/nixos/hosts/`, e89ade4), nixpkgs unstable's 121,282 projects on
-Repology (2026-12-09, see `../plots.js`), and the seven-line `sfu-us` host entry
-from basnijholt/dotfiles#241.
+The two cards mirror the imperative and declarative snippets in `../index.md`.
+The card is kept deliberately sparse: title, one subtitle line, two code cards.
 """
 
 from __future__ import annotations
@@ -32,8 +29,8 @@ SANS = "'Inter', 'DejaVu Sans', system-ui, sans-serif"
 MONO = "'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', 'Fira Code', monospace"
 
 # Orange = imperative commands, teal = declarative config, gold = the halo.
-TEAL, TEAL_DEEP, TEAL_SOFT = "#2dd4bf", "#0f766e", "#99f6e4"
-ORANGE, ORANGE_DEEP, ORANGE_SOFT = "#fb923c", "#ea580c", "#fed7aa"
+TEAL = "#2dd4bf"
+ORANGE = "#fb923c"
 GOLD = "#fcd34d"
 NIXOS_BLUE = "#7ebae4"
 
@@ -61,59 +58,45 @@ NIX_ART_HEIGHT = 435.5
 NIX_LOGO_HEIGHT = 58
 # Placed after the rendered "Nix + AI:" (DejaVu Sans Bold 58px) and centered on its cap height.
 TITLE_SIZE = 58
-TITLE_1_Y = 214
+TITLE_1_Y = 274
 NIX_LOGO_LEFT = 328
 NIX_LOGO_CENTER_Y = TITLE_1_Y - 0.729 * TITLE_SIZE / 2
 
 CARD_X = 620
 CARD_W = 516
-CARD_H = 222
 
-# (title, badge, tone, tone_deep, prompt, lines, result)
+CARD_GAP = 64
+
+# (title, tone, prompt, lines)
 IMPERATIVE = (
     "Agent on a normal distro",
-    "IMPERATIVE",
     ORANGE,
-    ORANGE_DEEP,
     "$",
     ["sudo apt install nginx", "sudo ufw allow 80", "sudo systemctl enable --now nginx"],
-    "The machine is the sum of every command.",
 )
 DECLARATIVE = (
     "Agent on NixOS",
-    "DECLARATIVE",
     TEAL,
-    TEAL_DEEP,
     "+",
     ["services.nginx.enable = true;", "networking.firewall.allowedTCPPorts = [ 80 ];"],
-    "Remove the lines, and nginx is gone.",
 )
 
-# (value, label, card width)
-METRICS: list[tuple[str, str, int]] = [
-    ("17 hosts", "NixOS, all in Git", 160),
-    ("121k", "projects in nixpkgs", 166),
-    ("7 lines", "for a new server", 160),
-]
-METRIC_GAP = 10
+
+def card_height(spec: tuple) -> int:
+    return 66 + 24 + 28 * len(spec[3]) + 24
 
 
 def code_card(*, y: int, spec: tuple, clip_id: str) -> str:
-    title, badge, tone, tone_deep, prompt, lines, result = spec
-    badge_w = 16 + len(badge) * 9
-    badge_x = CARD_X + CARD_W - 24 - badge_w
+    title, tone, prompt, lines = spec
+    card_h = card_height(spec)
     parts = [
-        f'  <clipPath id="{clip_id}"><rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{CARD_H}" rx="14"/></clipPath>',
-        f'  <rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{CARD_H}" rx="14" fill="#151d29"/>',
-        f'  <rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{CARD_H}" rx="14" fill="{tone}" fill-opacity="0.05"/>',
+        f'  <clipPath id="{clip_id}"><rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{card_h}" rx="14"/></clipPath>',
+        f'  <rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{card_h}" rx="14" fill="#151d29"/>',
+        f'  <rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{card_h}" rx="14" fill="{tone}" fill-opacity="0.05"/>',
         f'  <rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="4" fill="{tone}" clip-path="url(#{clip_id})"/>',
-        f'  <rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{CARD_H}" rx="14" fill="none" '
+        f'  <rect x="{CARD_X}" y="{y}" width="{CARD_W}" height="{card_h}" rx="14" fill="none" '
         f'stroke="{tone}" stroke-opacity="0.45" stroke-width="1.5"/>',
         f'  <text x="{CARD_X + 24}" y="{y + 44}" font-family="{SANS}" font-size="22" font-weight="700" fill="{tone}">{escape(title)}</text>',
-        f'  <rect x="{badge_x}" y="{y + 24}" width="{badge_w}" height="26" rx="13" fill="{tone_deep}" '
-        f'fill-opacity="0.35" stroke="{tone}" stroke-opacity="0.6" stroke-width="1"/>',
-        f'  <text x="{badge_x + badge_w / 2:.1f}" y="{y + 42}" text-anchor="middle" font-family="{MONO}" font-size="12" '
-        f'font-weight="700" letter-spacing="0.12em" fill="{tone}">{escape(badge)}</text>',
         f'  <rect x="{CARD_X + 24}" y="{y + 66}" width="{CARD_W - 48}" height="{24 + 28 * len(lines)}" rx="8" '
         f'fill="#0b1120" stroke="#263244" stroke-width="1"/>',
     ]
@@ -123,12 +106,6 @@ def code_card(*, y: int, spec: tuple, clip_id: str) -> str:
             f'  <text x="{CARD_X + 40}" y="{base}" font-family="{MONO}" font-size="15.5" fill="{tone}" '
             f'xml:space="preserve">{escape(prompt)} <tspan fill="#e2e8f0">{escape(line)}</tspan></text>'
         )
-    box_bottom = y + 66 + 24 + 28 * len(lines)
-    footer_y = (box_bottom + y + CARD_H) / 2 + 6
-    parts.append(
-        f'  <text x="{CARD_X + 24}" y="{footer_y:.0f}" font-family="{SANS}" font-size="16" fill="#cbd5e1">'
-        f'{escape(result)}</text>'
-    )
     return "\n".join(parts)
 
 
@@ -180,34 +157,18 @@ def nix_logo() -> str:
 
 def build_svg() -> str:
     dots = "".join(f'<circle cx="{cx}" cy="{cy}" r="1.4"/>' for cx in range(44, 600, 36) for cy in range(44, 600, 36))
-    top_y, bottom_y = 64, 344
+    top_h, bottom_h = card_height(IMPERATIVE), card_height(DECLARATIVE)
+    top_y = (630 - top_h - CARD_GAP - bottom_h) // 2
+    bottom_y = top_y + top_h + CARD_GAP
     imperative = code_card(y=top_y, spec=IMPERATIVE, clip_id="clip-imperative")
     declarative = code_card(y=bottom_y, spec=DECLARATIVE, clip_id="clip-declarative")
-    mid_y = (top_y + CARD_H + bottom_y) / 2
     arrow_x = CARD_X + CARD_W / 2
     divider = "\n".join(
         [
-            f'  <line x1="{arrow_x}" y1="{top_y + CARD_H + 4}" x2="{arrow_x}" y2="{bottom_y - 14}" stroke="{TEAL}" stroke-width="2.5"/>',
-            f'  <polygon points="{arrow_x - 8},{bottom_y - 16} {arrow_x + 8},{bottom_y - 16} {arrow_x},{bottom_y - 3}" fill="{TEAL}"/>',
-            f'  <rect x="{arrow_x + 18}" y="{mid_y - 14}" width="200" height="28" rx="14" fill="#0f2826" stroke="{TEAL}" stroke-width="1.3"/>',
-            f'  <text x="{arrow_x + 118}" y="{mid_y + 5}" text-anchor="middle" font-family="{SANS}" font-size="13" '
-            f'font-weight="700" fill="#f1f5f9">Same nginx, as a diff</text>',
+            f'  <line x1="{arrow_x}" y1="{top_y + top_h + 10}" x2="{arrow_x}" y2="{bottom_y - 18}" stroke="{TEAL}" stroke-width="2.5"/>',
+            f'  <polygon points="{arrow_x - 8},{bottom_y - 20} {arrow_x + 8},{bottom_y - 20} {arrow_x},{bottom_y - 7}" fill="{TEAL}"/>',
         ]
     )
-
-    metric_parts: list[str] = []
-    mx = 0
-    for value, label, width in METRICS:
-        metric_parts.append(
-            f'    <rect x="{mx}" y="0" width="{width}" height="80" rx="10" fill="#151d29" stroke="#263244" stroke-width="1.2"/>'
-        )
-        metric_parts.append(
-            f'    <text x="{mx + 16}" y="35" font-family="{SANS}" font-size="20" font-weight="800" fill="#f8fafc">{escape(value)}</text>'
-        )
-        metric_parts.append(
-            f'    <text x="{mx + 16}" y="59" font-family="{SANS}" font-size="13" fill="#94a3b8">{escape(label)}</text>'
-        )
-        mx += width + METRIC_GAP
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
   <defs>
@@ -251,12 +212,7 @@ def build_svg() -> str:
 {nix_logo()}
   <text x="64" y="{TITLE_1_Y + 70}" font-family="{SANS}" font-size="{TITLE_SIZE}" font-weight="800" letter-spacing="-0.02em" fill="{GOLD}">A heavenly match</text>
 
-  <text x="64" y="350" font-family="{SANS}" font-size="20" fill="#94a3b8">Everything an AI agent does to my machines</text>
-  <text x="64" y="380" font-family="{SANS}" font-size="20" fill="#94a3b8">is a Git diff I can review, commit, or revert.</text>
-
-  <g transform="translate(64, 486)">
-{chr(10).join(metric_parts)}
-  </g>
+  <text x="64" y="{TITLE_1_Y + 136}" font-family="{SANS}" font-size="22" fill="#94a3b8">Everything an agent does is a Git diff.</text>
 
 {imperative}
 
