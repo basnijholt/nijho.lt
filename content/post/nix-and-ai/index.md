@@ -166,13 +166,13 @@ Agents remove the hardest part of Nix, and Nix removes the scariest part of agen
 
 ## What this looks like day to day
 
-A few examples from this year, each with its own post:
+When I want new software, I tell my agent to add it.
+When I want to update something, I tell it to update it.
+When something breaks, I tell it what I see.
+On game night, two Xbox controllers wouldn't stop vibrating, so I described it into my phone, and [two minutes later]({{< ref "/post/gaming-on-nixos" >}}) it was fixed.
 
-- For the NAS, an agent got root SSH to the live TrueNAS box with strict read-only instructions. It inventoried pools, shares, exports, and replication tasks, and I [reviewed the Nix it proposed]({{< ref "/post/truenas-to-nixos" >}}).
-- On game night, two Xbox controllers wouldn't stop vibrating. I described the symptom into my phone, and [two minutes later]({{< ref "/post/gaming-on-nixos" >}}) the agent had found the cause in the kernel logs and fixed it.
-- For [zfs-tenant]({{< ref "/post/zfs-tenant" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/basnijholt/zfs-tenant)), an agent built a throwaway NixOS VM test with a real ZFS pool before writing any code.
-- A new laptop takes [about four commands]({{< ref "/post/macos-hotkey-app-switcher" >}}), and the app switcher I built in one afternoon came with its own nix-darwin module.
-- My Docker stacks mostly run on `latest`, and the rare breakage took a [five-word prompt]({{< ref "/post/homelab-explained" >}}) to fix.
+I do all of this with full confidence, because nothing can break in a way I can't undo.
+If an update goes wrong, I go back to the previous generation and try again later.
 
 A couple of weeks ago, I bought my wife a new MacBook because the battery on her old one had become really poor.
 It was the laziest setup and migration I've ever done.
