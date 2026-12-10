@@ -174,7 +174,6 @@ A few examples from this year, each with its own post:
 - A new laptop takes [about four commands]({{< ref "/post/macos-hotkey-app-switcher" >}}), and the app switcher I built in one afternoon came with its own nix-darwin module.
 - My Docker stacks mostly run on `latest`, and the rare breakage took a [five-word prompt]({{< ref "/post/homelab-explained" >}}) to fix.
 
-The latest one doesn't have its own post yet.
 A couple of weeks ago, I bought my wife a new MacBook because the battery on her old one had become really poor.
 It was the laziest setup and migration I've ever done.
 I sat on the couch, booted the new Mac for the first time, and enabled Remote Login under Settings → General → Sharing.
