@@ -145,21 +145,6 @@ This is also why the Vultr box was my machine the moment it booted.
 It didn't get set up by an agent running commands.
 It got built from the same config as my other hosts, plus a few lines that say what is different about it.
 
-### My wife's new MacBook
-
-A couple of weeks ago, I bought my wife a new MacBook because the battery on her old one had become really poor.
-It was the laziest setup and migration I've ever done.
-I sat on the couch, booted the new Mac for the first time, and enabled Remote Login under Settings → General → Sharing.
-Then I copied my public key from GitHub into `~/.ssh/authorized_keys`, and that was all I did on the Mac.
-
-On my phone, I opened the MindRoom app and spoke a five to ten second voice message to my agent: set up the new MacBook based on her old one, using [nix-darwin](https://github.com/nix-darwin/nix-darwin), and add it to my dotfiles.
-It added her Mac as a new host in my flake, 11 lines, installed the 170 or so Homebrew packages and apps from her old Mac, joined it to my {{< tooltip text="Headscale, a self-hosted Tailscale server that connects all our devices." >}}home network{{< /tooltip >}}, and copied over her files and Messages history, checking that the message counts matched.
-A couple of hours later, she opened her MacBook.
-She still had to log in to iCloud, but everything else was done.
-
-The apps and settings now live in Nix, so her next Mac will be just as easy.
-The files were just copied, because Nix doesn't do data.
-
 ## Nix is hard to write, and agents don't care
 
 All of this sounds great, and it's not new.
@@ -188,6 +173,17 @@ A few examples from this year, each with its own post:
 - For [zfs-tenant]({{< ref "/post/zfs-tenant" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/basnijholt/zfs-tenant)), an agent built a throwaway NixOS VM test with a real ZFS pool before writing any code.
 - A new laptop takes [about four commands]({{< ref "/post/macos-hotkey-app-switcher" >}}), and the app switcher I built in one afternoon came with its own nix-darwin module.
 - My Docker stacks mostly run on `latest`, and the rare breakage took a [five-word prompt]({{< ref "/post/homelab-explained" >}}) to fix.
+
+The latest one doesn't have its own post yet.
+A couple of weeks ago, I bought my wife a new MacBook because the battery on her old one had become really poor.
+It was the laziest setup and migration I've ever done.
+I sat on the couch, booted the new Mac for the first time, and enabled Remote Login under Settings → General → Sharing.
+Then I copied my public key from GitHub into `~/.ssh/authorized_keys`, and that was all I did on the Mac.
+
+On my phone, I opened the MindRoom app and spoke a five to ten second voice message to my agent: set up the new MacBook based on her old one, using nix-darwin, and add it to my dotfiles.
+It added her Mac as a new host in my flake, installed the 170 or so Homebrew packages and apps from her old Mac, joined it to my {{< tooltip text="Headscale, a self-hosted Tailscale server that connects all our devices." >}}home network{{< /tooltip >}}, and copied over her files and Messages history, checking that the message counts matched.
+A couple of hours later, she opened her MacBook.
+She still had to log in to iCloud, but everything else was done.
 
 ## Where it falls short
 
