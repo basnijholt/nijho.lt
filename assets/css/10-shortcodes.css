@@ -5,8 +5,22 @@
   text-underline-offset: 2px;
   cursor: help;
 
-  &:hover, &:focus {
+  /* Shown while hovered, keyboard-focused, or tapped open (tooltip.js toggles .is-open on tap). Hover counts only
+     where a real pointer can hover: phones keep :hover (and :focus) on the last tapped word, so a tap outside never
+     closed it. */
+  &.is-open, &:focus-visible {
+    --tip-opacity: 1;
+    --tip-visibility: visible;
+    --tip-lift: 0px;
     z-index: 2001;
+  }
+  @media (hover: hover) {
+    &:hover {
+      --tip-opacity: 1;
+      --tip-visibility: visible;
+      --tip-lift: 0px;
+      z-index: 2001;
+    }
   }
   &::after {
     content: attr(data-tooltip);
@@ -15,7 +29,7 @@
     bottom: calc(100% + 8px);
     /* tooltip.js sets --tip-room, the space before the screen's right edge; a wider tooltip moves left by the difference */
     --tip-x: min(0px, var(--tip-room, 100%) - 100%);
-    transform: translate(var(--tip-x), 4px);
+    transform: translate(var(--tip-x), var(--tip-lift, 4px));
     background: rgb(25 25 28 / .95);
     color: #fff;
     padding: .4em .75em;
@@ -28,8 +42,8 @@
     width: max-content;
     max-width: min(280px, 80vw);
     text-align: left;
-    opacity: 0;
-    visibility: hidden;
+    opacity: var(--tip-opacity, 0);
+    visibility: var(--tip-visibility, hidden);
     transition: opacity .15s, transform .15s;
     pointer-events: none;
     z-index: 2000;
@@ -42,20 +56,11 @@
     transform: translateX(-50%);
     border: 6px solid transparent;
     border-top-color: rgb(25 25 28 / .95);
-    opacity: 0;
-    visibility: hidden;
+    opacity: var(--tip-opacity, 0);
+    visibility: var(--tip-visibility, hidden);
     transition: opacity .15s;
     pointer-events: none;
     z-index: 2000;
-  }
-  &:hover::after, &:focus::after {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(var(--tip-x), 0);
-  }
-  &:hover::before, &:focus::before {
-    opacity: 1;
-    visibility: visible;
   }
 }
 
