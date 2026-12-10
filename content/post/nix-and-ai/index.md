@@ -5,6 +5,10 @@ summary: "What Nix and NixOS are, why declarative systems matter once AI agents 
 date: 2026-12-09
 draft: false
 featured: false
+image:
+  caption: "Nix + AI: the same nginx setup as imperative commands on a normal distro and as a two-line diff on NixOS"
+  focal_point: ""
+  preview_only: true
 authors:
   - admin
 tags:
