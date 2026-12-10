@@ -175,6 +175,9 @@ On game night, two Xbox controllers wouldn't stop vibrating, so I described it i
 
 I do all of this with full confidence, because nothing can break in a way I can't undo.
 If an update goes wrong, I go back to the previous generation and try again later.
+I also don't have to remember how anything is set up, which is good, because my memory is not very good.
+It's all in the config, so my agent just reads it.
+That's why NixOS lets me sleep at night.
 
 A couple of weeks ago, I bought my wife a new MacBook because the battery on her old one had become really poor.
 It was the laziest setup and migration I've ever done.
@@ -195,6 +198,7 @@ An agent that edits a file under `/etc` by hand creates the same {{< tooltip tex
 
 Nix also doesn't protect data.
 NixOS makes the system disposable, but my files are only safe because of [ZFS snapshots and verified backups]({{< ref "/post/btrfs-to-zfs" >}}).
+Those are in the config too, though: how often snapshots are taken, how long they're kept, and how they get to my NAS.
 
 And agents still trip over things that are specific to Nix.
 Python {{< tooltip text="Prebuilt Python packages. Many assume a standard Linux file layout with libraries in /usr/lib, which NixOS doesn't have." >}}wheels{{< /tooltip >}} look for `libstdc++` in places where NixOS doesn't put it, and `nix-shell` environments sometimes fail on a missing build input before a single test runs.
