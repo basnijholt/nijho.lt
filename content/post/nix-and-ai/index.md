@@ -80,6 +80,8 @@ Change a version, a build flag, or a dependency, and you get a different hash an
 So two versions of the same library can live side by side without ever overwriting each other.
 And "it works on my machine" actually means it works on yours too, because your machine builds exactly the same thing.
 
+{{< plot name="nixStore" caption="Pick a different Python version or turn on optimizations, and a new path shows up next to the old one. The hashes are made up for illustration." >}}
+
 The packages come from [nixpkgs](https://github.com/NixOS/nixpkgs), one huge Git repository with the recipes and NixOS modules.
 According to [Repology](https://repology.org/repositories/statistics/newest), nixpkgs unstable has about 121,000 projects, more than any other repository, and about 73,000 of them are at their newest version, also more than any other.[^repology]
 When I need some obscure tool, it's almost always already there.
@@ -121,6 +123,9 @@ If a change breaks something, I pick the previous generation and I'm back on the
 This even works if a rebuild leaves the machine unusable, which almost never happens.
 Say I build a config that blocks USB, and my keyboard stops working.
 I just reboot, and the boot menu lists my previous generations, so I pick one from before the change.
+
+{{< plot name="generations" caption="Click Rebuild to add a generation and Roll back to boot the previous one. Rolling back doesn't delete anything, and every generation stays until I garbage-collect it." >}}
+
 With [flakes](https://wiki.nixos.org/wiki/Flakes), a {{< tooltip text="flake.lock records the exact Git revision and content hash of every input, such as nixpkgs." >}}lock file{{< /tooltip >}} pins the exact version of nixpkgs, so the same config gives the same system today, next year, or on a brand new $5 VM in Seattle.
 
 ## When AI agents run commands
