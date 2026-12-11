@@ -452,6 +452,7 @@ export default {
       marks: [
         Plot.barX(data, { y: "repo", x1: "x1", x2: "x2", fill: "part", insetTop: 3, insetBottom: 3 }),
         Plot.text(REPOS, { y: (d) => d[0], x: (d) => d[1], text: (d) => k(d[1]), textAnchor: "start", dx: 5 }),
+        Plot.ruleX([0]),
         Plot.tip(
           data,
           Plot.pointerY({
@@ -461,7 +462,6 @@ export default {
               `${d.repo}\n${d.total.toLocaleString("en-US")} projects\n${d.newest.toLocaleString("en-US")} at their newest version (${pct(d.newest, d.total)})`,
           })
         ),
-        Plot.ruleX([0]),
       ],
     });
   },

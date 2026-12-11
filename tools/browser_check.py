@@ -279,6 +279,90 @@ def chart_tips_are_readable_in_both_schemes(browser, base):
             assert contrast(box, text) >= 4.5, f"{scheme}: tip text {text} on {box}"
 
 
+@check(cases=[("/post/nix-and-ai/", "repoSizes"), (POST, "electricityCost")])
+def chart_tips_stay_in_the_mobile_viewport(browser, base, path, name):
+    with page(browser, base, path, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as p:
+        chart = p.locator(f'.plot-container[data-plot-name="{name}"] svg[class^=plot-]')
+        chart.scroll_into_view_if_needed()
+        start_scroll, header_bottom = p.evaluate(
+            "[scrollY, document.querySelector('.site-header').getBoundingClientRect().bottom]"
+        )
+        tips = p.locator(".plot-container svg[class^=plot-] g:has(> path[d] + text):visible")
+        box = chart.bounding_box()
+        targets = []
+        if name == "repoSizes":
+            for label in ("Homebrew", "nixpkgs unstable"):
+                row = chart.get_by_text(label, exact=True).bounding_box()
+                targets.append((label, box["x"] + 0.52 * box["width"], row["y"] + row["height"] / 2))
+        else:
+            for rate, cost in ((0.29, 134), (0.33, 152), (0.08, 37)):
+                x, y = chart.evaluate(
+                    "(svg, [rate, cost]) => [svg.scale('x').apply(rate), svg.scale('y').apply(cost)]", [rate, cost]
+                )
+                targets.append((f"At ${rate:.2f}/kWh", box["x"] + x, box["y"] + y))
+        for label, x, y in targets:
+            if label in ("At $0.33/kWh", "At $0.08/kWh"):
+                # The $0.08 tip needs re-anchoring even on browsers where the $0.33 tip already fits.
+                near_header = header_bottom + 20
+                p.evaluate("top => scrollTo({top, behavior: 'instant'})", start_scroll + y - near_header)
+                y = near_header
+            p.mouse.move(x, y)
+            tip = tips.filter(has_text=label)
+            tip.wait_for()
+            if label == "Homebrew":
+                assert tip.evaluate("""tip => {
+                    const rule = tip.ownerSVGElement.querySelector(":scope > g > line:only-child");
+                    return rule && Boolean(rule.compareDocumentPosition(tip) & Node.DOCUMENT_POSITION_FOLLOWING);
+                }"""), "the Homebrew tip must paint over the zero rule"
+            bounds = tips.evaluate_all("""tips => tips.map(tip => {
+                const {left, right, top, bottom} = tip.getBoundingClientRect();
+                return [left, right, top, bottom];
+            })""")
+            assert bounds and all(
+                0 <= left <= right <= 390 and header_bottom <= top <= bottom <= 844
+                for left, right, top, bottom in bounds
+            ), (label, header_bottom, bounds)
+            assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
+@check
+def simultaneous_chart_tips_keep_their_native_placement(browser, base):
+    path = "/post/designing-functions-for-ai/"
+    container = '.plot-container[data-plot-name="githubShapes"]'
+    w, h = 560, 844
+    with page(browser, base, path, viewport={"width": w, "height": h}, is_mobile=True, locale="en-US") as p:
+        chart = p.locator(f"{container} svg[class^=plot-]").first
+        tips = chart.locator("g:has(> path[d] + text):visible")
+        # Find the right edge with native font metrics, allowing for the point moving left as the chart shrinks.
+        for _ in range(8):
+            p.wait_for_function("""selector => {
+                const container = document.querySelector(selector);
+                const svg = container?.querySelector('svg[class^="plot-"]');
+                return svg && Number(svg.getAttribute("width")) === container.clientWidth;
+            }""", arg=container)
+            chart.scroll_into_view_if_needed()
+            x, y = chart.evaluate("""svg => {
+                const {left, top} = svg.getBoundingClientRect(), band = svg.scale("x");
+                return [left + band.apply("2 fns") + band.bandwidth / 2, top + svg.scale("y").apply(95)];
+            }""")
+            p.mouse.move(x, y)
+            average = tips.filter(has_text="83/100").bounding_box()
+            assert average, "missing average tip"
+            right = average["x"] + average["width"]
+            gap = w - right
+            assert gap >= 0, (w, gap, average)
+            if gap < 8:
+                break
+            w -= max(1, int(gap - 3))
+            p.set_viewport_size({"width": w, "height": h})
+        else:
+            raise AssertionError(f"could not place the average tip within 8px of the edge (last gap: {gap}px)")
+        model = tips.filter(has_text="19/20 (95%)").bounding_box()
+        assert model and model["y"] + model["height"] <= average["y"], (model, average)
+        assert w - 8 < right <= w, (w, average)
+        print(f"    githubShapes: viewport width {w}px, average tip gap {gap:.3f}px")
+
+
 @check
 def plain_post_stays_light(browser, base):
     """A plain post loads under 300 KB in under 20 requests, not counting the comments (analytics are blocked).
