@@ -399,6 +399,42 @@
   & a:hover { color: color-mix(in srgb, var(--accent) 85%, var(--text)); }
 }
 
+@media print {
+  .post-bar-pills,
+  .post-bar-toc,
+  .post-bar-toc-drawer,
+  .post-bar-tldr > summary {
+    display: none;
+  }
+
+  .post-bar,
+  details.post-bar-tldr {
+    display: block;
+  }
+
+  details.post-bar-tldr::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+
+  .post-bar-tldr-drawer {
+    display: block;
+    content-visibility: visible;
+    margin-top: var(--space-xs);
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--line);
+    background: none;
+    color-scheme: light;
+
+    &::before {
+      content: "TL;DR";
+      display: block;
+      font-weight: 700;
+      margin-bottom: .35em;
+    }
+  }
+}
+
 .callout {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr);

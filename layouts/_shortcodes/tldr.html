@@ -1,6 +1,6 @@
 {{- /* Posts pull the summary into their top bar; other pages get a standalone disclosure. */ -}}
 {{- $html := .Page.RenderString (dict "display" "block") (.Inner | strings.TrimSpace | emojify) -}}
-{{- if eq .Page.Type "post" -}}
+{{- if and .Page.IsPage (eq .Page.Type "post") -}}
   {{- /* Hugo can render the same shortcode again in another output or markup scope. */ -}}
   {{- if eq (.Page.Store.Get "tldr") nil -}}
     {{- .Page.Store.Set "tldr-ordinal" .Ordinal -}}

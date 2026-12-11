@@ -170,6 +170,7 @@ def slash_opens_search_and_finds_a_post(browser, base):
             ("gvisor kata", "/post/kernels-containers-vms/"),
             ("proportion to how measurable", "/post/how-to-start-with-ai/"),
             ("automating 15-minute", TLDR_POST),
+            ("tl;dr nixos", TLDR_POST),
         ):
             search.clear()
             p.locator("#search-results a").first.wait_for(state="detached")
@@ -178,7 +179,7 @@ def slash_opens_search_and_finds_a_post(browser, base):
 
 
 @check
-def search_index_and_rss_include_tldr(browser, base):
+def search_index_and_rss_include_tldr_and_contents(browser, base):
     path = "/post/how-to-start-with-ai/"
     phrase = "proportion to how measurable"
     with browser.new_context(base_url=base) as context:
@@ -187,10 +188,25 @@ def search_index_and_rss_include_tldr(browser, base):
         entry = next(entry for entry in index.json() if entry["relpermalink"] == path)
         assert phrase in entry["content"], f"missing TL;DR in search index for {path}"
 
-        feed = context.request.get("/index.xml")
-        assert feed.ok
-        description = ET.fromstring(feed.body()).findtext(f"./channel/item[guid='{path}']/description")
-        assert description and phrase in description, f"missing TL;DR in RSS for {path}"
+        for url in ("/index.xml", "/post/index.xml"):
+            feed = context.request.get(url)
+            assert feed.ok
+            items = ET.fromstring(feed.body())
+            description = items.findtext(f"./channel/item[guid='{path}']/description")
+            assert description and phrase in description, f"missing TL;DR in {url} for {path}"
+
+            for post in (TLDR_POST, "/post/best-python-dev-tooling/"):
+                description = items.findtext(f"./channel/item[guid='{post}']/description", "")
+                outline = re.search(
+                    r"<details><summary>Table of contents</summary>(.*?)</details>", description, re.DOTALL
+                )
+                assert outline, f"missing TOC in {url} for {post}"
+                links = re.findall(r'href="#([^"]+)"', outline[1])
+                body = description[outline.end() :]
+                assert len(links) > 1 and all(f'id="{link}"' in body for link in links), (url, post, links)
+                if post == TLDR_POST:
+                    assert description.startswith("<blockquote><p><strong>TL;DR</strong></p>")
+                    assert description.index("</blockquote>") < outline.start()
 
 
 @check
@@ -364,10 +380,10 @@ def post_bar_reveals_find_matches_and_leaves_search_escape_alone(browser, base):
         toc = bar.get_by_role("button", name="Contents", exact=True)
         tldr_drawer = bar.locator(".post-bar-tldr-drawer")
         toc_drawer = bar.locator(".post-bar-toc-drawer")
-        for drawer in (tldr_drawer, toc_drawer):
-            assert drawer.get_attribute("hidden") == "until-found"
-            assert drawer.evaluate("el => getComputedStyle(el).contentVisibility") == "hidden"
-            assert drawer.evaluate("el => el.getBoundingClientRect().height") == 0
+        assert tldr_drawer.get_attribute("hidden") == "until-found"
+        assert tldr_drawer.evaluate("el => getComputedStyle(el).contentVisibility") == "hidden"
+        assert tldr_drawer.evaluate("el => el.getBoundingClientRect().height") == 0
+        assert toc_drawer.get_attribute("hidden") == ""
         assert bar.bounding_box()["height"] == bar.locator(".post-bar-pills").bounding_box()["height"]
 
         toc.click()
@@ -376,7 +392,7 @@ def post_bar_reveals_find_matches_and_leaves_search_escape_alone(browser, base):
         p.goto(f"{p.url}#:~:text={quote('leaves behind a machine nobody can reproduce')}")
         tldr_drawer.wait_for()
         assert tldr.get_attribute("aria-expanded") == "true"
-        assert toc_drawer.get_attribute("hidden") == "until-found" and toc.get_attribute("aria-expanded") == "false"
+        assert toc_drawer.get_attribute("hidden") == "" and toc.get_attribute("aria-expanded") == "false"
 
         p.keyboard.press("/")
         search = p.locator("#search")
@@ -384,6 +400,46 @@ def post_bar_reveals_find_matches_and_leaves_search_escape_alone(browser, base):
         search.locator("#search-results a").first.wait_for()
         p.keyboard.press("Escape")
         assert search.is_hidden() and tldr_drawer.is_visible()
+
+
+@check
+def contents_landmark_exists_only_when_open(browser, base):
+    with page(browser, base, LINKED_TLDR_POST, **MOBILE) as p:
+        cdp = p.context.new_cdp_session(p)
+
+        def landmark():
+            nodes = cdp.send("Accessibility.getFullAXTree")["nodes"]
+            return next(
+                (
+                    node
+                    for node in nodes
+                    if not node["ignored"]
+                    and node.get("role", {}).get("value") == "navigation"
+                    and node.get("name", {}).get("value") == "Table of contents"
+                ),
+                None,
+            )
+
+        assert landmark() is None, "collapsed Contents exposes a navigation landmark"
+        p.get_by_role("button", name="Contents", exact=True).click()
+        opened = landmark()
+        assert opened and opened["childIds"]
+        assert p.get_by_role("navigation", name="Table of contents", exact=True).get_by_role("link").first.is_visible()
+
+
+@check(cases=[(True,), (False,)])
+def post_tldr_prints_without_controls(browser, base, javascript):
+    with page(browser, base, TLDR_POST, java_script_enabled=javascript, **MOBILE) as p:
+        bar = p.locator(".post-bar")
+        drawer = bar.locator(".post-bar-tldr-drawer")
+        assert drawer.is_hidden()
+        p.emulate_media(media="print")
+        assert drawer.is_visible(), "the closed TL;DR is missing in print"
+        assert drawer.locator("p").first.bounding_box()["height"] > 0
+        assert drawer.evaluate("el => getComputedStyle(el, '::before').content") == '"TL;DR"'
+        assert bar.locator(".post-bar-pill:visible, .post-bar-toc-drawer:visible").count() == 0
+        if not javascript:
+            assert bar.locator("details.post-bar-tldr").evaluate("el => getComputedStyle(el).display") == "block"
 
 
 @check(cases=[(width, start) for width in (1440, 390) for start in ("/", POST)])

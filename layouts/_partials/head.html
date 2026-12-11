@@ -22,6 +22,7 @@
     {{- if or (.Store.Get "tldr") $hasToc }}{{ $scripts = $scripts | append "js/post-bar.js" }}{{ end }}
     {{- if .Params.commentable }}{{ $scripts = $scripts | append "js/comments.js" }}{{ end }}
   {{- end }}
+  {{- $content = printf "%s%s" $content (.Store.Get "tldr" | default "") }}
   {{- if strings.Contains $content "data-zoomable" }}{{ $scripts = $scripts | append "js/zoom.js" }}{{ end }}
   {{- if strings.Contains $content "hover-tip" }}{{ $scripts = $scripts | append "js/tooltip.js" }}{{ end }}
 {{- end }}

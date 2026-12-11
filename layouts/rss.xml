@@ -23,6 +23,9 @@
 {{- end }}
 {{- range $pages }}
 {{- $content := .Content }}
+{{- if and (eq .Type "post") (gt (len (findRE `<a ` .TableOfContents)) 1) }}
+  {{- $content = printf "<details><summary>Table of contents</summary>%s</details>\n%s" .TableOfContents $content }}
+{{- end }}
 {{- with .Store.Get "tldr" }}
   {{- $content = printf "<blockquote><p><strong>TL;DR</strong></p>%s</blockquote>\n%s" . $content }}
 {{- end }}

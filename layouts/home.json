@@ -7,7 +7,7 @@
   {{- $summary := .Params.summary | default .Params.abstract | default "" | markdownify | default .Summary }}
   {{- $content := .Plain | htmlUnescape }}
   {{- with .Store.Get "tldr" }}
-    {{- $content = printf "%s %s" (. | plainify | htmlUnescape | strings.TrimSpace) $content }}
+    {{- $content = printf "TL;DR %s %s" (. | plainify | htmlUnescape | strings.TrimSpace) $content }}
   {{- end }}
   {{- $text := $content | truncate 5000 | htmlUnescape }}
   {{- /* Retain late Contents headings without taking space from the body excerpt. */}}

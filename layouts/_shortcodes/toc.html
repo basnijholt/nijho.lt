@@ -1,4 +1,4 @@
 {{- /* Post layouts already render a contents bar and rail. */ -}}
-{{- if ne .Page.Type "post" -}}
+{{- if not (and .Page.IsPage (eq .Page.Type "post")) -}}
 <details class="toc"><summary>Table of contents</summary>{{ .Page.TableOfContents }}</details>
 {{- end -}}

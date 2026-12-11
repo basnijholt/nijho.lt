@@ -3,7 +3,7 @@ const bar = document.querySelector("[data-post-bar]");
 if (bar) {
   function setOpen(button, drawer, open) {
     if (open) drawer.removeAttribute("hidden");
-    else drawer.setAttribute("hidden", "until-found");
+    else drawer.setAttribute("hidden", drawer.classList.contains("post-bar-tldr") ? "until-found" : "");
     button.setAttribute("aria-expanded", String(open));
   }
 
@@ -33,8 +33,8 @@ if (bar) {
 
   for (const { button, drawer } of items) {
     button.addEventListener("click", () => show(drawer.hasAttribute("hidden") ? drawer : null));
-    drawer.addEventListener("beforematch", () => show(drawer));
   }
+  bar.querySelector(".post-bar-tldr-drawer")?.addEventListener("beforematch", (event) => show(event.currentTarget));
   bar.querySelector(".post-bar-toc-drawer")?.addEventListener("click", (event) => {
     if (event.target.closest("a")) show(null);
   });
