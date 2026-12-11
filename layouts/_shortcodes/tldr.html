@@ -2,12 +2,12 @@
 {{- $html := .Page.RenderString (dict "display" "block") (.Inner | strings.TrimSpace | emojify) -}}
 {{- if and .Page.IsPage (eq .Page.Type "post") -}}
   {{- /* Hugo can render the same shortcode again in another output or markup scope. */ -}}
-  {{- if eq (.Page.Store.Get "tldr") nil -}}
-    {{- .Page.Store.Set "tldr-ordinal" .Ordinal -}}
-    {{- .Page.Store.Set "tldr" $html -}}
-  {{- else if ne (.Page.Store.Get "tldr-ordinal") .Ordinal -}}
+  {{- $ordinal := .Page.Store.Get "tldr-ordinal" -}}
+  {{- if and (ne $ordinal nil) (ne $ordinal .Ordinal) -}}
     {{- errorf "tldr: a post can have only one TL;DR at %s" .Position -}}
   {{- end -}}
+  {{- .Page.Store.Set "tldr-ordinal" .Ordinal -}}
+  {{- .Page.Store.Set "tldr" $html -}}
 {{- else -}}
 <details class="post-bar-item post-bar-tldr">
   <summary class="post-bar-pill">{{ partial "ui-icon.html" "info" }}<span>TL;DR</span>{{ partial "ui-icon.html" "caret-down" }}</summary>
