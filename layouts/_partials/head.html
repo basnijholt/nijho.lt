@@ -11,7 +11,7 @@
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.xml","/*.json","/*.asc","/*.pdf","/*.gif","/*.png","/*.jpg","/*.jpeg","/*.webp","/*.svg","/*.mp4","/*.mov","/*.py"]}}]},"eagerness":"moderate"}]}</script>
 {{- $scripts := slice "js/theme.js" "js/search.js" }}
-{{- if .IsHome }}{{ $scripts = $scripts | append "js/nav.js" "js/filter.js" }}{{ end }}
+{{- if .IsHome }}{{ $scripts = $scripts | append "js/nav.js" "js/filter.js" "js/blog-more.js" }}{{ end }}
 {{- if and (eq .Kind "section") (in (slice "project" "publication") .Section) }}{{ $scripts = $scripts | append "js/filter.js" }}{{ end }}
 {{- if .IsPage }}
   {{- $content := .Content }}
