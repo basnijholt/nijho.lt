@@ -202,9 +202,6 @@ Those are in the config too, though: how often snapshots are taken, how long the
 My machines take a snapshot every 10 minutes, and my NAS pulls them, so an agent can't delete those copies.
 That's why I feel safe in YOLO mode: the agent can't fuck up my system, and as long as it can't touch the snapshots on my NAS, I effectively can't lose anything.
 
-And agents still trip over things that are specific to Nix.
-Python {{< tooltip text="Prebuilt Python packages. Many assume a standard Linux file layout with libraries in /usr/lib, which NixOS doesn't have." >}}wheels{{< /tooltip >}} look for `libstdc++` in places where NixOS doesn't put it, and `nix-shell` environments sometimes fail on a missing build input before a single test runs.
-
 ## Conclusion
 
 Nix now runs my homelab, my NAS, my AI server, and my Macs, and AI agents are the reason I got there.
