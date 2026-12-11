@@ -21,15 +21,13 @@ categories:
   - level:beginner
 ---
 
-{{% callout note %}}
-**TL;DR:** On a normal Linux system, an AI agent that runs a hundred commands leaves behind a machine nobody can reproduce.
+{{% tldr %}}
+On a normal Linux system, an AI agent that runs a hundred commands leaves behind a machine nobody can reproduce.
 On NixOS, the whole system is a text file in Git, so everything an agent does is a diff I can review, commit, or revert.
 Nix used to be too hard for me to write.
 Now agents write it, and my dotfiles define 17 NixOS hosts with barely a line written by me.
 And because every update can be undone, I install all of them, which makes it the safest system I've ever had.
-{{% /callout %}}
-
-{{< toc >}}
+{{% /tldr %}}
 
 I love reproducibility.
 I'm a scientist at heart, and [every paper I published](https://scholar.google.com/citations?user=nIO4EK4AAAAJ) comes with the code to reproduce it.

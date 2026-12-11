@@ -34,6 +34,8 @@ from playwright.sync_api import Browser, Page, sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 CHROMIUM = os.environ.get("CHROMIUM", "/run/current-system/sw/bin/chromium") or None
 POST = "/post/self-hosting-ai-is-not-cheaper/"
+TLDR_POST = "/post/nix-and-ai/"
+MOBILE = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}
 # A long post without charts, diagrams, GIFs or videos, for the page-weight budget.
 PLAIN_POST = "/post/agentic-coding/"
 # Site configuration and the comments, not the theme; the budget leaves them out.
@@ -42,6 +44,7 @@ UNBUDGETED = ("giscus.app",)
 KEY_PAGES = [
     "/",
     POST,
+    TLDR_POST,
     "/post/",
     "/project/",
     "/publication/",
@@ -198,11 +201,17 @@ def axe_finds_nothing_serious(browser, base, scheme):
     axe = Axe()
     found = []
     for path in KEY_PAGES:
-        with page(browser, base, path, color_scheme=scheme) as p:
-            for violation in axe.run(p).response["violations"]:
-                if violation["impact"] in ("serious", "critical"):
-                    targets = [node["target"] for node in violation["nodes"]][:3]
-                    found.append(f"{scheme} {path}: {violation['id']} ({violation['impact']}) {targets}")
+        options = MOBILE if path == TLDR_POST else {}
+        states = ("closed", "TL;DR open") if path == TLDR_POST else ("default",)
+        with page(browser, base, path, color_scheme=scheme, **options) as p:
+            for state in states:
+                if state == "TL;DR open":
+                    p.get_by_role("button", name="TL;DR", exact=True).click()
+                    p.locator(".post-bar-tldr-drawer").wait_for()
+                for violation in axe.run(p).response["violations"]:
+                    if violation["impact"] in ("serious", "critical"):
+                        targets = [node["target"] for node in violation["nodes"]][:3]
+                        found.append(f"{scheme} {path} {state}: {violation['id']} ({violation['impact']}) {targets}")
     assert found == [], "\n".join(found)
 
 
@@ -255,6 +264,67 @@ def works_without_javascript(browser, base):
         p.goto("/post/")
         p.click("ul.w1 > li .blog-title a >> nth=0")
         assert "/post/" in p.url and p.url != f"{base}/post/"
+
+
+@check
+def post_bar_toggles_tldr_and_contents(browser, base):
+    with page(browser, base, TLDR_POST, **MOBILE) as p:
+        bar = p.locator(".post-bar")
+        tldr = bar.get_by_role("button", name="TL;DR", exact=True)
+        toc = bar.get_by_role("button", name="Contents", exact=True)
+        tldr_drawer = bar.locator(".post-bar-tldr-drawer")
+        toc_drawer = bar.locator(".post-bar-toc-drawer")
+        assert tldr.is_visible() and toc.is_visible()
+
+        def check_mobile_layout(drawer=None):
+            bounds = bar.bounding_box()
+            pill = tldr.bounding_box()
+            assert bounds["y"] == pill["y"] == toc.bounding_box()["y"]
+            if drawer:
+                panel = drawer.bounding_box()
+                assert panel["width"] == bounds["width"] and panel["y"] >= pill["y"] + pill["height"]
+            assert p.evaluate("""() => {
+              const root = document.documentElement;
+              return root.scrollWidth <= root.clientWidth && document.body.scrollWidth <= root.clientWidth;
+            }"""), "the post overflows horizontally"
+
+        check_mobile_layout()
+        assert tldr_drawer.is_hidden() and toc_drawer.is_hidden()
+        tldr.click()
+        assert tldr_drawer.is_visible() and tldr.get_attribute("aria-expanded") == "true"
+        check_mobile_layout(tldr_drawer)
+        tldr.click()
+        assert tldr_drawer.is_hidden() and tldr.get_attribute("aria-expanded") == "false"
+        tldr.click()
+        toc.click()
+        assert tldr_drawer.is_hidden() and toc_drawer.is_visible()
+        check_mobile_layout(toc_drawer)
+
+        link = toc_drawer.locator("a").first
+        link.focus()
+        p.keyboard.press("Escape")
+        assert toc_drawer.is_hidden() and toc.evaluate("el => el === document.activeElement")
+        toc.click()
+        target = link.get_attribute("href")
+        link.click()
+        assert toc_drawer.is_hidden() and p.url.endswith(target)
+        toc.click()
+        assert toc_drawer.is_visible()
+        p.set_viewport_size({"width": 1440, "height": 900})
+        assert tldr.is_visible() and toc.is_hidden() and toc_drawer.is_hidden()
+
+    with page(browser, base, POST) as p:
+        assert p.locator(".post-bar").is_hidden() and p.locator(".rail").is_visible()
+    with page(browser, base, POST, **MOBILE) as p:
+        bar = p.locator(".post-bar")
+        assert bar.get_by_role("button", name="Contents", exact=True).is_visible()
+        assert bar.get_by_role("button").count() == 1
+
+    with page(browser, base, TLDR_POST, java_script_enabled=False, **MOBILE) as p:
+        details = p.locator(".post-bar > details")
+        assert details.count() == 2 and p.locator(".post-bar > details[open]").count() == 0
+        details.filter(has_text="TL;DR").locator("summary").click()
+        assert p.locator(".post-bar > details.post-bar-tldr[open] .post-bar-tldr-drawer").is_visible()
 
 
 @check(cases=[(width, start) for width in (1440, 390) for start in ("/", POST)])

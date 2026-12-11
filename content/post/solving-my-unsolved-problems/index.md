@@ -24,6 +24,15 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+AI is finally clearing problems I left unsolved for years.
+The hardest, ragged arrays in pipefunc, needed architecture, not just code.
+It fell to one context-rich orchestrator dispatching minimal sub-agents from three labs.
+Once that pattern had worked by hand,
+I saved it as a durable Python workflow in MindRoom, the same way I make skills.
+pipefunc `v0.94.0` is the proof.
+{{% /tldr %}}
+
 For years, I carried a few problems I couldn't solve.
 They were hard for me, and time was short.
 Lately, they've started to fall.
@@ -62,17 +71,6 @@ But I never found an architecture I wanted to maintain.
 This past weekend, it shipped in pipefunc `v0.94.0`, closing the [original issue](https://github.com/pipefunc/pipefunc/issues/443).
 It took five frontier models from Anthropic, OpenAI, and Google,
 coordinated by one orchestrator in [MindRoom]({{< ref "/post/mindroom" >}}) while I steered.
-
-{{% callout note %}}
-**TL;DR:** AI is finally clearing problems I left unsolved for years.
-The hardest, ragged arrays in pipefunc, needed architecture, not just code.
-It fell to one context-rich orchestrator dispatching minimal sub-agents from three labs.
-Once that pattern had worked by hand,
-I saved it as a durable Python workflow in MindRoom, the same way I make skills.
-pipefunc `v0.94.0` is the proof.
-{{% /callout %}}
-
-{{< toc >}}
 
 ## The problem in 30 seconds
 

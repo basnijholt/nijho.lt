@@ -21,6 +21,16 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+Stars measure interest, not usage. For every dependency, ask how many projects actually run the code you are about to rely on, and how much you rely on it.
+
+- **Millions of downloads a day?** Depend on it.
+- **Fewer, and it only gives you the easy part?** Roll your own. The hard part was going to be yours anyway.
+- **Fewer, and hard to build?** Fork it, and treat the fork as yours.
+
+If I started MindRoom over, I would write my own HTTP requests to the model providers instead of using an AI framework.
+{{% /tldr %}}
+
 ## Introduction: a follow-up to something I wrote
 
 In April 2025 I published [Confessions of an asymmetric hypocrite]({{< ref "/post/dependencies" >}}), about my split personality on dependencies.
@@ -37,18 +47,6 @@ I want to report back.
 I just had the wrong idea of what battle-tested means.
 I thought a project with tens of thousands of GitHub stars qualified.
 Now I think it means **millions of downloads, every day.**
-
-{{< toc >}}
-
-{{% callout note %}}
-**TL;DR:** Stars measure interest, not usage. For every dependency, ask how many projects actually run the code you are about to rely on, and how much you rely on it.
-
-- **Millions of downloads a day?** Depend on it.
-- **Fewer, and it only gives you the easy part?** Roll your own. The hard part was going to be yours anyway.
-- **Fewer, and hard to build?** Fork it, and treat the fork as yours.
-
-If I started MindRoom over, I would write my own HTTP requests to the model providers instead of using an AI framework.
-{{% /callout %}}
 
 > **Update 2026-10-31:** In the two weeks after publishing, I took my own advice twice.
 > MindRoom's knowledge search no longer uses ChromaDB, and code MindRoom owns has replaced Agno's runtime.

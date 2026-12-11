@@ -20,6 +20,11 @@ categories:
   - level:beginner
 ---
 
+{{% tldr %}}
+I use `micromamba` for projects with non-Python dependencies and `uv` for projects without them.
+This approach works well for me, you own mileage may vary.
+{{% /tldr %}}
+
 ## 1. Introduction 🚀
 
 Like many Python developers, I've spent considerable time trying different environment management tools to find what works best for me.
@@ -29,13 +34,6 @@ After exploring various options from virtualenv to Conda, I found that Conda-bas
 While Conda itself can be slow when setting up environments, tools like Mamba and Pixi provide the same functionality with better performance.
 
 In this post, I'll share my experience with different Python environment tools and provide practical commands for setting up Python environments.
-
-{{% callout note %}}
-TL;DR, I use `micromamba` for projects with non-Python dependencies and `uv` for projects without them.
-This approach works well for me, you own mileage may vary.
-{{% /callout %}}
-
-{{< toc >}}
 
 ## 2. The Alternatives 🌟
 

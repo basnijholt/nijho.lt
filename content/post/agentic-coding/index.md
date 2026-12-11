@@ -23,7 +23,11 @@ image:
   preview_only: false
 ---
 
-{{< toc >}}
+{{% tldr %}}
+My AI coding journey had two major phases: Phase 1 started in March 2023 with GPT-4's release—using chat interfaces with copy-paste workflows.
+Phase 2 began just two months ago in July 2025 with **Claude Code**—an agentic AI that can explore codebases, run tests, and debug itself.
+This second leap was as transformative as the first one. I spent >10k USD worth of API usage in the first month alone (thankfully capped at $200 with the Pro plan).
+{{% /tldr %}}
 
 ## 1. From skepticism to productivity
 
@@ -45,12 +49,6 @@ In 2024-2025 alone, I've published **14 new Python packages** and made **over 40
 That's more new packages than in the previous 6 years combined!
 
 But this transformation didn't happen overnight—it came in two distinct phases that fundamentally changed how I write code.
-
-{{% callout note %}}
-**TL;DR:** My AI coding journey had two major phases: Phase 1 started in March 2023 with GPT-4's release—using chat interfaces with copy-paste workflows.
-Phase 2 began just two months ago in July 2025 with **Claude Code**—an agentic AI that can explore codebases, run tests, and debug itself.
-This second leap was as transformative as the first one. I spent >10k USD worth of API usage in the first month alone (thankfully capped at $200 with the Pro plan).
-{{% /callout %}}
 
 ## 2. But don't you love programming?
 

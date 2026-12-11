@@ -26,6 +26,12 @@ image:
   preview_only: false
 ---
 
+{{% tldr %}}
+iPhone → WireGuard → Blink+Mosh → Zellij.
+I dictate via a Shortcut → FasterWhisper (transcribe) → Ollama (polish) → clipboard, then paste into Codex CLI using OpenAI’s `gpt-5-codex-high`.
+Everything is local except the model.
+{{% /tldr %}}
+
 I am dictating this post at ten kilometers altitude on a flight home from Mexico, Blink Shell open on my iPhone, while an agentic assistant on my [NixOS](https://nixos.org/) machine writes an initial draft for this post.
 Admittedly, I’m a little addicted to agentic coding: when an idea pops up, I want to jump on it right away—even if that means doing it from a cramped seat in the sky.
 This is the workflow I’ve arrived at after trying many alternatives, it extends [my agentic coding write-up]({{< ref "/post/agentic-coding" >}}) and the self-hosted AI obsession in [my local AI journey]({{< ref "/post/local-ai-journey" >}}).
@@ -42,14 +48,6 @@ It's not the most efficient way to write, but it gets the job done — during a 
 Each iteration was a commit: dictate changes, review the diff, refine, commit, repeat.
 See all [50+ commits in PR #40](https://github.com/basnijholt/nijho.lt/pull/40) for the full iteration trail.
 {{% /callout %}}
-
-{{% callout note %}}
-**TL;DR:** iPhone → WireGuard → Blink+Mosh → Zellij.
-I dictate via a Shortcut → FasterWhisper (transcribe) → Ollama (polish) → clipboard, then paste into Codex CLI using OpenAI’s `gpt-5-codex-high`.
-Everything is local except the model.
-{{% /callout %}}
-
-{{< toc >}}
 
 ## 1. Why Phone Coding Works Now
 

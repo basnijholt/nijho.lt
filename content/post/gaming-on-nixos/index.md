@@ -26,6 +26,12 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+Starting a game in Moonlight now turns my office AI server into a gaming PC, and quitting turns it back.
+My AI agent fixed the weirdest bug, two controllers that wouldn't stop vibrating, in two minutes.
+I think this kind of switch belongs in a small reusable NixOS flake, not in NixOS itself.
+{{% /tldr %}}
+
 In July 2025, I bought a used gaming PC with an RTX 3090.
 I loved the HBO series *The Last of Us* and wanted to play the game.
 My [post about that PC]({{< ref "/post/local-ai-journey" >}}) literally ended with "And who knows, maybe I'll even find the time to play 'The Last of Us'."
@@ -47,14 +53,6 @@ I could have folded and installed Windows, but what's the fun in that?
 It also doesn't fit my free-software values (even if I'm streaming to an Xbox over NVIDIA's proprietary driver 😅).
 
 In early December, I finally got the whole setup working.
-
-{{% callout note %}}
-**TL;DR:** Starting a game in Moonlight now turns my office AI server into a gaming PC, and quitting turns it back.
-My AI agent fixed the weirdest bug, two controllers that wouldn't stop vibrating, in two minutes.
-I think this kind of switch belongs in a small reusable NixOS flake, not in NixOS itself.
-{{% /callout %}}
-
-{{< toc >}}
 
 ## From Pop!_OS to NixOS, and back to btop
 

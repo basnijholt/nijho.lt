@@ -22,7 +22,10 @@ categories:
   - level:intermediate
 ---
 
-{{< toc >}}
+{{% tldr %}}
+This post is the story of how a quest for gaming turned into a deep dive into local, private AI.
+I'll share the two open-source Python packages that came out of it, [`agent-cli`](https://github.com/basnijholt/agent-cli) and [`AIBrain`](https://github.com/basnijholt/aibrain), and the lessons I learned along the way.
+{{% /tldr %}}
 
 ## 1. Introduction: The Unplayed Games
 
@@ -58,11 +61,6 @@ I'm writing this post simply because I am so enthusiastic about local AI.
 I've found that local models are surprisingly powerful for specific use cases.
 Of course, they aren't going to replace Gemini or Claude for coding, but for many other applications, they work incredibly well.
 Lately, I've been so obsessed with this that I'm sleeping significantly less and spending all my free hours working on it.
-
-{{% callout note %}}
-**TL;DR:** This post is the story of how a quest for gaming turned into a deep dive into local, private AI.
-I'll share the two open-source Python packages that came out of it, [`agent-cli`](https://github.com/basnijholt/agent-cli) and [`AIBrain`](https://github.com/basnijholt/aibrain), and the lessons I learned along the way.
-{{% /callout %}}
 
 ## 2. The Rocky Road to a Working Setup
 

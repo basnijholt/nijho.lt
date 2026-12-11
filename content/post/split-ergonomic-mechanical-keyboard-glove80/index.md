@@ -21,14 +21,11 @@ image:
   preview_only: false
 ---
 
-{{< toc >}}
-
-{{% callout note %}}
-tl;dr: Switched from a Logitech Ergo K860 to a split, columnar Glove80 (Jan 2024).
+{{% tldr %}}
+Switched from a Logitech Ergo K860 to a split, columnar Glove80 (Jan 2024).
 Month 1 hurt; ~85 wpm by weeks 4–8 and ~90 now—less strain and programmable wins (mod‑taps, sticky modifiers, layers).
 (Measured Nov 2025.)
-{{% /callout %}}
-
+{{% /tldr %}}
 
 ## Why I switched
 

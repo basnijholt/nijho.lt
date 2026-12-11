@@ -24,6 +24,14 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+A task I hand to an agent now runs from an hour to more than a day on its own.
+So I run many parallel sessions at once: fifteen comfortably, and up to forty on a good day (each with multiple sub-agents of its own).
+Knowing which session needs me is just a prerequisite.
+The real hard part is context management in my own head, remembering what every thread is doing so I can switch cleanly.
+MindRoom Chat shows every thread as a card under Needs you, Working, Later or Done, which takes status tracking off my plate so I can keep up.
+{{% /tldr %}}
+
 I'm a huge terminal nerd.
 I maintain at least twenty different {{< tooltip text="Command-line interface: a program you run by typing a command in a terminal." >}}CLI{{< /tooltip >}} tools, and I use many of them every day.
 For a long time, all my coding with AI happened [strictly in the terminal]({{< ref "/post/terminal-ninja" >}}).
@@ -37,16 +45,6 @@ I used to orchestrate agents in terminal windows.
 Now I orchestrate orchestrators.
 My coding agents live in [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)), in a room where every task is a thread, and that room shows me which thread needs me.
 This post walks through how I got there: the tools I used, why each one stopped working for me, and how the room in MindRoom changed along the way.
-
-{{< toc >}}
-
-{{% callout note %}}
-**TL;DR:** A task I hand to an agent now runs from an hour to more than a day on its own.
-So I run many parallel sessions at once: fifteen comfortably, and up to forty on a good day (each with multiple sub-agents of its own).
-Knowing which session needs me is just a prerequisite.
-The real hard part is context management in my own head, remembering what every thread is doing so I can switch cleanly.
-MindRoom Chat shows every thread as a card under Needs you, Working, Later or Done, which takes status tracking off my plate so I can keep up.
-{{% /callout %}}
 
 {{< figure src="room-sections.png" caption="My MindRoom-Dev room in the Compact view, rebuilt as a demo. The client is the real MindRoom Chat, and the threads are real threads from my room, replayed with their own titles and text. Four sit under Needs you and six under Working, and the bar at the bottom counts the background jobs and sub-agents. Each card shows an AI-generated title, what the agent last did, its git worktree or pull request, and when it last replied. The tool counts, the background jobs and the section each thread sits in are staged." alt="MindRoom Chat in the Compact view with a Needs you section of four thread cards, a Working section of six and the start of a Later section. Each card has a title, a line about the agent's last action, a worktree or pull request badge and tags." >}}
 

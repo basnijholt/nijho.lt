@@ -21,6 +21,12 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+- I used Keyboard Maestro almost only for app hotkeys, and it was one of the last things on my Mac I couldn't configure from a text file.
+- AppleScript was much slower, so I had an agent find which macOS call Keyboard Maestro makes and build a small Swift replacement installed by nix-darwin.
+- AppKit's supported `activate` call turned out to be just as fast as Keyboard Maestro's deprecated Carbon call: the speed comes from not starting a new process on every key press.
+{{% /tldr %}}
+
 I have an extreme obsession with productivity, and I address it on the micro level.
 For example, I almost exclusively voice-dictate my interactions with AI (I [self-host the dictation]({{< ref "/post/diction-agent-cli-qwen" >}}) too).
 When my hands are on the keyboard, they're on a [Glove80]({{< ref "/post/split-ergonomic-mechanical-keyboard-glove80" >}}), the nerdiest variant you can get, with all black keys.
@@ -33,15 +39,6 @@ Keyboard Maestro didn't fit that, so I replaced it.
 This post is about [`macos-hotkey-app-switcher`](https://github.com/basnijholt/macos-hotkey-app-switcher), which I believe to be one of the fastest and simplest hotkey app switchers for macOS.
 I built it end to end in [MindRoom]({{< ref "/post/mindroom" >}}), my [open-source](https://github.com/mindroom-ai/mindroom) agent platform.
 It reads its hotkeys from a plain text file, and on my M2 MacBook it brings an app to the front in a median of 29 ms.
-
-{{% callout note %}}
-**TL;DR:**
-- I used Keyboard Maestro almost only for app hotkeys, and it was one of the last things on my Mac I couldn't configure from a text file.
-- AppleScript was much slower, so I had an agent find which macOS call Keyboard Maestro makes and build a small Swift replacement installed by nix-darwin.
-- AppKit's supported `activate` call turned out to be just as fast as Keyboard Maestro's deprecated Carbon call: the speed comes from not starting a new process on every key press.
-{{% /callout %}}
-
-{{< toc >}}
 
 ## Four commands to a new Mac
 

@@ -1,0 +1,17 @@
+{{- $page := .page }}
+{{- $tldr := .tldr }}
+<div class="post-bar{{ if not $tldr }} post-bar-toc-only{{ end }}" data-post-bar>
+  {{- if $tldr }}
+  <details class="post-bar-item post-bar-tldr" name="post-bar">
+    <summary class="post-bar-pill">{{ partial "ui-icon.html" "info" }}<span>TL;DR</span>{{ partial "ui-icon.html" "caret-down" }}</summary>
+    <div class="post-bar-drawer post-bar-tldr-drawer">{{ $tldr }}</div>
+  </details>
+  {{- end }}
+  {{- if .hasToc }}
+  <details class="post-bar-item post-bar-toc" name="post-bar">
+    <summary class="post-bar-pill">{{ partial "ui-icon.html" "list-bullets" }}<span>Contents</span>{{ partial "ui-icon.html" "caret-down" }}</summary>
+    {{- /* The rail owns Hugo's TableOfContents id; the drawer supplies its own nav. */}}
+    <nav class="post-bar-drawer post-bar-toc-drawer" aria-label="Table of contents">{{ $page.TableOfContents | replaceRE `(?s)^<nav[^>]*>(.*)</nav>\s*$` "$1" | safeHTML }}</nav>
+  </details>
+  {{- end }}
+</div>

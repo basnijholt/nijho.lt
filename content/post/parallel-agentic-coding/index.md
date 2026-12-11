@@ -25,7 +25,11 @@ image:
   preview_only: false
 ---
 
-{{< toc >}}
+{{% tldr %}}
+`agent-cli dev new --agent --prompt "Fix the login bug"` creates a complete, isolated development environment in one command.
+It creates a git worktree, installs dependencies, copies env files, sets up direnv, and opens your AI coding agent in a new terminal tab with your prompt already loaded—all automatically.
+No more manual setup, no more excuses to not work in parallel.
+{{% /tldr %}}
 
 ## 1. The "just use worktrees" problem
 
@@ -53,12 +57,6 @@ What seems obvious to me involves:
 That's a lot of friction for something you want to do *frequently* when using agentic tools.
 
 So I built `agent-cli dev`.
-
-{{% callout note %}}
-**TL;DR:** `agent-cli dev new --agent --prompt "Fix the login bug"` creates a complete, isolated development environment in one command.
-It creates a git worktree, installs dependencies, copies env files, sets up direnv, and opens your AI coding agent in a new terminal tab with your prompt already loaded—all automatically.
-No more manual setup, no more excuses to not work in parallel.
-{{% /callout %}}
 
 ## 2. Why parallel development matters for agentic coding
 

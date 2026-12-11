@@ -20,6 +20,12 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+A container is a process on your machine that the kernel dresses up as a separate computer.
+Every container shares that one kernel with the host, so a single bug in it can be a way out.
+MindRoom can now give each agent's worker its own kernel, with one setting and six lines of code.
+{{% /tldr %}}
+
 For years, a Docker container was my default answer to "where do I run this?"
 I never thought it was a perfect sandbox.
 It was good enough, because getting out of one usually meant finding a specific kind of bug in the Linux kernel itself, and those were hard to find.[^runc]
@@ -46,14 +52,6 @@ Building this forced me to learn it, and writing this post is my exercise in und
 All of this is very complicated (as is everything new), and I am still learning.
 I am sure I skip over a lot and simplify the rest; what is here are the parts that helped me understand it.
 I thought it would be nice to share.
-
-{{% callout note %}}
-**TL;DR:** A container is a process on your machine that the kernel dresses up as a separate computer.
-Every container shares that one kernel with the host, so a single bug in it can be a way out.
-MindRoom can now give each agent's worker its own kernel, with one setting and six lines of code.
-{{% /callout %}}
-
-{{< toc >}}
 
 ## What the kernel actually does
 

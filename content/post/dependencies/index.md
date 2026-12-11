@@ -20,6 +20,13 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+I'm extremely strict about adding external dependencies to my _libraries_, preferring widely-used, low-dependency packages.
+Simultaneously, I _create_ libraries expecting adoption.
+For _applications_ (especially CLIs in isolated environments), I'm far more liberal with dependencies to build features quickly.
+It's all about managing risks depending on the situation.
+{{% /tldr %}}
+
 ## Introduction: The Dependency Dilemma 🤔
 
 I just listened to a podcast "[Build software that lasts!](https://www.youtube.com/watch?v=5ZyzeeYZgeM)" with Bert Hubert (a fellow Dutch), who prefers to reduce the number of dependencies to an absolute minimum (also see his related blog posts [[1](https://berthub.eu/articles/posts/on-long-term-software-development/)] and [[2](https://berthub.eu/articles/posts/a-2024-plea-for-lean-software/)]).
@@ -40,15 +47,6 @@ And then, when building applications or CLIs, my caution often disappears entire
 This post dives into that asymmetry.
 It's about the different hats I wear: the minimalist library author (as a dependency _consumer_), the hopeful library author (as a dependency _producer_), and the pragmatic application developer.
 In this post, I'll explain why I take these different approaches and why it's really about the situation, not a contradiction.
-
-{{< toc >}}
-
-{{% callout note %}}
-**TL;DR:** I'm extremely strict about adding external dependencies to my _libraries_, preferring widely-used, low-dependency packages.
-Simultaneously, I _create_ libraries expecting adoption.
-For _applications_ (especially CLIs in isolated environments), I'm far more liberal with dependencies to build features quickly.
-It's all about managing risks depending on the situation.
-{{% /callout %}}
 
 ## 1. The Library Author Hat 🎩 (as Dependency Consumer): Maximum Caution
 

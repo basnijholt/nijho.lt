@@ -160,7 +160,8 @@
 }
 /* With the rail showing, an in-text contents block would repeat it. */
 @media (width > 1180px) {
-  .post:has(.rail) .prose .toc { display: none; }
+  .post:has(.rail) :is(.post-bar-toc, .post-bar-toc-only) { display: none; }
+  .post:has(.rail) .post-bar-toc-only + * { margin-top: 0; }
 }
 
 .post > .prose {
@@ -388,6 +389,7 @@ dialog.zoom {
 }
 @media (width <= 767px) {
   .post { padding-top: var(--space-xl); }
+  .post > .prose:has(> .post-bar) { padding-top: var(--space-md); }
   .crumbs li:last-child { display: none; }
   .post-head h1 { margin-top: var(--space-md); font-size: var(--fs-5xl); }
   .post-head .subtitle { margin-top: var(--space-md); font-size: var(--fs-lg); }

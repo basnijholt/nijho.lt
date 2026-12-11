@@ -210,7 +210,7 @@
     }
   }
 
-  & details {
+  & details:not(.post-bar-item) {
     padding: var(--space-md) var(--space-md);
     border: 1px solid var(--line);
     border-radius: var(--r);
@@ -226,7 +226,7 @@
     }
   }
 
-  & .toc {
+  & :is(.toc, .post-bar-toc-drawer) {
     border: 0;
     background: var(--surface);
     font-size: var(--fs-sm);
@@ -238,7 +238,7 @@
       list-style: none;
     }
 
-    & nav > ul {
+    & > ul, & nav > ul {
       padding-left: 0;
     }
 
@@ -314,6 +314,86 @@
       font-size: var(--fs-2xs);
     }
   }
+}
+
+.post-bar,
+.post-bar-pills {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.post-bar {
+  flex-wrap: wrap;
+}
+
+.post-bar-pills,
+.post-bar-drawer,
+.post-bar-item[open] {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.post-bar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker { display: none; }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  & .ico { font-size: var(--fs-md); }
+  & .ico:last-child {
+    font-size: var(--fs-2xs);
+    transition: transform .15s;
+  }
+}
+
+.post-bar-pill.post-bar-tldr,
+.post-bar-tldr > .post-bar-pill {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: var(--accent-soft);
+  color: var(--text);
+
+  & .ico:first-child { color: var(--accent); }
+}
+
+.post-bar-pill[aria-expanded="true"],
+.post-bar-item[open] > .post-bar-pill {
+  border-color: var(--accent);
+  color: var(--text);
+
+  & .ico:last-child { transform: rotate(180deg); }
+}
+
+.post-bar-drawer {
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--r);
+}
+
+.post-bar-item > .post-bar-drawer {
+  margin-top: var(--space-xs);
+}
+
+.post-bar-tldr-drawer {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+
+  & > * + * { margin-top: .8em; }
+
+  /* The light accent alone falls just short of 4.5:1 against the tinted drawer. */
+  & a:hover { color: color-mix(in srgb, var(--accent) 85%, var(--text)); }
 }
 
 .callout {
