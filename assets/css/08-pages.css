@@ -180,7 +180,7 @@
     justify-content: space-between;
     gap: var(--space-md) var(--space-lg);
   }
-  & .label {
+  & .share .label {
     margin-right: var(--space-3xs);
     font-size: var(--fs-xs);
     font-weight: 600;
@@ -190,7 +190,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2xs);
+    gap: var(--space-3xs);
+
+    & .label {
+      font-family: var(--mono);
+      font-size: var(--fs-2xs);
+      font-weight: 500;
+      color: var(--muted);
+    }
   }
 }
 
@@ -560,6 +567,8 @@ dialog.zoom {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: var(--space-xs) var(--space-lg);
+
+  & .tag-slug { font: 400 var(--fs-xs)/1.45 var(--mono); overflow-wrap: anywhere; }
 
   & a {
     display: flex;

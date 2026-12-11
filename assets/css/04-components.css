@@ -47,6 +47,23 @@ a.chip:hover {
   color: var(--accent);
 }
 
+.tag {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 3px var(--space-xs);
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: color .15s, background .15s;
+
+  &:is(:hover, :focus-visible) { background: var(--accent-soft); color: var(--accent); }
+}
+
+.hash { color: var(--accent); margin-right: 1px; }
+
 /* Links in running text: underlined in an accent tint. */
 :is(.prose, .bio, .sec-head .sub, .sec-body, .callout, .channels) a {
   color: var(--text);

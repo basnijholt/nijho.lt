@@ -1,7 +1,7 @@
 {{ define "main" }}
 <div class="wrap list">
   <header class="list-head">
-    <h1>{{ partial "functions/title.html" . }}</h1>
+    <h1>{{ if eq .Data.Plural "tags" }}<span class="hash">#</span>{{ urlize .Data.Term }}{{ else }}{{ partial "functions/title.html" . }}{{ end }}</h1>
     <p class="sub">{{ len .Pages }} {{ cond (eq (len .Pages) 1) "page" "pages" }} · <a href="{{ (.OutputFormats.Get "rss").RelPermalink }}">RSS feed</a></p>
   </header>
   <ul class="w1">

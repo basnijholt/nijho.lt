@@ -53,6 +53,7 @@ KEY_PAGES = [
     "/project/",
     "/publication/",
     "/publication/quasi_majoranas/",
+    "/tags/",
     "/tag/ai/",
     "/authors/admin/",
     "/404.html",
@@ -277,6 +278,61 @@ def chart_tips_are_readable_in_both_schemes(browser, base):
                 return colors;
             }""")
             assert contrast(box, text) >= 4.5, f"{scheme}: tip text {text} on {box}"
+
+
+@check(cases=[("light",), ("dark",)])
+def post_tags_are_readable_as_hashtags(browser, base, scheme):
+    with page(browser, base, TLDR_POST, color_scheme=scheme, reduced_motion="reduce") as p:
+        tags = p.locator(".post-end .tags")
+        label = tags.locator(".label")
+        assert label.inner_text() == "tags"
+        assert label.evaluate("el => getComputedStyle(el).color") == p.locator(".byline").evaluate(
+            "el => getComputedStyle(el).color"
+        ), "the tags label should use the muted color"
+        tags.scroll_into_view_if_needed()
+        links = tags.locator("a.tag").all()
+        assert tags.locator('a.tag[href="/tag/nixos/"]').is_visible()
+        for link in links:
+            text = link.text_content()
+            assert text == text.lower() and link.get_attribute("href") == f"/tag/{text[1:]}/"
+            assert text.startswith("#") and link.locator("span.hash").inner_text() == "#"
+            box = link.bounding_box()
+            backgrounds = []
+            for state in ("rest", "hover"):
+                if state == "hover":
+                    link.hover()
+                background, *colors = link.evaluate("""el => {
+                    const ctx = document.createElement('canvas').getContext('2d');
+                    ctx.globalCompositeOperation = 'destination-over';
+                    for (let node = el; node; node = node.parentElement) {
+                        ctx.fillStyle = getComputedStyle(node).backgroundColor;
+                        ctx.fillRect(0, 0, 1, 1);
+                    }
+                    const rgb = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+                    return [`rgb(${rgb})`, getComputedStyle(el).color, getComputedStyle(el.firstElementChild).color];
+                }""")
+                ratio = min(contrast(color, background) for color in colors)
+                assert ratio >= 4.5, f"{scheme} {text} {state}: {ratio:.2f}:1 ({colors} on {background})"
+                backgrounds.append(background)
+            assert backgrounds[0] != backgrounds[1] and link.bounding_box() == box, "hover wash must not shift the tag"
+        for width in (1440, 390):
+            p.set_viewport_size({"width": width, "height": 844})
+            assert tags.evaluate("el => el.scrollWidth <= el.clientWidth"), f"tags overflow at {width}px"
+
+
+@check
+def tag_index_and_term_use_slug_titles(browser, base):
+    with page(browser, base, "/tags/") as p:
+        tags = p.locator(".terms a").evaluate_all("""links => links.map(a => [
+            a.pathname, a.querySelector('.tag-slug')?.textContent, a.querySelector('.hash')?.textContent
+        ])""")
+        assert tags and tags == sorted(tags)
+        for path, name, prefix in tags:
+            assert prefix == "#" and name.startswith("#") and name == name.lower(), (path, name)
+            assert path == f"/tag/{name[1:]}/", (path, name)
+    with page(browser, base, "/tag/nixos/") as p:
+        assert p.locator("h1").inner_text() == "#nixos" and p.locator("h1 .hash").inner_text() == "#"
+        assert p.title().startswith("#nixos | ")
 
 
 @check(cases=[("/post/nix-and-ai/", "repoSizes"), (POST, "electricityCost")])
