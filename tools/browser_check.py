@@ -165,10 +165,16 @@ def theme_choice_survives_navigation(browser, base):
 def slash_opens_search_and_finds_a_post(browser, base):
     with page(browser, base, "/project/") as p:
         p.keyboard.press("/")
-        p.keyboard.type("zfs")
-        p.wait_for_selector("#search-results a")
-        hrefs = p.eval_on_selector_all("#search-results a", "links => links.map(a => a.getAttribute('href'))")
-        assert any(h.startswith("/post/") for h in hrefs), hrefs
+        search = p.locator("#search input")
+        for query, path in (
+            ("gvisor kata", "/post/kernels-containers-vms/"),
+            ("proportion to how measurable", "/post/how-to-start-with-ai/"),
+            ("automating 15-minute", TLDR_POST),
+        ):
+            search.clear()
+            p.locator("#search-results a").first.wait_for(state="detached")
+            search.fill(query)
+            p.locator(f'#search-results a[href="{path}"]').wait_for()
 
 
 @check

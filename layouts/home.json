@@ -9,6 +9,19 @@
   {{- with .Store.Get "tldr" }}
     {{- $content = printf "%s %s" (. | plainify | htmlUnescape | strings.TrimSpace) $content }}
   {{- end }}
+  {{- $text := $content | truncate 5000 | htmlUnescape }}
+  {{- /* Retain late Contents headings without taking space from the body excerpt. */}}
+  {{- if and (eq .Type "post") (ne $text $content) }}
+    {{- $links := findRE `(?s)<a [^>]*>.*?</a>` .TableOfContents }}
+    {{- if gt (len $links) 1 }}
+      {{- range $links }}
+        {{- $heading := . | plainify | htmlUnescape | strings.TrimSpace }}
+        {{- if and $heading (not (strings.Contains $text $heading)) }}
+          {{- $text = printf "%s %s" $text $heading }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
   {{- $authors := slice }}
   {{- range .Params.authors }}
     {{- $profile := site.GetPage (printf "/authors/%s" (urlize .)) }}
@@ -29,7 +42,7 @@
     "relpermalink" .RelPermalink
     "title" (partial "functions/title.html" .)
     "summary" ($summary | plainify | htmlUnescape | chomp)
-    "content" ($content | truncate 5000 | htmlUnescape)
+    "content" $text
     "authors" (cond (gt (len $authors) 0) $authors nil)
     "kind" .Kind
     "type" .Type
