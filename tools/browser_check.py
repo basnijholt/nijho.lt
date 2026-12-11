@@ -407,49 +407,70 @@ def home_blog_posts_show_more(browser, base, width):
         titles = posts.locator("h3.blog-title > a")
         template = p.locator("#blog-posts template[data-blog-more-items]")
         status = more.locator('[aria-live="polite"]')
-        assert posts.count() == p.locator(f"{rows}:visible").count() == titles.count() == 10
+        visible_posts = p.locator(f"{rows}:visible")
+        counts = posts.count(), visible_posts.count(), titles.count()
+        assert counts == (10, 10, 10), f"expected 10 initial rows, visible rows and title links, got {counts}"
         assert show.is_visible() and archive.is_visible(), "missing homepage blog-post pills"
-        assert archive.get_attribute("href") == "/post/"
+        href = archive.get_attribute("href")
+        assert href == "/post/", f"All pill should link to /post/, got {href!r}"
         total = int(archive.inner_text().split()[-1])
-        assert total > 20 and template.evaluate("el => el.content.children.length") == total - 10
+        assert total > 20, f"need more than 20 posts to test multiple batches, got {total}"
+        remaining = template.evaluate("el => el.content.children.length")
+        assert remaining == total - 10, f"template should hold the remaining {total - 10} posts, got {remaining}"
 
-        first, second = show.bounding_box(), archive.bounding_box()
-        assert first["y"] == second["y"] and 0 <= first["x"] < second["x"]
-        assert second["x"] + second["width"] <= width
+        first, second = more.evaluate("""el => ["button", "a"].map(
+          selector => el.querySelector(selector).getBoundingClientRect().toJSON()
+        )""")
+        assert abs(first["y"] - second["y"]) <= 1, f"pills should share a row: y={first['y']}, {second['y']}"
+        assert 0 <= first["x"] < second["x"], f"Show more should be on-screen left of All: x={first['x']}, {second['x']}"
+        assert second["right"] <= width + 0.5, f"All pill ends at {second['right']}px in a {width}px viewport"
         assert p.evaluate("""() => {
           const root = document.documentElement;
           return root.scrollWidth <= root.clientWidth && document.body.scrollWidth <= root.clientWidth;
         }"""), "the homepage overflows horizontally"
 
         p.emulate_media(media="print")
-        assert more.is_hidden()
+        assert more.is_hidden(), "homepage blog-post pills should be hidden in print"
         p.emulate_media(media="screen")
 
         show = more.locator("button")
         shown = 10
         while shown < total:
             batch = min(10, total - shown)
-            assert show.inner_text() == f"Show {batch} more"
+            label = show.inner_text()
+            assert label == f"Show {batch} more", f"after {shown} posts, expected 'Show {batch} more', got {label!r}"
             if shown + batch < total:
                 show.click()
-                assert status.inner_text() == f"Showing {shown + batch} of {total} blog posts"
+                announcement = status.inner_text()
+                expected = f"Showing {shown + batch} of {total} blog posts"
+                assert announcement == expected, f"expected batch announcement {expected!r}, got {announcement!r}"
             else:
                 show.press("Enter")
-                assert titles.nth(shown).evaluate("el => el === document.activeElement")
+                assert titles.nth(shown).evaluate("el => el === document.activeElement"), (
+                    "keyboard reveal of the final batch should focus its first new title link"
+                )
             shown += batch
-            assert posts.count() == p.locator(f"{rows}:visible").count() == titles.count() == shown
+            counts = posts.count(), visible_posts.count(), titles.count()
+            assert counts == (shown, shown, shown), f"expected {shown} rows, visible rows and title links, got {counts}"
 
-        assert show.is_hidden() and archive.is_visible() and template.count() == 0
-        assert status.inner_text() == f"Showing all {total} blog posts"
+        assert show.is_hidden(), "Show more should be hidden after the final batch"
+        assert archive.is_visible(), "All pill should stay visible after the final batch"
+        assert template.count() == 0, "the posts template should be removed after the final batch"
+        announcement = status.inner_text()
+        expected = f"Showing all {total} blog posts"
+        assert announcement == expected, f"expected final announcement {expected!r}, got {announcement!r}"
         dates = posts.locator("time").evaluate_all("times => times.map(time => time.dateTime)")
-        assert dates == sorted(dates, reverse=True)
+        assert dates == sorted(dates, reverse=True), "revealed posts should stay in newest-first date order"
 
     with page(browser, base, java_script_enabled=False, **options) as p:
-        assert p.locator(rows).count() == p.locator(f"{rows}:visible").count() == 10
+        counts = p.locator(rows).count(), p.locator(f"{rows}:visible").count()
+        assert counts == (10, 10), f"expected 10 rows and visible rows without JavaScript, got {counts}"
         show = p.locator("#blog-posts .blog-more button.needs-js")
-        assert show.count() == 1 and show.is_hidden()
+        assert show.count() == 1 and show.is_hidden(), "Show more should be present but hidden without JavaScript"
         archive = p.locator("#blog-posts .blog-more").get_by_role("link", name=f"All {total}", exact=True)
-        assert archive.is_visible() and archive.get_attribute("href") == "/post/"
+        assert archive.is_visible(), "All pill should stay visible without JavaScript"
+        href = archive.get_attribute("href")
+        assert href == "/post/", f"All pill should link to /post/ without JavaScript, got {href!r}"
 
 
 @check

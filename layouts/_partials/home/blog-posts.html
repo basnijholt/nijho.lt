@@ -1,3 +1,4 @@
+{{- /* The newest content.count posts (default 10), with later batches in a <template> and paired Show more / All pills. */ -}}
 {{- $posts := (where site.RegularPages "Section" "post").ByDate.Reverse }}
 {{- $total := len $posts }}
 {{- $step := .Params.content.count | default 10 }}

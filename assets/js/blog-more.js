@@ -1,3 +1,4 @@
+// Reveal more homepage posts in batches while keeping the archive link available.
 const more = document.querySelector("[data-blog-more]");
 if (more) {
   const step = Number(more.dataset.step) || 10;
