@@ -1,7 +1,7 @@
 {{- /* The end of a post, project or publication page: tags, share and edit links, and on posts the author card. */ -}}
 <footer class="post-end">
   {{- with .GetTerms "tags" }}
-  <div class="tags"><span class="label">Tags</span>{{ range . }}<a class="chip" href="{{ .RelPermalink }}">{{ partial "functions/title.html" . }}</a>{{ end }}</div>
+  <div class="tags"><span class="label">tags</span>{{ range . }}<a class="tag" href="{{ .RelPermalink }}"><span class="hash">#</span>{{ urlize .Data.Term }}</a>{{ end }}</div>
   {{- end }}
   <div class="row">
     {{ partial "post/share.html" . }}

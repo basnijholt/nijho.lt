@@ -1,13 +1,24 @@
 {{ define "main" }}
+{{- $tags := eq .Data.Plural "tags" }}
+{{- $terms := slice }}
+{{- if $tags }}
+  {{- /* The legacy /tags/page/* redirect expects the tag index to fit on one page. Sort by slug, not display title. */}}
+  {{- $terms = sort .Pages "RelPermalink" }}
+{{- else }}
+  {{- $terms = (.Paginate .Pages.ByTitle).Pages }}
+{{- end }}
 <div class="wrap list">
   <header class="list-head">
     <h1>{{ partial "functions/title.html" . }}</h1>
   </header>
   <ul class="terms">
-    {{- range (.Paginate .Pages.ByTitle).Pages }}
-    <li><a href="{{ .RelPermalink }}">{{ partial "functions/title.html" . }} <span class="mono">{{ len .Pages }}</span></a></li>
+    {{- range $terms }}
+    <li><a href="{{ .RelPermalink }}">
+      {{ if $tags }}<span class="tag-slug"><span class="hash">#</span>{{ urlize .Data.Term }}</span>{{ else }}{{ partial "functions/title.html" . }}{{ end }}
+      <span class="mono">{{ len .Pages }}</span>
+    </a></li>
     {{- end }}
   </ul>
-  {{ partial "pagination.html" . }}
+  {{ if not $tags }}{{ partial "pagination.html" . }}{{ end }}
 </div>
 {{ end }}
