@@ -224,7 +224,7 @@ Nix now runs pretty much every machine I have.
 That's my desktop, my NAS, my homelab servers, a lot of VMs and containers, cloud servers at Hetzner, Google Cloud, and Vultr, a Raspberry Pi, a thin client at my brother's place in France, my MacBook, and my wife's MacBook.
 Agents run commands on all of them, all day, in YOLO mode, and I still sleep at night.
 I've already convinced multiple friends to jump on the Nix train.
-Maybe you're next.
+Maybe you're next?
 (Don't let me near your machine, because I'll likely install Nix on it 😂)
 
 [^diff]: The full pull request was bigger, about 400 added lines, because it also added the call router and locked the new server down. The part that made the machine mine is the seven-line `mkHost` entry, which pulls in the same shared modules and [home-manager](https://github.com/nix-community/home-manager) config as every other host.
