@@ -220,8 +220,11 @@ That's why I feel safe in YOLO mode: the agent can't fuck up my system, and as l
 
 ## Conclusion
 
-Nix now runs my homelab, my NAS, my AI server, and my Macs, and AI agents are the reason I got there.
-If the language kept you away from Nix like it kept me away, try it again with an agent writing the config.
+Nix now runs pretty much every machine I have.
+That's my desktop, my NAS, my homelab servers, a lot of VMs and containers, cloud servers at Hetzner, Google Cloud, and Vultr, a Raspberry Pi, a thin client at my brother's place in France, my MacBook, and my wife's MacBook.
+Agents run commands on all of them, all day, in YOLO mode, and I still sleep at night.
+I've already convinced multiple friends to jump on the Nix train.
+Maybe you're next.
 
 [^diff]: The full pull request was bigger, about 400 added lines, because it also added the call router and locked the new server down. The part that made the machine mine is the seven-line `mkHost` entry, which pulls in the same shared modules and [home-manager](https://github.com/nix-community/home-manager) config as every other host.
 
