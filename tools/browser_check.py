@@ -395,6 +395,63 @@ def works_without_javascript(browser, base):
         assert "/post/" in p.url and p.url != f"{base}/post/"
 
 
+@check(cases=[(1440,), (390,)])
+def home_blog_posts_show_more(browser, base, width):
+    options = MOBILE if width == 390 else {}
+    rows = "#blog-posts ul.w1 > li"
+    with page(browser, base, **options) as p:
+        more = p.locator("#blog-posts .blog-more")
+        show = more.get_by_role("button", name="Show 10 more", exact=True)
+        archive = more.get_by_role("link", name=re.compile(r"^All \d+$"))
+        posts = p.locator(rows)
+        titles = posts.locator("h3.blog-title > a")
+        template = p.locator("#blog-posts template[data-blog-more-items]")
+        status = more.locator('[aria-live="polite"]')
+        assert posts.count() == p.locator(f"{rows}:visible").count() == titles.count() == 10
+        assert show.is_visible() and archive.is_visible(), "missing homepage blog-post pills"
+        assert archive.get_attribute("href") == "/post/"
+        total = int(archive.inner_text().split()[-1])
+        assert total > 20 and template.evaluate("el => el.content.children.length") == total - 10
+
+        first, second = show.bounding_box(), archive.bounding_box()
+        assert first["y"] == second["y"] and 0 <= first["x"] < second["x"]
+        assert second["x"] + second["width"] <= width
+        assert p.evaluate("""() => {
+          const root = document.documentElement;
+          return root.scrollWidth <= root.clientWidth && document.body.scrollWidth <= root.clientWidth;
+        }"""), "the homepage overflows horizontally"
+
+        p.emulate_media(media="print")
+        assert more.is_hidden()
+        p.emulate_media(media="screen")
+
+        show = more.locator("button")
+        shown = 10
+        while shown < total:
+            batch = min(10, total - shown)
+            assert show.inner_text() == f"Show {batch} more"
+            if shown + batch < total:
+                show.click()
+                assert status.inner_text() == f"Showing {shown + batch} of {total} blog posts"
+            else:
+                show.press("Enter")
+                assert titles.nth(shown).evaluate("el => el === document.activeElement")
+            shown += batch
+            assert posts.count() == p.locator(f"{rows}:visible").count() == titles.count() == shown
+
+        assert show.is_hidden() and archive.is_visible() and template.count() == 0
+        assert status.inner_text() == f"Showing all {total} blog posts"
+        dates = posts.locator("time").evaluate_all("times => times.map(time => time.dateTime)")
+        assert dates == sorted(dates, reverse=True)
+
+    with page(browser, base, java_script_enabled=False, **options) as p:
+        assert p.locator(rows).count() == p.locator(f"{rows}:visible").count() == 10
+        show = p.locator("#blog-posts .blog-more button.needs-js")
+        assert show.count() == 1 and show.is_hidden()
+        archive = p.locator("#blog-posts .blog-more").get_by_role("link", name=f"All {total}", exact=True)
+        assert archive.is_visible() and archive.get_attribute("href") == "/post/"
+
+
 @check
 def post_bar_toggles_tldr_and_contents(browser, base):
     with page(browser, base, TLDR_POST, **MOBILE) as p:

@@ -1,12 +1,30 @@
-{{- /* The newest posts (content.count, default 10) as wide rows, with a link to the full list. */ -}}
-{{- $posts := where site.RegularPages "Section" "post" }}
+{{- $posts := (where site.RegularPages "Section" "post").ByDate.Reverse }}
+{{- $total := len $posts }}
+{{- $step := .Params.content.count | default 10 }}
 <section class="block" id="{{ .File.ContentBaseName }}" aria-labelledby="{{ .File.ContentBaseName }}-h">
   <div class="wrap">
     {{ partial "home/sec-head.html" . }}
-    <ul class="w1">
-      {{- range first (.Params.content.count | default 10) $posts.ByDate.Reverse }}
+    <ul class="w1" id="blog-posts-list">
+      {{- range first $step $posts }}
       {{- partial "lists/post-row.html" (dict "page" . "h" 3) }}
       {{- end }}
     </ul>
+    {{- $rest := after $step $posts }}
+    {{- $remaining := len $rest }}
+    {{- if gt $remaining 0 }}
+    <template data-blog-more-items>
+      {{- range $rest }}
+      {{- partial "lists/post-row.html" (dict "page" . "h" 3) }}
+      {{- end }}
+    </template>
+    <div class="blog-more" data-blog-more data-step="{{ $step }}">
+      {{- $next := cond (lt $remaining $step) $remaining $step }}
+      <button type="button" class="blog-more-pill blog-more-show needs-js" data-blog-more-btn aria-controls="blog-posts-list"><span>Show {{ $next }} more</span>{{ partial "ui-icon.html" "caret-down" }}</button>
+      {{- with .Params.content.archive }}{{ if .enable }}
+      <a class="blog-more-pill blog-more-all" href="{{ .link | relURL }}"><span>All {{ $total }}</span>{{ partial "ui-icon.html" "arrow-right" }}</a>
+      {{- end }}{{ end }}
+      <span class="sr-only" aria-live="polite" data-blog-more-status></span>
+    </div>
+    {{- end }}
   </div>
 </section>
