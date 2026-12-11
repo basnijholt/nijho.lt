@@ -36,9 +36,10 @@ function clampTip(path) {
   const { top, bottom } = path.closest('svg[class^="plot-"]').getBoundingClientRect();
   const m = full === undefined ? +half * 2 : +full;
   const depth = (H + m / 2) * ctm.d;
-  const fitsAbove = ctm.f - depth >= Math.max(top, PAD);
+  const headerBottom = Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0);
+  const fitsAbove = ctm.f - depth >= Math.max(top, headerBottom + PAD);
   const fitsBelow = ctm.f + depth <= Math.min(bottom, innerHeight - PAD);
-  const above = fitsAbove || (!fitsBelow && ctm.f >= innerHeight - ctm.f);
+  const above = fitsAbove || (!fitsBelow && ctm.f - headerBottom >= innerHeight - ctm.f);
   const dir = above ? -1 : 1, base = dir * m / 2;
   if (m) {
     const boxRight = boxLeft + W, cW = Math.min(m, W);
@@ -66,15 +67,11 @@ const firstDraws = [];
 const modules = new Map();
 for (const container of document.querySelectorAll(".plot-container[data-plot-module]")) {
   // Tip.postrender writes d after insertion, including when a pointer move replaces the tip. Clamp before paint.
-  let clamping = false;
   const observer = new MutationObserver((records) => {
-    if (clamping) return;
-    clamping = true;
     try {
       for (const { target } of records) clampTip(target);
     } finally {
       observer.takeRecords(); // Ignore our own writes, even when the tooltip is too wide to fit.
-      clamping = false;
     }
   });
   observer.observe(container, { subtree: true, attributes: true, attributeFilter: ["d"] });

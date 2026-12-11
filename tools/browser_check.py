@@ -230,6 +230,9 @@ def chart_tips_stay_in_the_mobile_viewport(browser, base, path, name):
     with page(browser, base, path, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as p:
         chart = p.locator(f'.plot-container[data-plot-name="{name}"] svg[class^=plot-]')
         chart.scroll_into_view_if_needed()
+        start_scroll, header_bottom = p.evaluate(
+            "[scrollY, document.querySelector('.site-header').getBoundingClientRect().bottom]"
+        )
         tips = p.locator(".plot-container svg[class^=plot-] g:has(> path[d] + text):visible")
         box = chart.bounding_box()
         targets = []
@@ -238,19 +241,27 @@ def chart_tips_stay_in_the_mobile_viewport(browser, base, path, name):
                 row = chart.get_by_text(label, exact=True).bounding_box()
                 targets.append((label, box["x"] + 0.52 * box["width"], row["y"] + row["height"] / 2))
         else:
-            for rate, cost in ((0.08, 37), (0.29, 134)):
+            for rate, cost in ((0.29, 134), (0.33, 152), (0.08, 37)):
                 x, y = chart.evaluate(
                     "(svg, [rate, cost]) => [svg.scale('x').apply(rate), svg.scale('y').apply(cost)]", [rate, cost]
                 )
                 targets.append((f"At ${rate:.2f}/kWh", box["x"] + x, box["y"] + y))
         for label, x, y in targets:
+            if label in ("At $0.33/kWh", "At $0.08/kWh"):
+                # The $0.08 tip needs re-anchoring even on browsers where the $0.33 tip already fits.
+                near_header = header_bottom + 20
+                p.evaluate("top => scrollTo({top, behavior: 'instant'})", start_scroll + y - near_header)
+                y = near_header
             p.mouse.move(x, y)
             tips.filter(has_text=label).wait_for()
             bounds = tips.evaluate_all("""tips => tips.map(tip => {
-                const {left, right} = tip.getBoundingClientRect();
-                return [left, right];
+                const {left, right, top, bottom} = tip.getBoundingClientRect();
+                return [left, right, top, bottom];
             })""")
-            assert bounds and all(7 <= left <= right <= 383 for left, right in bounds), (label, bounds)
+            assert bounds and all(
+                7 <= left <= right <= 383 and header_bottom <= top <= bottom <= 844
+                for left, right, top, bottom in bounds
+            ), (label, header_bottom, bounds)
             assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
 
 
