@@ -253,16 +253,43 @@ def chart_tips_stay_in_the_mobile_viewport(browser, base, path, name):
                 p.evaluate("top => scrollTo({top, behavior: 'instant'})", start_scroll + y - near_header)
                 y = near_header
             p.mouse.move(x, y)
-            tips.filter(has_text=label).wait_for()
+            tip = tips.filter(has_text=label)
+            tip.wait_for()
+            if label == "Homebrew":
+                assert tip.evaluate("""tip => {
+                    const rule = tip.ownerSVGElement.querySelector(":scope > g > line:only-child");
+                    return rule && Boolean(rule.compareDocumentPosition(tip) & Node.DOCUMENT_POSITION_FOLLOWING);
+                }"""), "the Homebrew tip must paint over the zero rule"
             bounds = tips.evaluate_all("""tips => tips.map(tip => {
                 const {left, right, top, bottom} = tip.getBoundingClientRect();
                 return [left, right, top, bottom];
             })""")
             assert bounds and all(
-                7 <= left <= right <= 383 and header_bottom <= top <= bottom <= 844
+                0 <= left <= right <= 390 and header_bottom <= top <= bottom <= 844
                 for left, right, top, bottom in bounds
             ), (label, header_bottom, bounds)
             assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
+@check
+def simultaneous_chart_tips_keep_their_native_placement(browser, base):
+    path = "/post/designing-functions-for-ai/"
+    with page(browser, base, path, viewport={"width": 498, "height": 844}, is_mobile=True, locale="en-US") as p:
+        chart = p.locator('.plot-container[data-plot-name="githubShapes"] svg[class^=plot-]').first
+        chart.scroll_into_view_if_needed()
+        x, y = chart.evaluate("""async svg => {
+            // Keep the average tip just shy of the viewport edge regardless of system font metrics.
+            await document.fonts.load("12.5px Geist");
+            Object.assign(svg.style, {fontFamily: "Geist", fontSize: "12.5px", letterSpacing: "0.7px"});
+            const {left, top} = svg.getBoundingClientRect(), band = svg.scale("x");
+            return [left + band.apply("2 fns") + band.bandwidth / 2, top + svg.scale("y").apply(95)];
+        }""")
+        p.mouse.move(x, y)
+        tips = chart.locator("g:has(> path[d] + text):visible")
+        average = tips.filter(has_text="83/100").bounding_box()
+        model = tips.filter(has_text="19/20 (95%)").bounding_box()
+        assert average and model and model["y"] + model["height"] <= average["y"], (model, average)
+        assert 490 < average["x"] + average["width"] <= 498, average
 
 
 @check

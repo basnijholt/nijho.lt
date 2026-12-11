@@ -15,7 +15,11 @@ const [corner, vertical, horizontal, middle] = [
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
 function clampTip(path) {
-  if (!path.isConnected || !path.matches('svg[class^="plot-"] g > path:first-child:nth-last-child(2):has(+ text)')) return;
+  if (!path.isConnected || path.tagName !== "path") return;
+  const g = path.parentElement, text = path.nextElementSibling;
+  if (g?.tagName !== "g" || g.childElementCount !== 2 || g.firstElementChild !== path || text?.tagName !== "text") return;
+  const svg = g.closest('svg[class^="plot-"]');
+  if (!svg) return;
   const d = path.getAttribute("d");
   const match = corner.exec(d) || vertical.exec(d) || horizontal.exec(d) || middle.exec(d);
   if (!match) return;
@@ -24,8 +28,8 @@ function clampTip(path) {
   if (isMiddle && (+x !== -W / 2 || +y !== -H / 2)) return;
   const vw = document.documentElement.clientWidth;
   const { left, right } = path.getBoundingClientRect();
-  if (left >= PAD && right <= vw - PAD) return;
-  const g = path.parentElement, ctm = g.getScreenCTM();
+  if (left >= 0 && right <= vw) return;
+  const ctm = g.getScreenCTM();
   if (!ctm?.a || !ctm.d) return;
   const minX = (PAD - ctm.e) / ctm.a, maxX = (vw - PAD - ctm.e) / ctm.a;
   const boxLeft = W > maxX - minX ? (minX + maxX - W) / 2 : clamp(-W / 2, minX, maxX - W);
@@ -33,7 +37,7 @@ function clampTip(path) {
     g.setAttribute("transform", `${g.getAttribute("transform")} translate(${boxLeft + W / 2},0)`);
     return;
   }
-  const { top, bottom } = path.closest('svg[class^="plot-"]').getBoundingClientRect();
+  const { top, bottom } = svg.getBoundingClientRect();
   const m = full === undefined ? +half * 2 : +full;
   const depth = (H + m / 2) * ctm.d;
   const headerBottom = Math.max(0, document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0);
@@ -47,7 +51,6 @@ function clampTip(path) {
     const cL = clamp(-cW / 2, boxLeft, boxRight - cW), cR = cL + cW;
     path.setAttribute("d", `M${tipX},0L${cR},${base}h${boxRight - cR}v${dir * H}h${-W}v${-dir * H}h${cL - boxLeft}z`);
   } else path.setAttribute("d", `M${boxLeft},${above ? -H : 0}h${W}v${H}h${-W}z`);
-  const text = path.nextElementSibling;
   const r = Math.max(0, (W - Math.round(text.getBBox().width)) / 2);
   // Match Plot's getLineOffset for the new vertical anchor.
   const lineHeight = parseFloat(text.firstElementChild?.getAttribute("dy")) || 1;
