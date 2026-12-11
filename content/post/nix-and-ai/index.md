@@ -142,7 +142,7 @@ On NixOS, the diff is the state.
 - **I can undo it.** If it's wrong, I `git revert` it. If a host breaks, I roll back to the previous generation in seconds.
 - **The agent can check its own work.** `nixos-rebuild build` evaluates and builds the new system without activating it, so many mistakes show up as errors before they touch the running machine.
 - **It's all text.** Agents are much better with text than with buttons. An agent can't reliably click through a web UI to open a firewall port, but it can write `networking.firewall.allowedTCPPorts = [ 9000 ];` right next to the service that needs it.
-- **The agent can read the source.** When it doesn't know a module option, it reads the module in nixpkgs, because all of it is in one repository.
+- **The agent can read the source.** When it doesn't know a module option, it reads the module in [nixpkgs](https://github.com/NixOS/nixpkgs), because all of it is in one repository.
 - **It can use any tool without installing it.** If an agent needs `ffmpeg`, `jq`, or some obscure converter for one command, it runs it with `nix shell`, and the system doesn't change.
 
 This is also why the Vultr box was my machine the moment it booted.
