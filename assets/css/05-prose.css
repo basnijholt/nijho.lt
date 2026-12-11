@@ -326,8 +326,11 @@
   flex-wrap: wrap;
 }
 
-.post-bar-pills,
-.post-bar-drawer,
+/* Findable hidden drawers still have boxes; don't give them flex gaps. */
+.post-bar:has(> .post-bar-pills) {
+  display: block;
+}
+
 .post-bar-item[open] {
   flex-basis: 100%;
   min-width: 0;
@@ -376,12 +379,12 @@
 }
 
 .post-bar-drawer {
-  padding: var(--space-md) var(--space-lg);
   border-radius: var(--r);
-}
 
-.post-bar-item > .post-bar-drawer {
-  margin-top: var(--space-xs);
+  &:not([hidden]) {
+    margin-top: var(--space-xs);
+    padding: var(--space-md) var(--space-lg);
+  }
 }
 
 .post-bar-tldr-drawer {

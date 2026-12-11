@@ -5,6 +5,10 @@
     {{- continue }}
   {{- end }}
   {{- $summary := .Params.summary | default .Params.abstract | default "" | markdownify | default .Summary }}
+  {{- $content := .Plain | htmlUnescape }}
+  {{- with .Store.Get "tldr" }}
+    {{- $content = printf "%s %s" (. | plainify | htmlUnescape | strings.TrimSpace) $content }}
+  {{- end }}
   {{- $authors := slice }}
   {{- range .Params.authors }}
     {{- $profile := site.GetPage (printf "/authors/%s" (urlize .)) }}
@@ -25,7 +29,7 @@
     "relpermalink" .RelPermalink
     "title" (partial "functions/title.html" .)
     "summary" ($summary | plainify | htmlUnescape | chomp)
-    "content" (.Plain | htmlUnescape | truncate 5000)
+    "content" ($content | truncate 5000 | htmlUnescape)
     "authors" (cond (gt (len $authors) 0) $authors nil)
     "kind" .Kind
     "type" .Type
