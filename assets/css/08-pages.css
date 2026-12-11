@@ -198,6 +198,26 @@
       font-weight: 500;
       color: var(--muted);
     }
+
+    & a.tag {
+      display: inline-block;
+      padding: 3px var(--space-xs);
+      border-radius: var(--r-sm);
+      font-family: var(--mono);
+      font-size: var(--fs-xs);
+      line-height: 1.45;
+      color: var(--text-2);
+      white-space: nowrap;
+      transition: color .15s, background .15s;
+
+      &:is(:hover, :focus-visible) {
+        background: var(--accent-soft);
+        /* The light accent alone falls just short of 4.5:1 against --accent-soft. */
+        color: color-mix(in srgb, var(--accent) 85%, var(--text));
+
+        & .hash { color: inherit; }
+      }
+    }
   }
 }
 

@@ -1,11 +1,11 @@
 {{ define "main" }}
 {{- $tags := eq .Data.Plural "tags" }}
-{{- $terms := .Pages.ByTitle }}
+{{- $terms := slice }}
 {{- if $tags }}
   {{- /* The legacy /tags/page/* redirect expects the tag index to fit on one page. Sort by slug, not display title. */}}
   {{- $terms = sort .Pages "RelPermalink" }}
 {{- else }}
-  {{- $terms = (.Paginate $terms).Pages }}
+  {{- $terms = (.Paginate .Pages.ByTitle).Pages }}
 {{- end }}
 <div class="wrap list">
   <header class="list-head">

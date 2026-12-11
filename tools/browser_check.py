@@ -28,7 +28,7 @@ from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Browser, Page, sync_playwright
@@ -282,39 +282,60 @@ def chart_tips_are_readable_in_both_schemes(browser, base):
 
 @check(cases=[("light",), ("dark",)])
 def post_tags_are_readable_as_hashtags(browser, base, scheme):
+    def check_contrast(link, text, state):
+        background, *colors = link.evaluate("""el => {
+            // Composite translucent backgrounds and convert color-mix() results to sRGB bytes for contrast().
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.globalCompositeOperation = 'destination-over';
+            for (let node = el; node; node = node.parentElement) {
+                ctx.fillStyle = getComputedStyle(node).backgroundColor;
+                ctx.fillRect(0, 0, 1, 1);
+            }
+            for (const [i, node] of [el, el.querySelector('.hash')].entries()) {
+                ctx.fillStyle = getComputedStyle(node).color;
+                ctx.fillRect(i + 1, 0, 1, 1);
+            }
+            return [0, 1, 2].map(x => `rgb(${[...ctx.getImageData(x, 0, 1, 1).data].slice(0, 3)})`);
+        }""")
+        ratio = min(contrast(color, background) for color in colors)
+        assert ratio >= 4.5, f"{scheme} {text} {state}: {ratio:.2f}:1 ({colors} on {background})"
+        return background
+
     with page(browser, base, TLDR_POST, color_scheme=scheme, reduced_motion="reduce") as p:
         tags = p.locator(".post-end .tags")
         label = tags.locator(".label")
         assert label.inner_text() == "tags"
-        assert label.evaluate("el => getComputedStyle(el).color") == p.locator(".byline").evaluate(
-            "el => getComputedStyle(el).color"
-        ), "the tags label should use the muted color"
+        actual, muted = label.evaluate("""el => {
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--muted)';
+            el.append(probe);
+            const colors = [el, probe].map(node => getComputedStyle(node).color);
+            probe.remove();
+            return colors;
+        }""")
+        assert actual == muted, "the tags label should use the muted color"
         tags.scroll_into_view_if_needed()
         links = tags.locator("a.tag").all()
         assert tags.locator('a.tag[href="/tag/nixos/"]').is_visible()
-        for link in links:
+        for i, link in enumerate(links):
             text = link.text_content()
             assert text == text.lower() and link.get_attribute("href") == f"/tag/{text[1:]}/"
             assert text.startswith("#") and link.locator("span.hash").inner_text() == "#"
+            assert tags.get_by_role("link", name=text, exact=True).count() == 1, text
             box = link.bounding_box()
-            backgrounds = []
-            for state in ("rest", "hover"):
-                if state == "hover":
-                    link.hover()
-                background, *colors = link.evaluate("""el => {
-                    const ctx = document.createElement('canvas').getContext('2d');
-                    ctx.globalCompositeOperation = 'destination-over';
-                    for (let node = el; node; node = node.parentElement) {
-                        ctx.fillStyle = getComputedStyle(node).backgroundColor;
-                        ctx.fillRect(0, 0, 1, 1);
-                    }
-                    const rgb = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
-                    return [`rgb(${rgb})`, getComputedStyle(el).color, getComputedStyle(el.firstElementChild).color];
+            rest = check_contrast(link, text, "rest")
+            link.hover()
+            hover = check_contrast(link, text, "hover")
+            assert hover != rest and link.bounding_box() == box, "hover wash must not shift the tag"
+            if i == 0:
+                p.mouse.move(0, 0)
+                links[1].focus()
+                p.keyboard.press("Shift+Tab")
+                assert link.evaluate("""el => {
+                    const {outlineStyle, outlineWidth} = getComputedStyle(el);
+                    return el.matches(':focus-visible') && outlineStyle !== 'none' && outlineWidth !== '0px';
                 }""")
-                ratio = min(contrast(color, background) for color in colors)
-                assert ratio >= 4.5, f"{scheme} {text} {state}: {ratio:.2f}:1 ({colors} on {background})"
-                backgrounds.append(background)
-            assert backgrounds[0] != backgrounds[1] and link.bounding_box() == box, "hover wash must not shift the tag"
+                assert check_contrast(link, text, "focus-visible") == hover, "keyboard focus needs the same wash"
         for width in (1440, 390):
             p.set_viewport_size({"width": width, "height": 844})
             assert tags.evaluate("el => el.scrollWidth <= el.clientWidth"), f"tags overflow at {width}px"
@@ -323,10 +344,15 @@ def post_tags_are_readable_as_hashtags(browser, base, scheme):
 @check
 def tag_index_and_term_use_slug_titles(browser, base):
     with page(browser, base, "/tags/") as p:
+        assert p.locator(".pagination").count() == 0
         tags = p.locator(".terms a").evaluate_all("""links => links.map(a => [
             a.pathname, a.querySelector('.tag-slug')?.textContent, a.querySelector('.hash')?.textContent
         ])""")
-        assert tags and tags == sorted(tags)
+        sitemap = p.request.get(f"{base}/sitemap.xml")
+        assert sitemap.ok
+        sitemap_paths = [urlsplit(loc.text).path for loc in ET.fromstring(sitemap.body()).findall(".//{*}loc")]
+        sitemap_tag_paths = sorted(path for path in sitemap_paths if path.startswith("/tag/"))
+        assert tags and [path for path, _, _ in tags] == sitemap_tag_paths
         for path, name, prefix in tags:
             assert prefix == "#" and name.startswith("#") and name == name.lower(), (path, name)
             assert path == f"/tag/{name[1:]}/", (path, name)
