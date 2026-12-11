@@ -26,6 +26,7 @@ categories:
 On NixOS, the whole system is a text file in Git, so everything an agent does is a diff I can review, commit, or revert.
 Nix used to be too hard for me to write.
 Now agents write it, and my dotfiles define 17 NixOS hosts with barely a line written by me.
+And because every update can be undone, I install all of them, which makes it the safest system I've ever had.
 {{% /callout %}}
 
 {{< toc >}}
@@ -188,6 +189,21 @@ On my phone, I opened the MindRoom app and spoke a five to ten second voice mess
 It added her Mac as a new host in my flake, installed the 170 or so Homebrew packages and apps from her old Mac, joined it to my {{< tooltip text="Headscale, a self-hosted Tailscale server that connects all our devices." >}}home network{{< /tooltip >}}, and copied over her files and Messages history, checking that the message counts matched.
 A couple of hours later, she opened her MacBook.
 She still had to log in to iCloud, but everything else was done.
+
+## The safest system I've ever had
+
+I always follow the {{< tooltip text="The nixos-unstable channel only moves forward after NixOS's build servers have built the packages and passed a set of automated tests, including booting test VMs." >}}unstable channel{{< /tooltip >}} of nixpkgs, which is more stable than the name suggests.
+That means I actually get new updates every week or two, including kernel updates.
+That's a type of update I wouldn't feel comfortable "just doing" on Ubuntu or Debian.
+On NixOS, if a new kernel doesn't boot, I pick the previous generation in the boot menu.
+
+That matters more than ever, because [AI has gotten really good at finding kernel bugs]({{< ref "/post/kernels-containers-vms" >}}).
+In one run, [OpenAI's pipeline](https://openai.com/index/a-thousand-fewer-paths-to-root/) produced working exploits for 948 Linux kernel bugs that let a normal user become root.
+Those fixes only help if you install them, and on NixOS installing them is the boring part.
+
+AI can also review the entire state of a machine by reading a couple of config files.
+There's no hidden state to miss, so it's really effective at hardening a system too.
+I think I've never had a safer system.
 
 ## Where it falls short
 
