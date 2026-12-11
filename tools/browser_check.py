@@ -274,22 +274,39 @@ def chart_tips_stay_in_the_mobile_viewport(browser, base, path, name):
 @check
 def simultaneous_chart_tips_keep_their_native_placement(browser, base):
     path = "/post/designing-functions-for-ai/"
-    with page(browser, base, path, viewport={"width": 498, "height": 844}, is_mobile=True, locale="en-US") as p:
-        chart = p.locator('.plot-container[data-plot-name="githubShapes"] svg[class^=plot-]').first
-        chart.scroll_into_view_if_needed()
-        x, y = chart.evaluate("""async svg => {
-            // Keep the average tip just shy of the viewport edge regardless of system font metrics.
-            await document.fonts.load("12.5px Geist");
-            Object.assign(svg.style, {fontFamily: "Geist", fontSize: "12.5px", letterSpacing: "0.7px"});
-            const {left, top} = svg.getBoundingClientRect(), band = svg.scale("x");
-            return [left + band.apply("2 fns") + band.bandwidth / 2, top + svg.scale("y").apply(95)];
-        }""")
-        p.mouse.move(x, y)
+    container = '.plot-container[data-plot-name="githubShapes"]'
+    w, h = 560, 844
+    with page(browser, base, path, viewport={"width": w, "height": h}, is_mobile=True, locale="en-US") as p:
+        chart = p.locator(f"{container} svg[class^=plot-]").first
         tips = chart.locator("g:has(> path[d] + text):visible")
-        average = tips.filter(has_text="83/100").bounding_box()
+        # Find the right edge with native font metrics, allowing for the point moving left as the chart shrinks.
+        for _ in range(8):
+            p.wait_for_function("""selector => {
+                const container = document.querySelector(selector);
+                const svg = container?.querySelector('svg[class^="plot-"]');
+                return svg && Number(svg.getAttribute("width")) === container.clientWidth;
+            }""", arg=container)
+            chart.scroll_into_view_if_needed()
+            x, y = chart.evaluate("""svg => {
+                const {left, top} = svg.getBoundingClientRect(), band = svg.scale("x");
+                return [left + band.apply("2 fns") + band.bandwidth / 2, top + svg.scale("y").apply(95)];
+            }""")
+            p.mouse.move(x, y)
+            average = tips.filter(has_text="83/100").bounding_box()
+            assert average, "missing average tip"
+            right = average["x"] + average["width"]
+            gap = w - right
+            assert gap >= 0, (w, gap, average)
+            if gap < 8:
+                break
+            w -= max(1, int(gap - 3))
+            p.set_viewport_size({"width": w, "height": h})
+        else:
+            raise AssertionError(f"could not place the average tip within 8px of the edge (last gap: {gap}px)")
         model = tips.filter(has_text="19/20 (95%)").bounding_box()
-        assert average and model and model["y"] + model["height"] <= average["y"], (model, average)
-        assert 490 < average["x"] + average["width"] <= 498, average
+        assert model and model["y"] + model["height"] <= average["y"], (model, average)
+        assert w - 8 < right <= w, (w, average)
+        print(f"    githubShapes: viewport width {w}px, average tip gap {gap:.3f}px")
 
 
 @check
