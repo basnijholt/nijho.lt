@@ -22,12 +22,19 @@
 <image><url>{{ .url }}</url><title>{{ $description }}</title><link>{{ $.Permalink }}</link></image>
 {{- end }}
 {{- range $pages }}
+{{- $content := .Content }}
+{{- if and (eq .Type "post") (gt (len (findRE `<a ` .TableOfContents)) 1) }}
+  {{- $content = printf "<details><summary>Table of contents</summary>%s</details>\n%s" .TableOfContents $content }}
+{{- end }}
+{{- with .Store.Get "tldr" }}
+  {{- $content = printf "<blockquote><p><strong>TL;DR</strong></p>%s</blockquote>\n%s" . $content }}
+{{- end }}
 <item>
 <title>{{ partial "functions/title.html" . }}</title>
 <link>{{ .Permalink }}</link>
 <pubDate>{{ .Date.Format $rfc822 }}</pubDate>
 <guid isPermaLink="false">{{ .RelPermalink }}</guid>
-<description>{{ .Content | transform.XMLEscape | safeHTML }}</description>
+<description>{{ $content | transform.XMLEscape | safeHTML }}</description>
 </item>
 {{- end }}
 </channel>

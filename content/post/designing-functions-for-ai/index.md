@@ -28,6 +28,12 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+I halved MindRoom's tool schema size by designing for models instead of mirroring endpoints.
+Group related verbs under an `action=` parameter to shrink schemas, then split reads and writes into separate functions so read-only access and human approvals stay simple.
+To verify your tool schemas are clear, test them with the dumbest local model you'd reasonably use, because frontier models pass almost anything and hide schema problems.
+{{% /tldr %}}
+
 A lot of people connect AI agents to their services by converting an existing {{< tooltip text="Representational State Transfer: the standard web API style where each URL and HTTP verb like GET, POST, or DELETE maps to one operation." >}}REST API{{< /tooltip >}} straight into an {{< tooltip text="Model Context Protocol: an open standard for connecting AI models to external tools and data sources." >}}MCP{{< /tooltip >}} server, one tool per endpoint.
 That's probably the least token-efficient way to give an AI tools.
 Designing functions for an AI isn't the same as designing them for a human programmer.
@@ -35,14 +41,6 @@ Designing functions for an AI isn't the same as designing them for a human progr
 I learned how much difference that makes this week while redesigning all [155 built-in toolkits](https://docs.mindroom.chat/tools/) in [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)), after deleting the AI framework underneath it.
 Across the whole catalog, I cut {{< tooltip text="Measured across all built-in toolkits in tests/fixtures/agno_parity/tools/schemas.json in default configuration, from Nov 24 to Nov 27, 2026." >}}729 default functions down to 298{{< /tooltip >}} and shrank total tool schemas by 50%.
 The redesigned tools support more options, and the fixed per-turn prefix of MindRoom's representative agent fixture dropped by 57%.
-
-{{< toc >}}
-
-{{% callout note %}}
-**TL;DR:** I halved MindRoom's tool schema size by designing for models instead of mirroring endpoints.
-Group related verbs under an `action=` parameter to shrink schemas, then split reads and writes into separate functions so read-only access and human approvals stay simple.
-To verify your tool schemas are clear, test them with the dumbest local model you'd reasonably use, because frontier models pass almost anything and hide schema problems.
-{{% /callout %}}
 
 ## How AI harnesses and tool schemas work
 

@@ -19,6 +19,15 @@ categories:
   - level:beginner
 ---
 
+{{% tldr %}}
+1. Install Claude or ChatGPT. The app if you want to chat, Claude Code or Codex in your terminal if you write code. It takes 30 seconds. No setup.
+2. Ask it everything, and be critical of what comes back. Don't do anything it could do itself, and tell it so.
+3. Use the best model. Cheap models are often not cheaper on real work.
+4. Trust it in proportion to how measurable the outcome is.
+5. Have its work reviewed in a fresh context, by the same model and by another one. Watch for scope creep.
+6. Skills, multi-agent loops and the rest come later, if ever.
+{{% /tldr %}}
+
 Recently, on a train, I sat near someone typing code by hand for hours.
 At the same time, I was orchestrating more than ten agents just by talking to my phone.
 I felt like I was living in a different world.
@@ -38,18 +47,6 @@ You just need to ask questions, and be critical of the answers.
 
 Most of my examples come from code, because that is where I use AI the most.
 But the advice is the same whether you write software or not.
-
-{{% callout note %}}
-**TL;DR**
-1. Install Claude or ChatGPT. The app if you want to chat, Claude Code or Codex in your terminal if you write code. It takes 30 seconds. No setup.
-2. Ask it everything, and be critical of what comes back. Don't do anything it could do itself, and tell it so.
-3. Use the best model. Cheap models are often not cheaper on real work.
-4. Trust it in proportion to how measurable the outcome is.
-5. Have its work reviewed in a fresh context, by the same model and by another one. Watch for scope creep.
-6. Skills, multi-agent loops and the rest come later, if ever.
-{{% /callout %}}
-
-{{< toc >}}
 
 ## 1. Install it, and that's it
 

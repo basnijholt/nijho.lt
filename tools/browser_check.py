@@ -23,10 +23,12 @@ import subprocess
 import sys
 import tempfile
 import threading
+import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
+from urllib.parse import quote
 
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Browser, Page, sync_playwright
@@ -34,6 +36,9 @@ from playwright.sync_api import Browser, Page, sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 CHROMIUM = os.environ.get("CHROMIUM", "/run/current-system/sw/bin/chromium") or None
 POST = "/post/self-hosting-ai-is-not-cheaper/"
+TLDR_POST = "/post/nix-and-ai/"
+LINKED_TLDR_POST = "/post/mindroom/"
+MOBILE = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}
 # A long post without charts, diagrams, GIFs or videos, for the page-weight budget.
 PLAIN_POST = "/post/agentic-coding/"
 # Site configuration and the comments, not the theme; the budget leaves them out.
@@ -42,6 +47,8 @@ UNBUDGETED = ("giscus.app",)
 KEY_PAGES = [
     "/",
     POST,
+    TLDR_POST,
+    LINKED_TLDR_POST,
     "/post/",
     "/project/",
     "/publication/",
@@ -158,10 +165,48 @@ def theme_choice_survives_navigation(browser, base):
 def slash_opens_search_and_finds_a_post(browser, base):
     with page(browser, base, "/project/") as p:
         p.keyboard.press("/")
-        p.keyboard.type("zfs")
-        p.wait_for_selector("#search-results a")
-        hrefs = p.eval_on_selector_all("#search-results a", "links => links.map(a => a.getAttribute('href'))")
-        assert any(h.startswith("/post/") for h in hrefs), hrefs
+        search = p.locator("#search input")
+        for query, path in (
+            ("gvisor kata", "/post/kernels-containers-vms/"),
+            ("proportion to how measurable", "/post/how-to-start-with-ai/"),
+            ("automating 15-minute", TLDR_POST),
+            ("tl;dr nixos", TLDR_POST),
+        ):
+            search.clear()
+            p.locator("#search-results a").first.wait_for(state="detached")
+            search.fill(query)
+            p.locator(f'#search-results a[href="{path}"]').wait_for()
+
+
+@check
+def search_index_and_rss_include_tldr_and_contents(browser, base):
+    path = "/post/how-to-start-with-ai/"
+    phrase = "proportion to how measurable"
+    with browser.new_context(base_url=base) as context:
+        index = context.request.get("/index.json")
+        assert index.ok
+        entry = next(entry for entry in index.json() if entry["relpermalink"] == path)
+        assert phrase in entry["content"], f"missing TL;DR in search index for {path}"
+
+        for url in ("/index.xml", "/post/index.xml"):
+            feed = context.request.get(url)
+            assert feed.ok
+            items = ET.fromstring(feed.body())
+            description = items.findtext(f"./channel/item[guid='{path}']/description")
+            assert description and phrase in description, f"missing TL;DR in {url} for {path}"
+
+            for post in (TLDR_POST, "/post/best-python-dev-tooling/"):
+                description = items.findtext(f"./channel/item[guid='{post}']/description", "")
+                outline = re.search(
+                    r"<details><summary>Table of contents</summary>(.*?)</details>", description, re.DOTALL
+                )
+                assert outline, f"missing TOC in {url} for {post}"
+                links = re.findall(r'href="#([^"]+)"', outline[1])
+                body = description[outline.end() :]
+                assert len(links) > 1 and all(f'id="{link}"' in body for link in links), (url, post, links)
+                if post == TLDR_POST:
+                    assert description.startswith("<blockquote><p><strong>TL;DR</strong></p>")
+                    assert description.index("</blockquote>") < outline.start()
 
 
 @check
@@ -198,11 +243,20 @@ def axe_finds_nothing_serious(browser, base, scheme):
     axe = Axe()
     found = []
     for path in KEY_PAGES:
-        with page(browser, base, path, color_scheme=scheme) as p:
-            for violation in axe.run(p).response["violations"]:
-                if violation["impact"] in ("serious", "critical"):
-                    targets = [node["target"] for node in violation["nodes"]][:3]
-                    found.append(f"{scheme} {path}: {violation['id']} ({violation['impact']}) {targets}")
+        has_tldr = path in (TLDR_POST, LINKED_TLDR_POST)
+        options = MOBILE if has_tldr else {}
+        states = ("closed", "TL;DR open") if has_tldr else ("default",)
+        with page(browser, base, path, color_scheme=scheme, **options) as p:
+            for state in states:
+                if state == "TL;DR open":
+                    p.get_by_role("button", name="TL;DR", exact=True).click()
+                    p.locator(".post-bar-tldr-drawer").wait_for()
+                    if path == LINKED_TLDR_POST:
+                        assert p.locator(".post-bar-tldr-drawer a").first.is_visible()
+                for violation in axe.run(p).response["violations"]:
+                    if violation["impact"] in ("serious", "critical"):
+                        targets = [node["target"] for node in violation["nodes"]][:3]
+                        found.append(f"{scheme} {path} {state}: {violation['id']} ({violation['impact']}) {targets}")
     assert found == [], "\n".join(found)
 
 
@@ -255,6 +309,137 @@ def works_without_javascript(browser, base):
         p.goto("/post/")
         p.click("ul.w1 > li .blog-title a >> nth=0")
         assert "/post/" in p.url and p.url != f"{base}/post/"
+
+
+@check
+def post_bar_toggles_tldr_and_contents(browser, base):
+    with page(browser, base, TLDR_POST, **MOBILE) as p:
+        bar = p.locator(".post-bar")
+        tldr = bar.get_by_role("button", name="TL;DR", exact=True)
+        toc = bar.get_by_role("button", name="Contents", exact=True)
+        tldr_drawer = bar.locator(".post-bar-tldr-drawer")
+        toc_drawer = bar.locator(".post-bar-toc-drawer")
+        assert tldr.is_visible() and toc.is_visible()
+
+        def check_mobile_layout(drawer=None):
+            bounds = bar.bounding_box()
+            pill = tldr.bounding_box()
+            assert bounds["y"] == pill["y"] == toc.bounding_box()["y"]
+            if drawer:
+                panel = drawer.bounding_box()
+                assert panel["width"] == bounds["width"] and panel["y"] >= pill["y"] + pill["height"]
+            assert p.evaluate("""() => {
+              const root = document.documentElement;
+              return root.scrollWidth <= root.clientWidth && document.body.scrollWidth <= root.clientWidth;
+            }"""), "the post overflows horizontally"
+
+        check_mobile_layout()
+        assert tldr_drawer.is_hidden() and toc_drawer.is_hidden()
+        tldr.click()
+        assert tldr_drawer.is_visible() and tldr.get_attribute("aria-expanded") == "true"
+        check_mobile_layout(tldr_drawer)
+        tldr.click()
+        assert tldr_drawer.is_hidden() and tldr.get_attribute("aria-expanded") == "false"
+        tldr.click()
+        toc.click()
+        assert tldr_drawer.is_hidden() and toc_drawer.is_visible()
+        check_mobile_layout(toc_drawer)
+
+        link = toc_drawer.locator("a").first
+        link.focus()
+        p.keyboard.press("Escape")
+        assert toc_drawer.is_hidden() and toc.evaluate("el => el === document.activeElement")
+        toc.click()
+        target = link.get_attribute("href")
+        link.click()
+        assert toc_drawer.is_hidden() and p.url.endswith(target)
+        toc.click()
+        assert toc_drawer.is_visible()
+        p.set_viewport_size({"width": 1440, "height": 900})
+        assert tldr.is_visible() and toc.is_hidden() and toc_drawer.is_hidden()
+
+    with page(browser, base, POST) as p:
+        assert p.locator(".post-bar").is_hidden() and p.locator(".rail").is_visible()
+    with page(browser, base, POST, **MOBILE) as p:
+        bar = p.locator(".post-bar")
+        assert bar.get_by_role("button", name="Contents", exact=True).is_visible()
+        assert bar.get_by_role("button").count() == 1
+
+    with page(browser, base, TLDR_POST, java_script_enabled=False, **MOBILE) as p:
+        details = p.locator(".post-bar > details")
+        assert details.count() == 2 and p.locator(".post-bar > details[open]").count() == 0
+        details.filter(has_text="TL;DR").locator("summary").click()
+        assert p.locator(".post-bar > details.post-bar-tldr[open] .post-bar-tldr-drawer").is_visible()
+
+
+@check
+def post_bar_reveals_find_matches_and_leaves_search_escape_alone(browser, base):
+    with page(browser, base, TLDR_POST, **MOBILE) as p:
+        bar = p.locator(".post-bar")
+        tldr = bar.get_by_role("button", name="TL;DR", exact=True)
+        toc = bar.get_by_role("button", name="Contents", exact=True)
+        tldr_drawer = bar.locator(".post-bar-tldr-drawer")
+        toc_drawer = bar.locator(".post-bar-toc-drawer")
+        assert tldr_drawer.get_attribute("hidden") == "until-found"
+        assert tldr_drawer.evaluate("el => getComputedStyle(el).contentVisibility") == "hidden"
+        assert tldr_drawer.evaluate("el => el.getBoundingClientRect().height") == 0
+        assert toc_drawer.get_attribute("hidden") == ""
+        assert bar.bounding_box()["height"] == bar.locator(".post-bar-pills").bounding_box()["height"]
+
+        toc.click()
+        assert toc_drawer.is_visible()
+        # Text fragments exercise Chromium's native beforematch without its browser Find UI.
+        p.goto(f"{p.url}#:~:text={quote('leaves behind a machine nobody can reproduce')}")
+        tldr_drawer.wait_for()
+        assert tldr.get_attribute("aria-expanded") == "true"
+        assert toc_drawer.get_attribute("hidden") == "" and toc.get_attribute("aria-expanded") == "false"
+
+        p.keyboard.press("/")
+        search = p.locator("#search")
+        search.locator("input").fill("nixos")
+        search.locator("#search-results a").first.wait_for()
+        p.keyboard.press("Escape")
+        assert search.is_hidden() and tldr_drawer.is_visible()
+
+
+@check
+def contents_landmark_exists_only_when_open(browser, base):
+    with page(browser, base, LINKED_TLDR_POST, **MOBILE) as p:
+        cdp = p.context.new_cdp_session(p)
+
+        def landmark():
+            nodes = cdp.send("Accessibility.getFullAXTree")["nodes"]
+            return next(
+                (
+                    node
+                    for node in nodes
+                    if not node["ignored"]
+                    and node.get("role", {}).get("value") == "navigation"
+                    and node.get("name", {}).get("value") == "Table of contents"
+                ),
+                None,
+            )
+
+        assert landmark() is None, "collapsed Contents exposes a navigation landmark"
+        p.get_by_role("button", name="Contents", exact=True).click()
+        opened = landmark()
+        assert opened and opened["childIds"]
+        assert p.get_by_role("navigation", name="Table of contents", exact=True).get_by_role("link").first.is_visible()
+
+
+@check(cases=[(True,), (False,)])
+def post_tldr_prints_without_controls(browser, base, javascript):
+    with page(browser, base, TLDR_POST, java_script_enabled=javascript, **MOBILE) as p:
+        bar = p.locator(".post-bar")
+        drawer = bar.locator(".post-bar-tldr-drawer")
+        assert drawer.is_hidden()
+        p.emulate_media(media="print")
+        assert drawer.is_visible(), "the closed TL;DR is missing in print"
+        assert drawer.locator("p").first.bounding_box()["height"] > 0
+        assert drawer.evaluate("el => getComputedStyle(el, '::before').content") == '"TL;DR"'
+        assert bar.locator(".post-bar-pill:visible, .post-bar-toc-drawer:visible").count() == 0
+        if not javascript:
+            assert bar.locator("details.post-bar-tldr").evaluate("el => getComputedStyle(el).display") == "block"
 
 
 @check(cases=[(width, start) for width in (1440, 390) for start in ("/", POST)])

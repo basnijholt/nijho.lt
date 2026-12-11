@@ -22,7 +22,11 @@ image:
   preview_only: false
 ---
 
-{{< toc >}}
+{{% tldr %}}
+I moved from "users choose extras upfront" to **runtime optional dependency resolution**.
+Commands declare required extras with `@requires_extras(...)`; if something is missing, `agent-cli` installs it in the right environment and re-runs the command automatically.
+The user just types `agent-cli transcribe` and everything works.
+{{% /tldr %}}
 
 ## 1. From one command to a dependency maze
 
@@ -49,12 +53,6 @@ Each of these features pulled in wildly different dependency trees.
 
 Today the project has **13 optional extras**.
 The tool became much more useful, but dependency UX got progressively worse with every feature.
-
-{{% callout note %}}
-**TL;DR:** I moved from "users choose extras upfront" to **runtime optional dependency resolution**.
-Commands declare required extras with `@requires_extras(...)`; if something is missing, `agent-cli` installs it in the right environment and re-runs the command automatically.
-The user just types `agent-cli transcribe` and everything works.
-{{% /callout %}}
 
 ## 2. Why "just use extras" breaks down
 

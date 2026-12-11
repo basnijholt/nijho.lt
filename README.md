@@ -45,7 +45,8 @@ Images and other switches:
 | `{{< photo-grid >}}` | Photos from `assets/media/photography/` in justified rows; one `<instagram id> \| <alt text>` per line |
 | `{{< tooltip text="…" >}}word{{< /tooltip >}}` | Hover text |
 | `{{< detail-tag "Summary" >}}…{{< /detail-tag >}}` | A collapsible block |
-| `{{< toc >}}` | A table of contents in the text (wide screens show one beside the post anyway) |
+| `{{% tldr %}}…{{% /tldr %}}` | One collapsible summary at the top of a post; put it right below the front matter. On other pages, a standalone disclosure. |
+| `{{< toc >}}` | A collapsed table of contents on non-post pages. Posts with at least two TOC entries get a Contents pill on smaller screens and a rail on wide screens. |
 | `{{< bleed-svg src="x.svg" >}}` | Artwork whose glow reaches past the text column |
 | `{{< demo-clips >}}{{< demo-clip … >}}{{< /demo-clips >}}` | A row of demo recordings, each in a light and a dark version |
 

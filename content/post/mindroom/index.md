@@ -20,7 +20,11 @@ categories:
   - level:intermediate
 ---
 
-{{< toc >}}
+{{% tldr %}}
+MindRoom is an open-source system that creates AI agents living inside the [Matrix protocol](https://matrix.org/).
+Because Matrix has bridges to Slack, Telegram, Discord, WhatsApp, and everything else, your agents can follow you across every platform—with persistent memory, 100+ built-in tool integrations, and multi-agent collaboration.
+Think of it as "your AI assistant, but it lives in Matrix and works everywhere."
+{{% /tldr %}}
 
 ## 1. The problem: your AI is trapped in apps
 
@@ -58,12 +62,6 @@ At first I got so obsessed with it that I eventually burned out and had to step 
 
 Recently, seeing [OpenClaw](https://openclaw.ai) gain massive traction solving a similar problem reminded me that what I'd been building wasn't just a niche obsession.
 So here I am, dusting off MindRoom and writing about what it is, how it works, and why I think the approach still matters.
-
-{{% callout note %}}
-**TL;DR:** MindRoom is an open-source system that creates AI agents living inside the [Matrix protocol](https://matrix.org/).
-Because Matrix has bridges to Slack, Telegram, Discord, WhatsApp, and everything else, your agents can follow you across every platform—with persistent memory, 100+ built-in tool integrations, and multi-agent collaboration.
-Think of it as "your AI assistant, but it lives in Matrix and works everywhere."
-{{% /callout %}}
 
 {{< figure src="mindroom-in-action.png" caption="Live chat.mindroom.chat Personal thread with the prompt: “Explain how MindRoom and what you can do.” Mind answers in the real Matrix room, using tool calls and the Codex-backed local MindRoom runtime." alt="Live MindRoom Personal thread showing the prompt Explain how MindRoom and what you can do, followed by Mind explaining Matrix agents, tools, memory, and skills." >}}
 

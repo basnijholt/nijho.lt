@@ -1,4 +1,7 @@
 {{ define "main" }}
+{{- $content := .Content }}
+{{- $tldr := .Store.Get "tldr" }}
+{{- $hasToc := gt (len (findRE `<a ` .TableOfContents)) 1 }}
 <article class="wrap post">
   <header class="post-head">
     {{ partial "post/breadcrumb.html" . }}
@@ -8,7 +11,7 @@
     {{ partial "post/meta.html" . }}
   </header>
   {{ partial "post/featured.html" . }}
-  {{- if gt (len (findRE `<a ` .TableOfContents)) 1 }}
+  {{- if $hasToc }}
   <aside class="rail">
     <nav aria-label="Contents">
       <h2>Contents</h2>
@@ -16,7 +19,10 @@
     </nav>
   </aside>
   {{- end }}
-  <div class="prose">{{ .Content }}</div>
+  <div class="prose">
+    {{- if or $tldr $hasToc }}{{ partial "post/bar.html" (dict "page" . "tldr" $tldr "hasToc" $hasToc) }}{{ end }}
+    {{- $content }}
+  </div>
   {{ partial "post/end.html" . }}
 </article>
 <div class="after">

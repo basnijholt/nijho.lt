@@ -1,2 +1,4 @@
-{{- /* The page's table of contents in the text; 08-pages.css hides it where the contents rail shows. */ -}}
-<details class="toc" open><summary>Table of contents</summary>{{ .Page.TableOfContents }}</details>
+{{- /* Post layouts already render a contents bar and rail. */ -}}
+{{- if not (and .Page.IsPage (eq .Page.Type "post")) -}}
+<details class="toc"><summary>Table of contents</summary>{{ .Page.TableOfContents }}</details>
+{{- end -}}

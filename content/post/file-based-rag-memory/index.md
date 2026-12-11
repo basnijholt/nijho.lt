@@ -24,7 +24,15 @@ image:
   preview_only: false
 ---
 
-{{< toc >}}
+{{% tldr %}}
+I built [`agent-cli`](https://github.com/basnijholt/agent-cli) features that combine two ideas:
+
+1. **File-based storage:** Documents in a folder, memories as Markdown files with Git versioning.
+2. **OpenAI-compatible proxy:** Works with *any* OpenAI-compatible tool—Cursor, Cline, Open WebUI, LibreChat, Lobe Chat, your terminal—without lock-in.
+
+Tools like Open WebUI have built-in RAG, but that forces you to use only Open WebUI.
+My proxy means I can switch tools whenever I want, and they all share the same memory and document index.
+{{% /tldr %}}
 
 ## 1. The amnesia problem
 
@@ -48,16 +56,6 @@ I wanted to drop a file into `~/my-docs`, and have my AI instantly know about it
 And I wanted my AI's "memory" to be a file I can edit, not a hidden vector in a database I can't inspect.
 
 So I decided to build my own file-based solution.
-
-{{% callout note %}}
-**TL;DR:** I built [`agent-cli`](https://github.com/basnijholt/agent-cli) features that combine two ideas:
-
-1. **File-based storage:** Documents in a folder, memories as Markdown files with Git versioning.
-2. **OpenAI-compatible proxy:** Works with *any* OpenAI-compatible tool—Cursor, Cline, Open WebUI, LibreChat, Lobe Chat, your terminal—without lock-in.
-
-Tools like Open WebUI have built-in RAG, but that forces you to use only Open WebUI.
-My proxy means I can switch tools whenever I want, and they all share the same memory and document index.
-{{% /callout %}}
 
 ## 2. Learning from failure: AI Journal
 
