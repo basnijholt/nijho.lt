@@ -225,6 +225,35 @@ def chart_tips_are_readable_in_both_schemes(browser, base):
             assert contrast(box, text) >= 4.5, f"{scheme}: tip text {text} on {box}"
 
 
+@check(cases=[("/post/nix-and-ai/", "repoSizes"), (POST, "electricityCost")])
+def chart_tips_stay_in_the_mobile_viewport(browser, base, path, name):
+    with page(browser, base, path, viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as p:
+        chart = p.locator(f'.plot-container[data-plot-name="{name}"] svg[class^=plot-]')
+        chart.scroll_into_view_if_needed()
+        tips = p.locator(".plot-container svg[class^=plot-] g:has(> path[d] + text):visible")
+        box = chart.bounding_box()
+        targets = []
+        if name == "repoSizes":
+            for label in ("Homebrew", "nixpkgs unstable"):
+                row = chart.get_by_text(label, exact=True).bounding_box()
+                targets.append((label, box["x"] + 0.52 * box["width"], row["y"] + row["height"] / 2))
+        else:
+            for rate, cost in ((0.08, 37), (0.29, 134)):
+                x, y = chart.evaluate(
+                    "(svg, [rate, cost]) => [svg.scale('x').apply(rate), svg.scale('y').apply(cost)]", [rate, cost]
+                )
+                targets.append((f"At ${rate:.2f}/kWh", box["x"] + x, box["y"] + y))
+        for label, x, y in targets:
+            p.mouse.move(x, y)
+            tips.filter(has_text=label).wait_for()
+            bounds = tips.evaluate_all("""tips => tips.map(tip => {
+                const {left, right} = tip.getBoundingClientRect();
+                return [left, right];
+            })""")
+            assert bounds and all(7 <= left <= right <= 383 for left, right in bounds), (label, bounds)
+            assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
 @check
 def plain_post_stays_light(browser, base):
     """A plain post loads under 300 KB in under 20 requests, not counting the comments (analytics are blocked).
