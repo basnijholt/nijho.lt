@@ -97,7 +97,7 @@ const CSS = `
     cursor: pointer;
     transition: background .15s, border-color .15s, color .15s;
   }
-  .nx-btn:hover:not(:disabled) { background: var(--nx-surface); }
+  @media (hover: hover) { .nx-btn:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--nx-surface); } }
   .nx-btn:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 2px; }
   .nx-btn[aria-pressed="true"] { border-color: var(--nx-text); background: var(--nx-text); color: var(--nx-bg); }
   .nx-btn:disabled { opacity: .45; cursor: default; }
