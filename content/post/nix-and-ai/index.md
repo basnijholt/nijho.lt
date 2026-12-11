@@ -1,7 +1,7 @@
 ---
 title: "Nix + AI: A heavenly match 😇"
 subtitle: "Why NixOS lets me sleep at night while AI agents run my machines"
-summary: "What Nix and NixOS are, why declarative systems matter once AI agents run commands on your machines, and how agents took away the learning curve that kept me away from Nix for years. My dotfiles now define 17 NixOS hosts, and I've barely written a line of that config myself."
+summary: "Why NixOS is the safest place to let AI agents run my machines, and how agents took away the learning curve that kept me away from Nix for years."
 date: 2026-12-09
 draft: false
 featured: false
