@@ -153,7 +153,7 @@ Instead of an agent setting it up command by command, it got built from the same
 
 None of this is new.
 What kept me away from Nix for years was the language.
-I initially despised it.
+I initially didn't like it.
 I couldn't figure out how it worked, and most of the pain was deciphering the terribly bad error messages Nix gives.
 I also already had my own way of managing my dotfiles with [Dotbot and dotbins]({{< ref "/post/dotfiles" >}}).
 For a long time I only used [nix-darwin](https://github.com/nix-darwin/nix-darwin) on my Mac, to list Homebrew packages and app settings.
