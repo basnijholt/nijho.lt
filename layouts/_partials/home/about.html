@@ -14,7 +14,7 @@
     <h1>{{ $author.Title }}</h1>
     {{- end }}
     {{- with $author.Params.role }}
-    <p class="role">{{ . }}{{ range first 1 $author.Params.organizations }} at <a href="{{ .url }}">{{ .name }}</a>{{ end }}</p>
+    <p class="role">{{ . }}{{ with $author.Params.affiliation }} at {{ . | markdownify }}{{ end }}</p>
     {{- end }}
     <div class="bio">{{ $author.Content }}</div>
     {{ partial "social.html" $author }}

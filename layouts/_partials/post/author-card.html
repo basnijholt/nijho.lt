@@ -5,7 +5,7 @@
   {{- end }}{{ end }}
   <div>
     <h3><a href="/">{{ .Title }}</a></h3>
-    <p class="r">{{ .Params.role }}{{ with index .Params.organizations 0 }} at <a href="{{ .url }}">{{ .name }}</a>{{ end }}</p>
+    <p class="r">{{ .Params.role }}{{ with .Params.affiliation }} at {{ . | markdownify }}{{ end }}</p>
     {{ with .Params.bio }}<p>{{ . | markdownify }}</p>{{ end }}
     {{ partial "social.html" . }}
   </div>

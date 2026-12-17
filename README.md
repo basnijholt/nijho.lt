@@ -25,7 +25,7 @@ Most pages are a folder with an `index.md` and its images next to it.
 | Project | `content/project/<slug>/` | `title`, `date`, `summary`, `tags`, `external_link` |
 | Publication | `content/publication/<slug>/` | `title`, `date`, `authors`, `publication`, `abstract`, `url_pdf`, `url_code`, `links` |
 | Homepage section | `content/home/<id>.md` | `weight` sets the order; the file name is the section's `#id` |
-| About me | `content/authors/admin/_index.md` | `role`, `organizations`, `social`, `interests`, `education` |
+| About me | `content/authors/admin/_index.md` | `role`, `affiliation`, `social`, `interests`, `education` |
 
 Images and other switches:
 

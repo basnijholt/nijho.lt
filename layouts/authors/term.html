@@ -10,7 +10,7 @@
     {{- end }}{{ end }}
     <div>
       <h1>{{ partial "functions/title.html" . }}</h1>
-      {{ with .Params.role }}<p class="sub">{{ . }}{{ with index $.Params.organizations 0 }} at <a href="{{ .url }}">{{ .name }}</a>{{ end }}</p>{{ end }}
+      {{ with .Params.role }}<p class="sub">{{ . }}{{ with $.Params.affiliation }} at {{ . | markdownify }}{{ end }}</p>{{ end }}
     </div>
   </header>
   {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
