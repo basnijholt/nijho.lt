@@ -1,7 +1,7 @@
 ---
-title: "I said tests were cheap. Now I have a MacBook cluster. 🌡️"
-subtitle: "How my AI coding agents keep running out of CPU and RAM"
-summary: "I told people to ask their AI coding agents to write lots of tests. I still think that's good advice. Here's how I ended up distributing the work across the computers in my house and what I do when they're all busy."
+title: "I have 10 computers at home and I'm still short on compute"
+subtitle: "How I find enough CPU and RAM to run the code my AI agents write"
+summary: "I regularly use about eight computers at once. Here's how my coding agents share my MacBooks, what I use an old Intel MacBook Air for and when I rent yet another computer."
 date: 2026-12-19
 draft: false
 featured: false
@@ -24,34 +24,45 @@ categories:
 ---
 
 {{% tldr %}}
-I have five MacBooks here.
-They're continuously running, all hot to the touch.
-My AI coding agents use them to run tests, build software and try out the changes they make.
-I even installed NixOS on an old Intel MacBook Air so I could squeeze a little more out of it.
+The more code my AI agents write, the more time they spend building it and running tests.
+I have ten computers at home and regularly use about eight of them at the same time.
+I've taught my agents to check which ones have enough CPU and RAM available and run their tests there.
+When they're busy, I rent more computers on Hetzner.
 {{% /tldr %}}
 
-In October I wrote a blog post about [how to start with AI]({{< ref "/post/how-to-start-with-ai" >}}).
-One of the sections was called "Tests are cheap now, so ask for them".
+I have ten computers at home.
+While writing this post I checked whether I could squeeze another test run out of a very old Intel MacBook Air.[^air]
 
-I probably should have added "to write".
+```text
+load 0.16 (1m, 2 cores)
+mem available 0.8 GiB
+power AC
+slot free
+not eligible; start no work here
+```
 
-Here's what I recommended:
+It's plugged in, it's barely doing anything and its one job slot is free.
+Unfortunately, I've told my AI coding agents to leave it alone unless it has at least 2 GiB of memory available.
 
-> Have it write a lot of tests.
-> More tests is better, even when some have limited value.
+I installed NixOS on this thing specifically so I could run a few more tests.
 
-Apparently I took my own advice quite seriously.
-That day, the Python backend of [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)), the AI chat app I build, had about 30,000 test cases.
-A little over two months later it has {{< tooltip text="82,293 passed, 42 skipped and one expected failure across six Python 3.13 jobs on December 19, 2026." >}}82,336{{< /tooltip >}}.[^cases]
+{{< figure src="more.gif" alt="Adam Driver as Kylo Ren shouting MORE! MORE!" width="498" >}}
 
-If you want to know what my conversations with my coding agents look like, [this GIF of Adam Driver](https://tenor.com/view/more-kylo-ren-adam-driver-screaming-star-wars-gif-17734637) sums it up pretty well.
+I've written quite a bit about [how much GPU memory I need to run AI models at home]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}).
+What I keep running out of these days is CPU and RAM to run the code the models write for me.
 
 {{< toc >}}
 
-## More
+## How much code?
 
-Last month I wrote about [how I run up to forty coding sessions at once]({{< ref "/post/orchestrating-orchestrators" >}}).
-I included a plot of the number of lines of code I changed in the previous two years.
+Suppose I ask an agent to fix a bug.
+It writes a test to reproduce the bug, runs the test, changes the code and runs the test again.
+Once that passes, I also want to know whether it broke anything else.
+
+By the time I see a pull request, the agent may have built the app and run the tests half a dozen times.
+And as I [wrote last month]({{< ref "/post/orchestrating-orchestrators" >}}), I sometimes have up to forty of these coding sessions going at once.
+
+In that post I included a plot of how much code I changed in the previous two years.
 At the time I only had data for the first twenty days of November.
 Here's the updated plot.
 
@@ -64,21 +75,85 @@ If an agent writes a hundred lines, deletes them and writes a hundred different 
 I actually expected the plot to keep going up exponentially.
 Comparing the first eighteen days of both months, I merged more pull requests in December than in November (1,674 vs. 1,432), but touched 37% fewer lines.
 
-Here's a number that did keep going up.
+Of course, I can write less code in December and still have to run all the tests I added in November.
+
+Take [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)), the AI chat app I build.
+On October 8, when I published [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}), the Python backend had about 30,000 test cases.
+A little over two months later it has {{< tooltip text="82,293 passed, 42 skipped and one expected failure across six Python 3.13 jobs on December 19, 2026." >}}82,336{{< /tooltip >}}.[^cases]
 
 {{< plot name="backendCases" caption="Test cases reported by five full runs of the MindRoom backend test suite. The first one is from the day I published my advice about writing more tests." >}}
 
-If an agent writes a test today, I might end up running it thousands of times.
-And so will all the other agents working on completely unrelated things in the same repository.
+I might ask an agent to write a test once and end up running it thousands of times.
+And every other agent working on the same project gets to run it too.
 
-## Why don't I delete some tests?
+## My MacBook cluster
 
-I could probably delete quite a few of them.
+I have five MacBooks in my office.
+All five run continuously and are hot to the touch.
+
+{{< figure src="featured.jpg" alt="Four closed MacBooks standing upright next to each other in a rack on a white cabinet, with cables running behind them." caption="Four of my five MacBooks. The fifth one is connected to my monitor." >}}
+
+Apart from the Intel Air, all my MacBooks run macOS and I configure them with [nix-darwin](https://github.com/nix-darwin/nix-darwin).
+I also use [my AI computer]({{< ref "/post/local-ai-journey" >}}) and a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
+
+Getting the same software installed everywhere is trivial with [NixOS]({{< ref "/post/nix-and-ai" >}}).
+I add a package to the configuration my NixOS machines share and push a single commit.
+A few minutes later it's installed on my entire NixOS fleet.
+Each machine runs [Comin](https://github.com/nlewo/comin), which checks my Git repository for changes and applies them automatically.
+
+But Nix doesn't tell an agent where I put my files.
+On my Macs alone I had repositories in both `~/Code` and `~/Work`.
+Now `~/repos` is itself a Git repository.
+It contains a list of repositories and a script called `sync.sh` that clones the missing ones.
+It also updates the ones that are on their default branch and have no local changes.
+On my main machine I have about a hundred repositories if you include the nested ones.
+
+I ask the agents to leave those checkouts alone.
+When they want to change something, they create a [Git worktree]({{< ref "/post/git-worktree" >}}) in `~/repos/worktrees`.
+In 2024 I wrote that I liked worktrees because I could have `main` open in one editor window and a feature branch in another.
+Now an agent can edit the code on one computer and run the tests on another.
+The second computer checks out the exact commit I want to test in a worktree of its own.
+
+## Which computer gets the job?
+
+Before starting a job, an agent can run `~/repos/machines.sh` to see how busy the machines are, how much memory is available and whether the MacBooks are plugged in.
+That's the script whose `--health` output I showed for the MacBook Air.
+
+The first pull request in my `repos` repository added a rule to check the power supply before every job, "since Bas may unplug it any time".
+
+There's also a fairly obvious problem with giving all the agents the same table of idle computers.
+They can all decide to use the same one.
+
+So the machine itself gets the final say.
+My Mac runner defaults to one job slot per 5 GiB of RAM, and I limit the number of browser workers separately.
+On a MacBook with 16 GiB of RAM, that's three jobs but only one browser worker.
+If two agents both see that the MacBook is free and try to start a browser test, only one gets the slot.
+
+On some of the MacBooks I've set up a virtual display with [BetterDisplay](https://github.com/waydabber/BetterDisplay).
+That way I can close the lid and my agents still have a screen.
+With the desktop tool in MindRoom I can give an agent control of the Mac, so it can actually click around in the app it's working on and see what happens.
+
+On macOS, I only let the browser tests start if the desktop is unlocked and there's an awake display.
+A virtual one counts.
+
+Suppose the display is awake when I submit a job, but the job has to wait because another agent is already running browser tests.
+While it's waiting, the display goes to sleep.
+
+It would be perfectly reasonable for an agent refactoring my test runner to move the display check to the beginning of the function.
+I'd probably look at the code, see that it checks whether the display is awake and approve it.
+
+I have a test that puts a job in the queue, simulates the display going to sleep and checks that the runner refuses the job before it even checks out the code.
+
+The test for whether my MacBook is asleep runs on Linux.
+
+## The code is the spec
+
+I could probably delete quite a few of those 82,336 test cases.
 I rarely even look at the tests anymore.
 I went as far as [making the pull request viewer in MindRoom hide them by default]({{< ref "/post/orchestrating-orchestrators" >}}).
-So when an agent adds another couple of hundred lines of tests, I usually just accept that.
 
-The very next heading in that October post is "The code is the spec".
+The one for the sleeping MacBook I'd like to keep.
+In my October post, the very next heading after "Tests are cheap now, so ask for them" was "The code is the spec".
 
 You can write all the specifications you want, but you'll never implement exactly what's in them.
 I don't, and neither does AI.
@@ -93,7 +168,9 @@ But at least I won't unintentionally change something that's wrong into somethin
 Of course, the agent can also just change the test to make it pass.
 There's a pretty big difference between adding a new test and changing what an existing test expects.
 
-## An hour waiting for GitHub
+## Running fewer tests
+
+After my agents have spent all this time running tests at home, I push the code to GitHub and do it all over again.
 
 At the end of November I had pull requests where I waited [more than an hour](https://github.com/mindroom-ai/mindroom/actions/runs/46540273414) for the Python tests to finish on GitHub.
 The funny thing about that particular run is that the longest of the three parallel test jobs took less than fourteen minutes.
@@ -106,16 +183,14 @@ That happened a little too often for my liking, so I switched to regular On-Dema
 I also tried [Blacksmith](https://github.com/mindroom-ai/mindroom/pull/4899), which was fast but got very expensive for me.
 I now [use Spot again](https://github.com/mindroom-ai/mindroom/pull/5013) for the heavy test jobs and automatically retry interrupted jobs on On-Demand instances.
 
-I spent a lot of time figuring out which tests I could get away with not running.
-
+I also spent quite a bit of time figuring out which tests I could get away with skipping.
 When I run the full suite on `main`, I [record which parts of the code each test file exercises](https://github.com/mindroom-ai/mindroom/pull/4968).
 On a pull request I can then look up which tests might be affected by the files I changed.
 I also check which Python modules import each other, and if I can't figure it out reliably, I run everything.
 
-Getting this right was quite annoying.
-For example, I had some shared test fixtures that imported enough of MindRoom that practically every test appeared to depend on everything.
-In [one comparison](https://github.com/mindroom-ai/mindroom/pull/4987), a change to a single Python file selected all 1,528 test files.
-After moving some fixtures out of the way and fixing the dependency analysis, the same change selected 290.
+At first, a change to [one Python file](https://github.com/mindroom-ai/mindroom/pull/4987) selected all 1,528 test files.
+Some shared test fixtures imported so much of MindRoom that practically everything appeared to depend on everything else.
+After moving some fixtures out of the way and fixing the dependency analysis, the same change selected 290 test files.
 
 Some pull requests now take [about two minutes](https://github.com/mindroom-ai/mindroom/actions/runs/50134176765).
 To see how representative those two runs were, I looked up the actual numbers.[^times]
@@ -130,77 +205,29 @@ To see how representative those two runs were, I looked up the actual numbers.[^
 So I picked a particularly bad run and a particularly good one.
 I'm still pretty happy with the speedup, especially considering how many tests I've added in the meantime.
 
-## My MacBook cluster
+## When all my computers are busy
 
-By the time I open a pull request, the agent has usually already run the tests locally, often many times while it's trying to get something to work.
-Multiply that by the number of agents working in parallel and I keep running out of CPU and RAM.
+Of course, by the time GitHub gets to run anything, my agent has already had to find a computer to run the tests on at home.
+And sometimes even the old MacBook Air turns it down.
 
-This is what one corner of my office looks like now.
+For Linux jobs I already use a script called `burst` to rent machines on [Hetzner Cloud](https://www.hetzner.com/cloud/).
+Here's a rather silly example:
 
-{{< figure src="featured.jpg" alt="Four closed MacBooks standing upright next to each other in a rack on a white cabinet, with cables running behind them." caption="Four of my five MacBooks. The fifth one is connected to my monitor." >}}
-
-And that's just the MacBooks.
-I also use [my AI computer]({{< ref "/post/local-ai-journey" >}}) and a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
-One of the MacBooks is a very old Intel MacBook Air on which I installed NixOS.
-The other four run macOS and I configure them with [nix-darwin](https://github.com/nix-darwin/nix-darwin).
-
-On some of them I've set up a virtual display with [BetterDisplay](https://github.com/waydabber/BetterDisplay).
-That way I can close the lid and my agents still have a screen.
-With the desktop tool in MindRoom I can give an agent control of the Mac, so it can actually click around in the app it's working on and see what happens.
-
-Here's an example of the kind of thing I want a test for.
-On macOS, I only let the browser tests start if the desktop is unlocked and there's an awake display.
-A virtual one counts.
-
-Suppose the display is awake when I submit a job, but the job has to wait because another agent is already running browser tests.
-While it's waiting, the display goes to sleep.
-
-It would be perfectly reasonable for an agent refactoring my test runner to move the display check to the beginning of the function.
-I'd probably look at the code, see that it checks whether the display is awake and approve it.
-
-I have a test that puts a job in the queue, simulates the display going to sleep and checks that the runner refuses the job before it even checks out the code.
-
-The test for whether my MacBook is asleep runs on Linux.
-
-## Where do I run this?
-
-One of the things I love about [using Nix with AI]({{< ref "/post/nix-and-ai" >}}) is that I can give an agent the same tools on all my machines.
-But Nix doesn't tell an agent where I put my files.
-
-On my Macs alone I had repositories in both `~/Code` and `~/Work`.
-Now `~/repos` is itself a Git repository.
-It contains a list of repositories and a script called `sync.sh` that clones the missing ones and updates the ones that are on their default branch and have no local changes.
-On my main machine I have about a hundred repositories if you include the nested ones.
-
-I ask the agents to leave those checkouts alone.
-When they want to change something, they create a [Git worktree]({{< ref "/post/git-worktree" >}}) in `~/repos/worktrees`.
-In 2024 I wrote that I liked worktrees because I could have `main` open in one editor window and a feature branch in another.
-Now an agent can edit the code on one computer and run the tests on another.
-
-Before starting a job, an agent can run `~/repos/machines.sh` to see how busy the machines are, how much memory is available and whether the MacBooks are plugged in.
-Here's what the more detailed `--health` check reported for the Intel Air while I was writing this post:[^air]
-
-```text
-load 0.16 (1m, 2 cores)
-mem available 0.8 GiB
-power AC
-slot free
-not eligible; start no work here
+```sh
+burst run --profile default -- nproc
 ```
 
-It's hardly doing anything, but it has less than the 2 GiB of available memory I require to start even a small job on it.
+The script checks whether I already have a suitable machine running on Hetzner.
+If I do, it runs the command there and leaves the machine running.
+Otherwise it creates one from a NixOS snapshot, runs the command and deletes the machine, even if the command failed.
 
-There's also a fairly obvious problem with giving all the agents the same table of idle computers.
-They can all decide to use the same one.
+So if I start with no machines on Hetzner, I've just rented a computer with 16 virtual CPUs and 32 GB of RAM to find out how many CPUs it has.
 
-So the machine itself gets the final say.
-My Mac runner defaults to one job slot per 5 GiB of RAM, and I limit the number of browser workers separately.
-On a MacBook with 16 GiB of RAM, that's three jobs but only one browser worker.
-If two agents both see that the MacBook is free and try to start a browser test, only one gets the slot.
+I just [added support for Kubernetes workers to MindRoom](https://github.com/mindroom-ai/mindroom/pull/5259).
+At the moment an agent has to explicitly ask to run a command on one of those workers.
+I'm working on making that automatic, so when my computers at home are busy, the extra work can spill over to a Kubernetes cluster in the cloud.
 
-The first pull request in my `repos` repository added a rule to check the power supply before every job, "since Bas may unplug it any time".
-
-It turns out there's one more thing I should probably add to `machines.sh`.
+There's one more thing I should probably add to `machines.sh` before I let it decide when to rent a computer.
 
 At some point my office started to feel extremely hot, so I grabbed a thermometer.
 
