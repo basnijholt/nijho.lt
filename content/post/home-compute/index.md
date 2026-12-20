@@ -26,9 +26,9 @@ categories:
 
 {{% tldr %}}
 I have ten computers running at home all the time, and eight of them are available for my AI agents.
-My AI agents write far more code and tests than I ever did, and running them across dozens of parallel sessions quickly saturates one machine.
-Nix gives every computer the same tools.
-Making `~/repos` itself a Git repository gives every computer the same project layout.
+Running the agents themselves is cheap, since they're mostly streaming HTTP requests, while running all the tests and builds they trigger quickly saturates one machine.
+So instead of spreading agents across machines, I give them access to other computers across the house.
+Nix gives every computer the same tools, and making `~/repos` itself a Git repository gives every computer the same project layout.
 Agents work in Git worktrees and check CPU, RAM and power across the house before offloading heavy jobs.
 When home hardware is full, they can also spill over to Hetzner VMs or Kubernetes scratch workers.
 You can [try the `~/repos` pattern on one computer](#try-the-pattern-yourself) with just Git and a shell.
@@ -107,7 +107,12 @@ In the two samples I compared, the median wait for the Python tests on GitHub dr
 That cleared the queue on GitHub, and it still left a big local compute problem.
 With fifteen to forty coding sessions running at once, each agent works autonomously for hours.
 They run builds, unit tests, typechecks, linters and browser checks in loops while iterating on code and opening pull requests on their own.
-Running that many parallel loops on one workstation burns through its CPU and RAM right away.
+
+The machine running MindRoom can handle hundreds, or maybe even thousands, of agents at the same time.
+That isn't the expensive part, because those agents are mostly just streaming HTTP requests.
+The heavy part is running the tests, and that's why I need more compute.
+So I don't need to run the agents on different machines.
+I just need to give the agents access to different machines.
 
 ## Pulling old laptops out of the closet
 
@@ -135,7 +140,7 @@ Nix gives every machine the same tools, so an agent can count on `git`, `rg` or 
 It doesn't give every machine the same project directories.
 On my Macs alone I used to have repositories split between `~/Code` and `~/Work`.
 
-When agents jump across eight computers, they need every project to live in the same path everywhere.
+When agents offload work across eight computers, they need every project to live in the same path everywhere.
 To get that consistency for files, I made `~/repos` itself a Git repository.
 
 It holds a list of repositories, a `sync.sh` script and a few helper scripts.
