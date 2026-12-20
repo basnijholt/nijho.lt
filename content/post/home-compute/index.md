@@ -60,10 +60,6 @@ In November alone I touched about six million lines.
 I counted them with [trueloc](https://github.com/basnijholt/trueloc), a little tool I wrote that looks at every commit in a pull request, even if I squash all of them into one when I merge it.[^lines]
 If an agent writes a hundred lines, deletes them and writes a hundred different ones, that's three hundred lines in this plot.
 
-If you want to know what my conversations with my coding agents look like, this pretty much sums it up.
-
-{{< figure src="more.gif" alt="Adam Driver as Kylo Ren shouting MORE! MORE!" width="498" >}}
-
 I actually expected the plot to keep going up exponentially.
 In the first eighteen days of December I merged more pull requests than in the first eighteen days of November (1,674 vs. 1,432), but touched 37% fewer lines.
 
@@ -98,10 +94,20 @@ By the time I open either pull request, they may have done this several times al
 
 I have ten computers at home.
 I regularly use about eight of them at the same time, including [my AI computer]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}).
-I even run jobs in a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
+I also run jobs in a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
 
-Getting the same software installed everywhere is trivial with [NixOS]({{< ref "/post/nix-and-ai" >}}).
-I add a package to the configuration my NixOS machines share and push a single commit.
+I've been pulling my wife's old MacBooks and my own old MacBook out of the closet.
+Every time I add another machine to the cluster, I still want more CPU cores and more RAM.
+
+{{< figure src="more.gif" alt="Adam Driver as Kylo Ren shouting MORE! MORE!" width="498" >}}
+
+I even installed NixOS on an old Intel MacBook Air.
+I'm not entirely sure whether I did that because I needed the extra compute or because I just want to put Nix on everything.
+
+It might be a little bit of an addiction.
+
+It does make it trivial to install a new tool on all my [NixOS machines]({{< ref "/post/nix-and-ai" >}}).
+I add it to the configuration they share and push a single commit.
 A few minutes later it's installed on all of them, thanks to [Comin](https://github.com/nlewo/comin).
 I use [nix-darwin](https://github.com/nix-darwin/nix-darwin) on the four MacBooks running macOS.
 
