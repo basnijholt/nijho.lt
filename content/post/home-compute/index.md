@@ -63,15 +63,14 @@ In November alone I touched {{< tooltip text="4,798,637 lines added and 1,300,86
 I counted them with [trueloc](https://github.com/basnijholt/trueloc), a little tool I wrote that looks at every commit in a pull request.[^lines]
 If an agent writes a hundred lines, deletes them and writes a hundred different ones, that's three hundred lines in the plot.
 
-Compared to last year, the number of lines changed has definitely grown exponentially.
-From one month to the next, you can't draw a conclusion like that.
+Compared to last year, it seems like I'm on some kind of exponential.
 In the first eighteen days of December I merged more pull requests than in the first eighteen days of November.
 I touched {{< tooltip text="1,674 vs. 1,432 merged pull requests. The line counts, including direct commits, were 2,425,442 vs. 3,845,124." >}}37% fewer lines{{< /tooltip >}}, though.
 
 Either way, all the tests written over those months still have to run.
 
 On October 8 I published [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}), with a section called "Tests are cheap now, so ask for them".
-By now I don't pick specific tests or even read through them anymore.
+For a while now, I haven't dictated what kind of tests I want or even read them anymore.
 The agents choose the tests and write them, and I just accept that the test suite keeps getting bigger.
 What gives me confidence in them is having the agents write the tests before writing any code.
 That way the tests check real behavior instead of just turning green against whatever buggy implementation the agent already wrote.
