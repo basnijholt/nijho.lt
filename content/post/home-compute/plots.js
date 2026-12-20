@@ -71,12 +71,12 @@ export default {
         Plot.ruleY([0]),
         Plot.line(CASES, { x: "date", y: "count", stroke: "#438acb", strokeWidth: 2.5 }),
         Plot.dot(CASES, { x: "date", y: "count", fill: "#438acb", r: 4 }),
-        Plot.text(CASES.slice(0, 1), { ...labels, dy: 18, textAnchor: "start" }),
+        Plot.text(CASES.slice(0, 1), { ...labels, dx: narrow ? 8 : 0, dy: 18, textAnchor: "start" }),
         Plot.text(CASES.slice(-1), { ...labels, textAnchor: "end" }),
         Plot.tip(CASES, Plot.pointerX({
           x: "date",
           y: "count",
-          title: (d) => `${shortDate(d.date)}, 2026\n${fmt(d.count)} cases\n${fmt(d.count - d.skipped - d.xfailed)} passed\n${d.skipped} skipped\n${d.xfailed} expected failures`,
+          title: (d) => `${shortDate(d.date)}, 2026\n${fmt(d.count)} cases\n${fmt(d.count - d.skipped - d.xfailed)} passed\n${d.skipped} skipped\n${d.xfailed} expected failure${d.xfailed === 1 ? "" : "s"}`,
         })),
       ],
     });
