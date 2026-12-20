@@ -1,7 +1,7 @@
 ---
 title: "I have 10 computers at home and I'm still short on compute"
 subtitle: "How I use NixOS, ~/repos and every spare computer at home to keep up with AI agents"
-summary: "AI coding agents write far more code and tests than I ever did, and running all of it saturates one machine fast. Here's how I put ten computers at home to work with NixOS, a ~/repos meta-repo, Git worktrees and Kubernetes scratch workers."
+summary: "AI coding agents write far more code and tests than I ever did, and running all of it saturates one machine fast. Here's how I put eight computers at home to work for my agents with NixOS, a ~/repos meta-repo, Git worktrees and Kubernetes scratch workers."
 date: 2026-12-19
 draft: false
 featured: false
@@ -25,7 +25,7 @@ categories:
 ---
 
 {{% tldr %}}
-I have ten computers at home and regularly use about eight of them at the same time.
+I have ten computers running at home all the time, and eight of them are available for my AI agents.
 My AI agents write far more code and tests than I ever did, and running them across dozens of parallel sessions quickly saturates one machine.
 Nix gives every computer the same tools.
 Making `~/repos` itself a Git repository gives every computer the same project layout.
@@ -44,7 +44,7 @@ These are four of the five MacBooks in my office.
 
 All five are continuously running and hot to the touch.
 I also use [my AI computer]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}) and a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
-In total I have ten computers at home, and about eight of them are usually running at the same time.
+In total I have ten computers running at home all the time, and eight of them are available for my AI agents.
 
 Even when the language models run in the cloud, I still have to build and test the code they write somewhere.
 
@@ -73,6 +73,8 @@ Either way, all the tests written over those months still have to run.
 On October 8 I published [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}), with a section called "Tests are cheap now, so ask for them".
 By now I don't pick specific tests or even read through them anymore.
 The agents choose the tests and write them, and I just accept that the test suite keeps getting bigger.
+What gives me confidence in them is having the agents write the tests before writing any code.
+That way the tests check real behavior instead of just turning green against whatever buggy implementation the agent already wrote.
 
 Take [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)), the AI chat app I build.
 The day I published that post, its Python backend had {{< tooltip text="29,938 passed and 13 skipped on Python 3.13 on October 8, 2026." >}}about 30,000 test cases{{< /tooltip >}}.
@@ -95,11 +97,15 @@ Even then, it stops an agent from silently changing something wrong into somethi
 ## Faster CI wasn't enough
 
 All those tests hit {{< tooltip text="Continuous integration. GitHub runs these checks automatically on pull requests and pushes." >}}CI{{< /tooltip >}} first.
-I spent a fair bit of time speeding up MindRoom's GitHub workflows.
-I [switched the machines that run the tests](https://github.com/mindroom-ai/mindroom/pull/5013) and started [selecting only the affected tests](https://github.com/mindroom-ai/mindroom/pull/4968) on pull requests, while still running the full suite on `main`.
+Working on many pull requests at once ran straight into GitHub's limit of [20 free concurrent runners](https://docs.github.com/en/actions/reference/limits).
+Twenty free runners is generous, yet with enough pull requests open at the same time, jobs sometimes waited {{< tooltip text="In one late-November run, a Python test shard sat queued for 69 minutes before starting and then finished in under 14 minutes." >}}over an hour{{< /tooltip >}} just to start.
+
+To get past that queue, I tried [AWS Spot](https://github.com/mindroom-ai/mindroom/pull/4621), which was too unreliable at first.
+AWS On-Demand fixed that but got expensive, and [Blacksmith](https://github.com/mindroom-ai/mindroom/pull/4899) still felt expensive too.
+Once I started [selecting only the affected tests](https://github.com/mindroom-ai/mindroom/pull/4968) on pull requests (keeping the full suite on `main`) and added reliability fixes, I went [back to AWS Spot](https://github.com/mindroom-ai/mindroom/pull/5013) at a very reasonable cost.
 In the two samples I compared, the median wait for the Python tests on GitHub dropped from {{< tooltip text="16 minutes and 59 seconds in late November, compared with 4 minutes and 35 seconds in mid-December. Both include time spent waiting in the queue." >}}about 17 minutes to less than five{{< /tooltip >}}.[^times]
 
-That helped on GitHub, and it still left a big local compute problem.
+That cleared the queue on GitHub, and it still left a big local compute problem.
 With fifteen to forty coding sessions running at once, each agent works autonomously for hours.
 They run builds, unit tests, typechecks, linters and browser checks in loops while iterating on code and opening pull requests on their own.
 Running that many parallel loops on one workstation burns through its CPU and RAM right away.
@@ -315,7 +321,7 @@ When they need isolated cloud compute, they call `run_worker_command` to start a
 It stages only the specific input files the job needs and copies the outputs back.
 The agent itself stays local, my workspace isn't mounted remotely and my local credentials never touch the worker.
 
-Between ten computers at home, ephemeral Hetzner VMs and Kubernetes scratch workers in the cloud, I finally have somewhere to send the overflow.
+Between eight home computers for my agents, ephemeral Hetzner VMs and Kubernetes scratch workers in the cloud, I finally have somewhere to send the overflow.
 Next time I find an old laptop in the closet, I'll probably still put Nix on it and clone `~/repos`.
 At least until the office hits 32 °C again.
 
@@ -323,4 +329,4 @@ At least until the office hits 32 °C again.
 
 [^cases]: I summed passed, skipped and expected failures across the Python 3.13 jobs in five successful runs on `main`: [Oct 8](https://github.com/mindroom-ai/mindroom/actions/runs/37859870701), [Nov 20](https://github.com/mindroom-ai/mindroom/actions/runs/44839728856), [Nov 30](https://github.com/mindroom-ai/mindroom/actions/runs/46531682835), [Dec 9](https://github.com/mindroom-ai/mindroom/actions/runs/48433143621) and [Dec 19](https://github.com/mindroom-ai/mindroom/actions/runs/50538413679), 2026. Different inputs to a parametrized test count separately. I didn't add the separate Python 3.14 job.
 
-[^times]: GitHub Actions `pytest` workflow, from creation to last update, including queueing and setup. I took the latest 100 successful pull request runs per period, then dropped reruns. That left 100 runs from November 29 and 30 and 88 from December 17 to 19, 2026 (UTC). The medians were 16 min 59 s and 4 min 34.5 s. The machines, the tests selected and the changes under test all varied, so I can't attribute the speedup to any one of them.
+[^times]: GitHub Actions `pytest` workflow, from creation to last update, including queueing and setup. I took the latest 100 successful pull request runs per period, then dropped reruns. That left 100 runs from November 29 and 30 and 88 from December 17 to 19, 2026 (UTC). The medians were 16 min 59 s and 4 min 34.5 s, and the longest late-November run ([46540273414](https://github.com/mindroom-ai/mindroom/actions/runs/46540273414)) had a shard queued for 69 minutes before a 14-minute run. The machines, the tests selected and the changes under test all varied, so I can't attribute the speedup to any one of them.
