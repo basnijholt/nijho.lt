@@ -139,8 +139,9 @@ On my Macs alone I used to have repositories split between `~/Code` and `~/Work`
 When agents jump across eight computers, they need every project to live in the same path everywhere.
 To get that consistency for files, I made `~/repos` itself a Git repository.
 
-It holds a list of repositories, a `sync.sh` script, agent instructions and a few helper scripts.
-When I set up another computer, I clone `~/repos` and run `sync.sh`.
+It holds a list of repositories, a `sync.sh` script and a few helper scripts.
+It also has a minimal `AGENTS.md` describing the machines on my network and my way of working so the agents understand their limits.
+When I set up another computer, I just tell an agent to set up `~/repos`.
 
 ```mermaid
 flowchart TD
@@ -151,7 +152,7 @@ flowchart TD
 ```
 
 My `.gitignore` inside `~/repos` ignores all the repositories I clone into it, along with a `worktrees/` directory.
-Only the repository list and the scripts are tracked by `~/repos`.
+Only the repository list, notes and scripts are tracked by `~/repos`.
 Each `~/repos/<project>` directory is an independent Git clone that stays clean on `main`.
 
 When I start a new project on the MacBook connected to my monitor, I add one line to `repos.txt` and push.
@@ -159,7 +160,7 @@ My own `sync.sh` has an `--all` flag that pulls that list and runs `sync.sh` acr
 It clones missing projects and {{< tooltip text="Moves the branch forward to the newer commit without creating a merge commit or rewriting local history." >}}fast-forwards{{< /tooltip >}} clean checkouts on `main`.
 Feature branches, dirty checkouts and worktrees are left alone.
 
-When I pull another MacBook out of the closet, I only have to remember how to clone one repository to get the whole layout back.
+When I pull another MacBook out of the closet, telling an agent to set up `~/repos` brings the whole layout over.
 
 ## Letting agents pick a machine
 
@@ -179,14 +180,14 @@ Heavy jobs get offloaded to another eligible machine over {{< tooltip text="SSH 
 
 I don't pick which computer gets each job.
 My agents run a script called `machines.sh` that prints a table of CPU cores, load, free memory and power state for every host.
-The very first pull request in my `repos` repository added a rule to check power before every job, "since Bas may unplug it any time".
+Before starting a job on a laptop, they check that it's plugged in, since I might unplug it at any time.
 
 Two agents can read that same table at the same moment and pick the same machine.
 So it's worth rechecking load and power on the target computer right before starting a heavy job.
 
 Browser tests on macOS have another quirk: they need an unlocked desktop and an awake display.
 Look back at the photo and you'll notice all four MacBooks have their lids closed.
-On some of them I run a virtual display with [BetterDisplay](https://github.com/waydabber/BetterDisplay) so browser jobs can run anyway.
+On some of them I add a virtual display so browser jobs can run anyway.
 
 To test a change on another computer without touching its `main` checkout, the agent pushes its branch and passes the exact full {{< tooltip text="The full hexadecimal string that identifies one specific Git commit. Unlike a branch name, it never moves to a newer commit." >}}commit ID{{< /tooltip >}}.
 The target computer fetches that commit, creates a temporary detached worktree, runs the test and removes the worktree on exit.
