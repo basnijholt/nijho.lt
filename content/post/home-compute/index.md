@@ -48,6 +48,13 @@ In total I have ten computers running at home all the time, and eight of them ar
 
 Even when the language models run in the cloud, I still have to build and test the code they write somewhere.
 
+You might think a single computer can only run so many agents at once.
+Running an agent isn't actually heavy.
+One machine can handle hundreds, or maybe even thousands, of them at the same time because they're mostly streaming HTTP requests.
+The main problem is that those agents are trying to execute code.
+So I don't need to run the agents on different machines.
+I just need to give the agents access to different machines.
+
 {{< toc >}}
 
 ## Why the tests keep growing
@@ -107,12 +114,7 @@ In the two samples I compared, the median wait for the Python tests on GitHub dr
 That cleared the queue on GitHub, and it still left a big local compute problem.
 With fifteen to forty coding sessions running at once, each agent works autonomously for hours.
 They run builds, unit tests, typechecks, linters and browser checks in loops while iterating on code and opening pull requests on their own.
-
-The machine running MindRoom can handle hundreds, or maybe even thousands, of agents at the same time.
-That isn't the expensive part, because those agents are mostly just streaming HTTP requests.
-The heavy part is running the tests, and that's why I need more compute.
-So I don't need to run the agents on different machines.
-I just need to give the agents access to different machines.
+The machine running MindRoom handles the agents themselves easily, while all those test runs quickly max it out.
 
 ## Pulling old laptops out of the closet
 
