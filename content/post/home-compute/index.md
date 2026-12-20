@@ -111,12 +111,137 @@ I add it to the configuration they share and push a single commit.
 A few minutes later it's installed on all of them, thanks to [Comin](https://github.com/nlewo/comin).
 I use [nix-darwin](https://github.com/nix-darwin/nix-darwin) on the four MacBooks running macOS.
 
-Getting an agent to find my code was a bit more work.
-On my Macs alone I had repositories in both `~/Code` and `~/Work`.
-Now `~/repos` is itself a Git repository, with a script that clones and updates the other repositories on each computer.
+## A repository of repositories
 
-An agent can make a change on one machine, check which of the others has enough free memory and run the tests there.
-The other machine checks out the exact commit in a worktree of its own.
+Nix doesn't tell an agent where I put my code.
+On my Macs alone I had repositories in both `~/Code` and `~/Work`.
+
+Now `~/repos` is itself a Git repository.
+It contains a list of repositories and a script called `sync.sh`.
+I clone `~/repos` on each computer and run the script there.
+
+```mermaid
+flowchart TD
+    R["repos.txt + sync.sh"] --> A["Computer A"]
+    R --> B["Computer B"]
+    A --> C["~/repos/app"]
+    B --> D["~/repos/app"]
+```
+
+The two `app` directories are independent clones of the same repository.
+I leave both on `main`.
+My agents work in separate Git worktrees under `~/repos/worktrees`.
+They can check which computer has enough memory available and run the tests there.
+
+Suppose the agent is working on a branch called `fix` on computer A.
+It commits the fix and pushes the branch.
+In the meantime another agent could push a second commit to the same branch.
+That's why I tell computer B which commit to test, rather than which branch.
+
+```mermaid
+flowchart TD
+    A["A: worktree for fix"] -->|push| R["Git remote"]
+    R -->|fetch| B["B: clone of app"]
+    B --> T["B: test worktree"]
+    A -.->|commit ID| T
+    T --> X["Test and clean up"]
+```
+
+I've put together a [small example](./repos-demo.sh) you can try without a second computer or a GitHub account.
+These are simplified scripts I wrote for this post.
+Save it as `repos-demo.sh` and run `sh repos-demo.sh` with Git 2.28 or newer.
+It prints the path to a new temporary directory containing two pretend computers, `a` and `b`, and a local Git remote.
+All the commits and pushes in the demo stay on your computer.
+
+The entire bug is that a file contains `41` and the test expects `42`.
+When the test passes on B, open `b/repos/app/value`.
+It still says `41`.
+
+<details>
+<summary>How both computers get the same repositories (sync.sh)</summary>
+
+The example uses one project per line in `repos.txt`, with a directory name followed by the URL or local path to clone.
+The demo fills in the real path for you.
+
+```text
+app /path/to/app.git
+```
+
+This version assumes the default branch is `main`.
+It clones missing projects and only fast-forwards clean checkouts on `main`.
+It leaves feature branches and uncommitted changes alone.
+
+```sh
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+while read -r name url; do
+    case "$name" in ''|.*|*[!a-zA-Z0-9_-]*) exit 2 ;; esac
+    if [ ! -e "$name" ]; then
+        git clone -q -- "$url" "$name" </dev/null
+        continue
+    fi
+    [ -d "$name/.git" ] || exit 2
+    [ "$(git -C "$name" remote get-url origin)" = "$url" ] || exit 2
+    [ "$(git -C "$name" branch --show-current)" = main ] || continue
+    changes=$(git -C "$name" status --porcelain)
+    [ -z "$changes" ] || continue
+    git -C "$name" pull -q --no-rebase --ff-only origin main </dev/null
+done < repos.txt
+```
+
+</details>
+
+<details>
+<summary>How B tests A's exact commit (test-commit.sh)</summary>
+
+The second script fetches the pushed branch and creates a temporary worktree at the full commit ID.
+It runs the project's `test.sh` there and removes the worktree even if the test fails.
+Only use it with code you trust.
+A worktree keeps files separate, but the tests still run as your user.
+
+```sh
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+name=$1
+sha=$2
+case "$name" in ''|.*|*[!a-zA-Z0-9_-]*) exit 2 ;; esac
+case "$sha" in ''|*[!0-9a-f]*) exit 2 ;; esac
+[ -d "$name/.git" ] || exit 2
+git -C "$name" fetch -q origin
+commit=$(git -C "$name" rev-parse --verify "$sha^{commit}")
+[ "$sha" = "$commit" ] || exit 2
+mkdir -p worktrees
+job=$(mktemp -d "$PWD/worktrees/test.XXXXXXXX")
+git -C "$name" worktree add -q --detach "$job" "$sha"
+trap 'git -C "$name" worktree remove --force "$job"' EXIT
+printf 'Testing %s\n' "$sha"
+(cd "$job" && sh test.sh)
+```
+
+To try it again, run these commands from the directory printed by the demo:
+
+```sh
+sha=$(git -C a/repos/worktrees/fix rev-parse HEAD)
+sh b/repos/test-commit.sh app "$sha"
+```
+
+On two real computers, put the two scripts and `repos.txt` in `~/repos` on each machine.
+Use a shared Git URL in `repos.txt` and run `sh ~/repos/sync.sh` on both.
+From the `fix` worktree on A, push your changes and send the commit ID to B over SSH:
+
+```sh
+git push origin fix
+sha=$(git rev-parse HEAD)
+ssh computer-b "sh ~/repos/test-commit.sh app $sha"
+```
+
+Replace `computer-b` with your own SSH alias.
+
+</details>
+
+## Testing with the lid closed
 
 If you look at the photo again, you'll notice that all four MacBooks have their lids closed.
 On some of them I've set up a virtual display with [BetterDisplay](https://github.com/waydabber/BetterDisplay).
