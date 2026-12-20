@@ -1,7 +1,7 @@
 ---
 title: "I have 10 computers at home and I'm still short on compute"
-subtitle: "How I find enough CPU and RAM to run the code my AI agents write"
-summary: "I used to distribute quantum transport simulations over a computing cluster. Now I'm doing much the same thing at home with the code my AI agents write."
+subtitle: "How I get my AI coding agents to run tests on a spare laptop"
+summary: "How I use Nix and a Git repository called repos to put my old laptops to work. Try running tests on a second computer without changing the files you're working on there."
 date: 2026-12-19
 draft: false
 featured: false
@@ -14,7 +14,7 @@ tags:
   - ai
   - agents
   - agentic-coding
-  - mindroom
+  - git
   - homelab
   - nixos
 categories:
@@ -25,8 +25,10 @@ categories:
 
 {{% tldr %}}
 I have ten computers at home and regularly use about eight of them at the same time.
-My AI coding agents keep them busy building software and running tests.
-I've ended up with a little computing cluster in my office.
+Nix gives me the same tools everywhere.
+I made `~/repos` itself a Git repository so my agents can find the same projects in the same place.
+To run the tests on another computer, an agent just sends over the project name and a Git commit ID.
+You can [try it on a single computer](#try-it-on-one-computer) with just Git and a shell.
 {{% /tldr %}}
 
 At some point my office started to feel extremely hot, so I grabbed a thermometer.
@@ -39,86 +41,36 @@ These are four of the five MacBooks in my office.
 
 All five are continuously running and hot to the touch.
 
-You might think I'm [running language models on them]({{< ref "/post/local-ai-journey" >}}).
+Even when I run the language models in the cloud, I still have to run the code they write somewhere.
 
-I'm running the code the models write.
+Suppose I ask one of [my AI agents]({{< ref "/post/orchestrating-orchestrators" >}}) to fix a bug.
+Meanwhile, another agent is refactoring the same piece of code.
+Both are going to build the software and run the tests, probably several times.
+I'd much rather have them do that on two of those MacBooks than on the one I'm using.
 
-Even if I run the model in the cloud, I still need enough CPU and RAM at home to build the software and run the tests.
+Running a test on another computer is easy enough with {{< tooltip text="SSH lets me log in to another computer and run a command there." >}}SSH{{< /tooltip >}}:
+
+```sh
+ssh computer-b 'cd ~/repos/app && sh test.sh'
+```
+
+I could run that command on all four MacBooks, get four green check marks and still have no idea whether I fixed the bug.
+
+I'd have tested `main` four times.
 
 {{< toc >}}
 
-## More code, more tests
-
-Last month I wrote about [how I work on up to forty things at once]({{< ref "/post/orchestrating-orchestrators" >}}) with AI coding agents.
-I included a plot of the number of lines of code I'd changed in the previous two years.
-At the time I only had data for the first twenty days of November.
-Here's the updated plot.
-
-{{< plot name="linesPerMonth" caption="Lines added and deleted in my merged pull requests and direct commits across all my projects. The lighter bar is December through part of the 19th." >}}
-
-In November alone I touched about six million lines.
-I counted them with [trueloc](https://github.com/basnijholt/trueloc), a little tool I wrote that looks at every commit in a pull request, even if I squash all of them into one when I merge it.[^lines]
-If an agent writes a hundred lines, deletes them and writes a hundred different ones, that's three hundred lines in this plot.
-
-I actually expected the plot to keep going up exponentially.
-In the first eighteen days of December I merged more pull requests than in the first eighteen days of November (1,674 vs. 1,432), but touched 37% fewer lines.
-
-Of course, I still have to run the tests I added in November.
-
-Take [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)), the AI chat app I build.
-On October 8, when I published [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}), the Python backend had about 30,000 test cases.
-A little over two months later it has {{< tooltip text="82,293 passed, 42 skipped and one expected failure across six Python 3.13 jobs on December 19, 2026." >}}82,336{{< /tooltip >}}.[^cases]
-
-{{< plot name="backendCases" caption="Test cases reported by five full runs of the MindRoom backend test suite. The first one is from the day I published my advice about writing more tests." >}}
-
-In that October post I wrote:
-
-> Have it write a lot of tests.
-> More tests is better, even when some have limited value.
-
-I rarely even look at the tests anymore.
-I went as far as [making the pull request viewer in MindRoom hide them by default]({{< ref "/post/orchestrating-orchestrators" >}}).
-
-Suppose I can think of twenty different ways to break a feature.
-If I have to write all those tests myself, I might pick the three I think are most likely to break.
-If I'm going to paste the list into a chat anyway, I might as well ask for all twenty.
-
-That's seventeen extra tests I might end up running thousands of times each.
-
-And that's just one agent.
-While it's trying to fix a bug, another agent might be refactoring the same code in a different [Git worktree]({{< ref "/post/git-worktree" >}}).
-Both of them will want to run the same tests, each on its own version of the code.
-By the time I open either pull request, they may have done this several times already.
-
-## My MacBook cluster
-
-I have ten computers at home.
-I regularly use about eight of them at the same time, including [my AI computer]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}).
-I also run jobs in a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
-
-I've been pulling my wife's old MacBooks and my own old MacBook out of the closet.
-Every time I add another machine to the cluster, I still want more CPU cores and more RAM.
-
-{{< figure src="more.gif" alt="Adam Driver as Kylo Ren shouting MORE! MORE!" width="498" >}}
-
-I even installed NixOS on an old Intel MacBook Air.
-I'm not entirely sure whether I did that because I needed the extra compute or because I just want to put Nix on everything.
-
-It might be a little bit of an addiction.
-
-It does make it trivial to install a new tool on all my [NixOS machines]({{< ref "/post/nix-and-ai" >}}).
-I add it to the configuration they share and push a single commit.
-A few minutes later it's installed on all of them, thanks to [Comin](https://github.com/nlewo/comin).
-I use [nix-darwin](https://github.com/nix-darwin/nix-darwin) on the four MacBooks running macOS.
-
 ## A repository of repositories
 
-Nix doesn't tell an agent where I put my code.
+Even the `cd` in that command used to be a bit of a problem.
 On my Macs alone I had repositories in both `~/Code` and `~/Work`.
 
-Now `~/repos` is itself a Git repository.
+I can install Git on all my [NixOS machines]({{< ref "/post/nix-and-ai" >}}) with a single commit.
+I still have to tell each one what to `git clone` and where to put it.
+
+Now I have a Git repository called `repos` in my home directory.
 It contains a list of repositories and a script called `sync.sh`.
-I clone `~/repos` on each computer and run the script there.
+When I set up a new computer, I clone that one repository and run the script.
 
 ```mermaid
 flowchart TD
@@ -128,47 +80,108 @@ flowchart TD
     B --> D["~/repos/app"]
 ```
 
-The two `app` directories are independent clones of the same repository.
-I leave both on `main`.
-My agents work in separate Git worktrees under `~/repos/worktrees`.
-They can check which computer has enough memory available and run the tests there.
+My `.gitignore` in this repository ignores all my other repositories.
 
-Suppose the agent is working on a branch called `fix` on computer A.
-It commits the fix and pushes the branch.
-In the meantime another agent could push a second commit to the same branch.
-That's why I tell computer B which commit to test, rather than which branch.
+I only sync the list of projects and the scripts.
+Saving a file on my laptop won't change it halfway through a test run on another computer.
+`~/repos/app` on each computer is an independent clone that I leave on `main`.
+
+Each agent gets its own [Git worktree]({{< ref "/post/git-worktree" >}}), a separate directory where it can make changes.
+In my example I'd have three copies of `app` on computer A:
+
+```text
+~/repos/app                  main
+~/repos/worktrees/fix        the bug fix
+~/repos/worktrees/refactor   the refactor
+```
+
+I can now tell computer B exactly which version to test without switching branches on either computer.
+
+## Try it on one computer
+
+I made a [little shell script](./repos-demo.sh) that sets up just the bug fix in a temporary directory.
+Two directories, `a` and `b`, stand in for the computers and a third one acts as the Git server.
+Everything stays on your computer.
+
+Save the script as `repos-demo.sh` and run it with Git 2.28 or newer installed:
+
+```sh
+sh repos-demo.sh
+```
+
+The entire bug in my example is that a file contains `41` and the test expects `42`.
+The script fixes the bug on A and runs the test on B.
+Here's the last line it prints:
+
+```text
+Test passed. Machine B still has 41 on main.
+```
+
+Go to the directory printed on the first line and try running the test yourself:
+
+```sh
+cat b/repos/app/value
+(cd b/repos/app && sh test.sh) || echo 'Failed on main'
+```
+
+You get `41` and a failing test.
+
+Now tell B which commit to test:
+
+```sh
+sha=$(git -C a/repos/worktrees/fix rev-parse HEAD)
+sh b/repos/test-commit.sh app "$sha" && echo 'Passed on the fix'
+```
+
+The demo already pushed the `fix` branch to the local Git server.
+`git rev-parse HEAD` gives me the {{< tooltip text="A string of hexadecimal characters that identifies one particular commit in Git." >}}commit ID{{< /tooltip >}} of the fix.
+B fetches the code and creates a temporary worktree at that commit.
+It runs the test there and removes the worktree when it's done.
 
 ```mermaid
 flowchart TD
     A["A: worktree for fix"] -->|push| R["Git remote"]
     R -->|fetch| B["B: clone of app"]
-    B --> T["B: test worktree"]
+    B --> T["B: temporary worktree"]
     A -.->|commit ID| T
-    T --> X["Test and clean up"]
+    T --> X["Run test and clean up"]
 ```
 
-I've put together a [small example](./repos-demo.sh) you can try without a second computer or a GitHub account.
-These are simplified scripts I wrote for this post.
-Save it as `repos-demo.sh` and run `sh repos-demo.sh` with Git 2.28 or newer.
-It prints the path to a new temporary directory containing two pretend computers, `a` and `b`, and a local Git remote.
-All the commits and pushes in the demo stay on your computer.
+I can keep working on A and even push another commit to `fix` while the first one is waiting to be tested.
+If I had told B to test the latest commit on `fix`, it might never have tested the first one.
 
-The entire bug is that a file contains `41` and the test expects `42`.
-When the test passes on B, open `b/repos/app/value`.
-It still says `41`.
+## Using a second computer
+
+For a single project, clone it into `~/repos/app` on both computers.
+Copy `test-commit.sh` from the demo into `~/repos` on B.
+You can skip `sync.sh` entirely.
+
+If you have a bunch of projects like I do, copy these four files from `a/repos` into a new Git repository:
+
+```text
+repos.txt         List of projects
+.gitignore        Ignore /app/ and /worktrees/
+sync.sh           Clone or update the projects
+test-commit.sh    Test one commit
+```
+
+Replace the local path after `app` in `repos.txt` with a Git URL both computers can access.
+For each additional project, add a line to `repos.txt` and ignore its directory in `.gitignore`.
+Push the `repos` repository, clone it as `~/repos` on both computers and run `sh ~/repos/sync.sh` on each.
+
+Here are the two simplified scripts I made for this post.
 
 <details>
 <summary>How both computers get the same repositories (sync.sh)</summary>
 
-The example uses one project per line in `repos.txt`, with a directory name followed by the URL or local path to clone.
-The demo fills in the real path for you.
+In this example `repos.txt` has one project per line, with a directory name followed by the URL or local path to clone.
 
 ```text
 app /path/to/app.git
 ```
 
 This version assumes the default branch is `main`.
-It clones missing projects and only fast-forwards clean checkouts on `main`.
+It clones missing projects and only {{< tooltip text="Move the branch forward to the newer commit without creating a merge commit or rewriting local history." >}}fast-forwards{{< /tooltip >}} clean checkouts on `main`.
 It leaves feature branches and uncommitted changes alone.
 
 ```sh
@@ -195,10 +208,8 @@ done < repos.txt
 <details>
 <summary>How B tests A's exact commit (test-commit.sh)</summary>
 
-The second script fetches the pushed branch and creates a temporary worktree at the full commit ID.
-It runs the project's `test.sh` there and removes the worktree even if the test fails.
-Only use it with code you trust.
-A worktree keeps files separate, but the tests still run as your user.
+The second script checks that it got a full commit ID and uses a temporary directory under `worktrees/`.
+It removes the worktree even when `test.sh` fails.
 
 ```sh
 #!/bin/sh
@@ -220,120 +231,105 @@ printf 'Testing %s\n' "$sha"
 (cd "$job" && sh test.sh)
 ```
 
-To try it again, run these commands from the directory printed by the demo:
-
-```sh
-sha=$(git -C a/repos/worktrees/fix rev-parse HEAD)
-sh b/repos/test-commit.sh app "$sha"
-```
-
-On two real computers, put the two scripts and `repos.txt` in `~/repos` on each machine.
-Use a shared Git URL in `repos.txt` and run `sh ~/repos/sync.sh` on both.
-From the `fix` worktree on A, push your changes and send the commit ID to B over SSH:
-
-```sh
-git push origin fix
-sha=$(git rev-parse HEAD)
-ssh computer-b "sh ~/repos/test-commit.sh app $sha"
-```
-
-Replace `computer-b` with your own SSH alias.
-
 </details>
 
-## Testing with the lid closed
+Either way, pick a project you trust.
+A worktree keeps the files separate, but the tests still run as your user on B.
+The example assumes the project has a `main` branch and a `test.sh` that works in a fresh checkout.
+That's where I'd put any project-specific setup, like installing Python dependencies.
 
-If you look at the photo again, you'll notice that all four MacBooks have their lids closed.
+On A, give the agent a new branch and a directory to work in.
+Pick a different name for each task:
+
+```sh
+git -C ~/repos/app fetch origin
+git -C ~/repos/app worktree add --no-track -b fix \
+    ~/repos/worktrees/fix origin/main
+cd ~/repos/worktrees/fix
+```
+
+Once the agent has committed its changes, it can run the tests on B like this:
+
+```sh
+sha=$(git rev-parse HEAD)
+git push origin fix &&
+    ssh computer-b "sh ~/repos/test-commit.sh app $sha"
+```
+
+Here `computer-b` is your SSH alias for the other computer.
+The agent gets the test output and exit code back over SSH.
+If the agent creates a file on A and forgets to add it to Git, the tests might still pass on A.
+On B that file is missing, just as it would be for anyone else who checked out the branch.
+
+## Adding another laptop
+
+I've been pulling my wife's old MacBooks and my own old MacBook out of the closet.
+Every time I add another machine I still want more CPU cores and more RAM.
+
+{{< figure src="more.gif" alt="Adam Driver as Kylo Ren shouting MORE! MORE!" width="498" >}}
+
+I even installed NixOS on an old Intel MacBook Air.
+It might be a little bit of an addiction.
+I just want to put Nix on everything.
+
+You don't need Nix for any of the above.
+But suppose an agent tries to search through the code on the new laptop and gets `rg: command not found`.
+
+I could ask it to install `ripgrep` on that laptop.
+I'd much rather have it add `ripgrep` to the list of packages all my NixOS machines share.
+Here's a very short version of my `packages.nix`:
+
+```nix
+{ pkgs, ... }:
+{
+  environment.systemPackages = with pkgs; [ git jq ripgrep ];
+}
+```
+
+Put it next to `configuration.nix` and add `./packages.nix` to the `imports` list there.
+
+I use [Comin](https://github.com/nlewo/comin) to watch my Git repository and apply the new configuration automatically.
+I push a single commit and a few minutes later `rg` is available on all my NixOS machines.
+The next laptop I add to that configuration gets `rg` too.
+
+The other four MacBooks run macOS with [nix-darwin](https://github.com/nix-darwin/nix-darwin).
+I also use [my AI computer]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}) and a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
+
+## Letting the agent pick a computer
+
+I don't want to pick a computer every time I ask an agent to fix a bug.
+So my agents can run a script called `machines.sh` before starting a big job.
+It prints a table with the number of CPU cores, the load and the available memory on each computer.
+
+It also tells me whether the MacBooks are plugged in.
+The very first pull request in my `repos` repository added a rule to check this before every job, "since Bas may unplug it any time".
+
+With one spare laptop you can skip the table and put the SSH command directly in your instructions for the agent.
+I keep mine in `~/repos/AGENTS.md`.
+For the example in this post I'd start with something like this:
+
+```text
+Leave ~/repos/app on main. Work in a separate worktree.
+Run big test suites on computer-b. First check that it's
+plugged in and has enough free CPU and RAM. If not, ask me.
+Once you've pushed your branch, run this from your worktree:
+
+ssh computer-b "sh ~/repos/test-commit.sh app $(git rev-parse HEAD)"
+
+Tell me which commit you tested and whether it passed.
+```
+
+With several agents there's a catch.
+Two of them can look at the same table and pick the same computer.
+So it's worth checking again on that computer just before starting the job.
+
+For browser tests on a Mac I also check that the desktop is unlocked and a display is awake.
+If you scroll back up to the photo, all four MacBooks have their lids closed.
 On some of them I've set up a virtual display with [BetterDisplay](https://github.com/waydabber/BetterDisplay).
-That way an agent can open the app it's working on, click around in it and see what happens.
 
-My test runner only starts browser tests on a Mac if the desktop is unlocked and a display is awake.
-I even have a test that simulates the display going to sleep while a job is waiting in the queue.
-It checks that the runner refuses to start the job when it gets to the front of the queue.
+When I start a new project on the MacBook connected to my monitor, I don't have to go and clone it on the other four.
+I add it to `repos.txt` and push the change.
+With the example above you'd run `git pull --ff-only` in `~/repos` and then `sh sync.sh` on each computer.
+I've added an `--all` flag to my own `sync.sh` to do that for me.
 
-That test runs on Linux.
-
-## My old cluster had 800 cores
-
-During my PhD I ran quantum transport simulations on an 800-core cluster.
-I'd vary a few parameters and plot the results.
-Most of the parameter space was incredibly boring.
-Occasionally something interesting happened, and that was exactly where I wanted more points.
-
-If I went from a grid of 100 by 100 points to 200 by 200, I needed four times as many calculations.
-Most of them would tell me that the boring bits were still boring.
-
-In 2016 I started writing Python scripts to decide where to calculate the next point based on the results I already had.
-With the support of my PhD advisor Anton Akhmerov, Joseph Weston and I turned those scripts into [Adaptive]({{< ref "/post/advent-of-open-source/16-adaptive" >}}).
-Two years later I worked on [Adaptive Scheduler]({{< ref "/post/advent-of-open-source/17-adaptive-scheduler" >}}) to distribute those calculations over tens of thousands of CPU cores.
-
-Ten years after those first scripts, I'm writing software to distribute work over a cluster again.
-This one has a scheduling constraint we didn't have to worry about during my PhD.
-
-The first pull request in my `repos` repository added a rule to check whether a MacBook is plugged in before every job, "since Bas may unplug it any time".
-
-## Which tests can I skip?
-
-With the simulations I could save a lot of time by leaving out most of the points on the grid.
-I wanted to do the same thing with my tests.
-
-I could probably delete quite a few tests.
-The trouble is deciding which ones.
-
-Take the test for the sleeping MacBook.
-Suppose an agent refactors my test runner and moves the display check to the beginning of the function.
-I'd probably look at the code, see that it checks whether the display is awake and approve it.
-It would no longer catch the case where the display goes to sleep while the job waits.
-
-I can write all the specifications I want, but I'll never implement exactly what's in them.
-Neither will AI.
-And even if we did, three refactors later we've probably deviated from the spec.
-
-The closest thing I have to a specification is the code and the tests.
-Sometimes what a test expects is actually wrong.
-But at least I won't unintentionally change something that's wrong into something that's wrong in a different way.
-
-Of course, an agent can also just change the test to make it pass.
-There's a pretty big difference between adding a new test and changing what an existing test expects.
-
-I'd rather keep the tests and figure out which ones to run for each change.
-
-Here's how I do that for the 82,336 test cases in MindRoom.
-When I run the full suite on `main`, I [record which parts of the code each test file exercises](https://github.com/mindroom-ai/mindroom/pull/4968).
-On a pull request I can then look up which tests might be affected by the files I changed.
-I also check which Python modules import each other, and if I can't figure it out reliably, I run everything.
-
-At first, a change to [one Python file](https://github.com/mindroom-ai/mindroom/pull/4987) selected all 1,528 test files.
-Some shared test fixtures imported so much of MindRoom that practically everything appeared to depend on everything else.
-After moving some fixtures out of the way and fixing the dependency analysis, the same change selected 290 test files.
-
-At the end of November I sometimes waited [over an hour](https://github.com/mindroom-ai/mindroom/actions/runs/46540273414) for the Python tests on GitHub.
-Some pull requests now take [less than two minutes](https://github.com/mindroom-ai/mindroom/actions/runs/50134176765).
-Those are two particularly convenient examples to pick, so I looked up the median as well.[^times]
-
-It went from 16 minutes and 59 seconds to 4 minutes and 35 seconds.
-
-I also changed the machines the tests run on several times.
-I tried [Blacksmith](https://github.com/mindroom-ai/mindroom/pull/4899), which was fast but got very expensive for me.
-I now run the heavy jobs on [Amazon EC2 Spot instances](https://github.com/mindroom-ai/mindroom/pull/5013) and retry them on regular instances if Amazon takes the machine back.
-So I can't tell you how much of the speedup came from running fewer tests.
-
-## When all my computers are busy
-
-The nice thing about GitHub Actions is that I can rent more computers to run my tests.
-I've started doing the same thing for the tests my agents run before they even open a pull request.
-
-I have a script called `burst` that lets an agent run a command on [Hetzner Cloud](https://www.hetzner.com/cloud/).
-If I don't already have a suitable machine running there, it creates one from a NixOS snapshot, runs the command and deletes the machine again.
-
-I just [added support for Kubernetes workers to MindRoom](https://github.com/mindroom-ai/mindroom/pull/5259).
-For now an agent has to explicitly ask to run a command on one of those workers.
-I'm working on having jobs spill over to a Kubernetes cluster in the cloud automatically when my computers at home are busy.
-
-I should probably add my office thermometer to the list of things to check before starting a job at home.
-
-[^cases]: I summed passed, skipped and expected failures across the Python 3.13 jobs in five successful runs on `main`: [Oct 8](https://github.com/mindroom-ai/mindroom/actions/runs/37859870701), [Nov 20](https://github.com/mindroom-ai/mindroom/actions/runs/44839728856), [Nov 30](https://github.com/mindroom-ai/mindroom/actions/runs/46531682835), [Dec 9](https://github.com/mindroom-ai/mindroom/actions/runs/48433143621) and [Dec 19](https://github.com/mindroom-ai/mindroom/actions/runs/50538413679), 2026. Different inputs to a parametrized test count separately. I didn't add the separate Python 3.14 job.
-
-[^lines]: I used `uvx trueloc count basnijholt --since 2024-11-01 --until 2026-11-20 --json` for the first 24 complete months, then reran it with `--since 2026-11-01 --until 2026-12-19` for the last two bars. This counts additions and deletions in repositories my GitHub account can see, including generated files and repeated changes. Stacked pull requests can count the same commits more than once. November had 6,099,497 lines touched, December 2,479,693 so far. Comparing only the first 18 complete days gives 3,845,124 vs. 2,425,442.
-
-[^times]: GitHub Actions `pytest` workflow, from creation to last update, including queueing and setup. I took the latest 100 successful pull request runs per period, then dropped reruns. That left 100 runs from November 29 and 30 and 88 from December 17 to 19, 2026 (UTC). Two November runs exceeded an hour. The machines, the tests selected and the changes under test all varied.
+And when I get another MacBook out of the closet, I only have to remember how to clone one repository.
