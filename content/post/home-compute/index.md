@@ -63,11 +63,12 @@ In November alone I touched {{< tooltip text="4,798,637 lines added and 1,300,86
 I counted them with [trueloc](https://github.com/basnijholt/trueloc), a little tool I wrote that looks at every commit in a pull request.[^lines]
 If an agent writes a hundred lines, deletes them and writes a hundred different ones, that's three hundred lines in the plot.
 
-I actually expected the plot to keep going up exponentially.
+Compared to last year, the number of lines changed has definitely grown exponentially.
+From one month to the next, you can't draw a conclusion like that.
 In the first eighteen days of December I merged more pull requests than in the first eighteen days of November.
 I touched {{< tooltip text="1,674 vs. 1,432 merged pull requests. The line counts, including direct commits, were 2,425,442 vs. 3,845,124." >}}37% fewer lines{{< /tooltip >}}, though.
 
-Of course, all the tests added in November still have to run.
+Either way, all the tests written over those months still have to run.
 
 On October 8 I published [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}), with a section called "Tests are cheap now, so ask for them".
 By now I don't pick specific tests or even read through them anymore.
@@ -79,11 +80,15 @@ On December 19 it had {{< tooltip text="82,293 passed, 42 skipped and one expect
 
 {{< plot name="backendCases" caption="Test cases reported by five full runs of the MindRoom Python backend tests on the main branch." >}}
 
-I could go through and delete a lot of those tests.
-I don't, because you can write all the specs you want and still never implement exactly what's in them.
-Three refactors later, whether I do the refactoring or an AI does, the code has drifted from any written spec.
+I could clean up or delete a lot of those tests.
+I keep them because they lock down how the software is supposed to behave.
 
-The real spec is the code, and tests are what enforce it.
+A written spec won't do that job.
+You can write all the specs you want and still never implement exactly what's in them.
+Three refactors later, whether I do the refactoring or an AI does, the code has drifted from the spec.
+
+So the real spec is the code, and the tests are what enforce it.
+Together, they're the closest thing I have to a record of what I expect the code to do.
 Sometimes a test checks behavior that's actually wrong.
 Even then, it stops an agent from silently changing something wrong into something else that's wrong in a different way.
 
@@ -114,19 +119,9 @@ The other four MacBooks run macOS configured with [nix-darwin](https://github.co
 With NixOS, installing a tool across my Linux machines takes one commit.
 
 If I want my agents to have `rg` available everywhere, I don't SSH into each machine and install it by hand.
-I add `ripgrep` to a shared package file that every host imports.
-A simplified version of my `packages.nix` looks like this:
-
-```nix
-{ pkgs, ... }:
-{
-  environment.systemPackages = with pkgs; [ git jq ripgrep ];
-}
-```
-
-Put that file next to `configuration.nix` and add `./packages.nix` to `imports`.
+I add a single line, `ripgrep`, to [`packages.nix`](https://github.com/basnijholt/dotfiles/blob/main/configs/nixos/common/packages.nix) in my dotfiles, which every NixOS host imports.
 I run [Comin](https://github.com/nlewo/comin), which watches my Git repository and applies changes automatically.
-I push one commit and a few minutes later `rg` is installed on every NixOS machine I have.
+I push that commit and a few minutes later `rg` is installed on every NixOS machine I have.
 The next old laptop I add to that configuration gets the same tools for free.
 
 ## A repository of repositories
