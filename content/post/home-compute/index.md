@@ -220,14 +220,95 @@ Report which commit you tested and whether it passed.
 ## Try the pattern yourself
 
 You don't need Nix, ten computers or even a second machine to test the `~/repos` pattern.
-I wrote a [small shell script](./repos-demo.sh) that runs the whole Git layout locally in a temporary directory with just Git 2.28 or newer.
+The shell script below runs the whole Git layout locally in a temporary directory with just Git 2.28 or newer.
 Two directories, `a` and `b`, stand in for two computers, and a third bare directory is the Git remote.
 
-Save the script as `repos-demo.sh` and run it:
+Expand it, copy it into `repos-demo.sh` and run `sh repos-demo.sh`.
+
+<details>
+<summary>Local demo script (repos-demo.sh)</summary>
 
 ```sh
-sh repos-demo.sh
+#!/bin/sh
+# Run with sh from a regular shell. Requires Git 2.28+ and mktemp.
+# Two pretend machines, one local remote. All the files stay under this directory.
+set -eu
+root=$(mktemp -d "${TMPDIR:-/tmp}/repos-demo.XXXXXXXX")
+cd "$root"
+root=$(pwd -P)
+printf 'Demo: %s\n' "$root"
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+export GIT_AUTHOR_NAME=Demo GIT_AUTHOR_EMAIL=demo@example.invalid
+export GIT_COMMITTER_NAME=$GIT_AUTHOR_NAME GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
+
+git init -q -b main seed
+printf '41\n' > seed/value
+printf '%s\n' 'test "$(cat value)" = 42' > seed/test.sh
+git -C seed add value test.sh
+git -C seed commit -qm 'A tiny project with a failing test'
+git clone -q --bare seed app.git
+
+git init -q -b main template
+printf 'app %s/app.git\n' "$root" > template/repos.txt
+printf '/app/\n/worktrees/\n' > template/.gitignore
+cat > template/sync.sh <<'SYNC'
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+while read -r name url; do
+    case "$name" in ''|.*|*[!a-zA-Z0-9_-]*) exit 2 ;; esac
+    if [ ! -e "$name" ]; then
+        git clone -q -- "$url" "$name" </dev/null
+        continue
+    fi
+    [ -d "$name/.git" ] || exit 2
+    [ "$(git -C "$name" remote get-url origin)" = "$url" ] || exit 2
+    [ "$(git -C "$name" branch --show-current)" = main ] || continue
+    changes=$(git -C "$name" status --porcelain)
+    [ -z "$changes" ] || continue
+    git -C "$name" pull -q --no-rebase --ff-only origin main </dev/null
+done < repos.txt
+SYNC
+cat > template/test-commit.sh <<'RUN'
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+name=$1
+sha=$2
+case "$name" in ''|.*|*[!a-zA-Z0-9_-]*) exit 2 ;; esac
+case "$sha" in ''|*[!0-9a-f]*) exit 2 ;; esac
+[ -d "$name/.git" ] || exit 2
+git -C "$name" fetch -q origin
+commit=$(git -C "$name" rev-parse --verify "$sha^{commit}")
+[ "$sha" = "$commit" ] || exit 2
+mkdir -p worktrees
+job=$(mktemp -d "$PWD/worktrees/test.XXXXXXXX")
+git -C "$name" worktree add -q --detach "$job" "$sha"
+trap 'git -C "$name" worktree remove --force "$job"' EXIT
+printf 'Testing %s\n' "$sha"
+(cd "$job" && sh test.sh)
+RUN
+git -C template add .
+git -C template commit -qm 'List of repositories and two helper scripts'
+for machine in a b; do
+    git clone -q template "$machine/repos"
+    sh "$machine/repos/sync.sh"
+done
+
+# A edits a separate worktree and pushes the fix to the local bare repo.
+mkdir -p a/repos/worktrees
+git -C a/repos/app worktree add -q -b fix "$root/a/repos/worktrees/fix"
+printf '42\n' > a/repos/worktrees/fix/value
+git -C a/repos/worktrees/fix commit -qam 'Make the test pass'
+git -C a/repos/worktrees/fix push -q origin fix
+sha=$(git -C a/repos/worktrees/fix rev-parse HEAD)
+
+# B fetches the commit by way of the pushed branch. Its main stays put.
+sh b/repos/test-commit.sh app "$sha"
+printf 'Test passed. Machine B still has %s on main.\n' "$(cat b/repos/app/value)"
 ```
+
+</details>
 
 The demo sets up a tiny project where a file contains `41` and `test.sh` expects `42`.
 It fixes the file in a worktree on `a`, pushes the branch and runs `test-commit.sh` against that exact commit ID on `b`.
@@ -323,7 +404,7 @@ It stages only the specific input files the job needs and copies the outputs bac
 The agent itself stays local, my workspace isn't mounted remotely and my local credentials never touch the worker.
 
 Between eight home computers for my agents, ephemeral Hetzner VMs and Kubernetes scratch workers in the cloud, I finally have somewhere to send the overflow.
-Next time I find an old laptop in the closet, I'll probably still put Nix on it and clone `~/repos`.
+Next time I find an old laptop in the closet, I'll probably still put Nix on it and tell an agent to set up `~/repos`.
 At least until the office hits 32 °C again.
 
 [^lines]: I used `uvx trueloc count basnijholt --since 2024-11-01 --until 2026-11-20 --json` for the first 24 complete months, then reran it with `--since 2026-11-01 --until 2026-12-19` for the last two bars. This counts additions and deletions in repositories my GitHub account can see, including generated files and repeated changes. Stacked pull requests can count the same commits more than once. The last bar includes part of December 19, 2026. The comparison in the text uses only the first 18 complete days of each month.
