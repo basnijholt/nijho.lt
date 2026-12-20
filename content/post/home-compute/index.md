@@ -25,6 +25,7 @@ categories:
 
 {{% tldr %}}
 I have ten computers at home and regularly use about eight of them at the same time.
+My AI agents need a lot of CPU and RAM to build and test the code they write.
 Nix gives me the same tools everywhere.
 I made `~/repos` itself a Git repository so my agents can find the same projects in the same place.
 To run the tests on another computer, an agent just sends over the project name and a Git commit ID.
@@ -43,10 +44,56 @@ All five are continuously running and hot to the touch.
 
 Even when I run the language models in the cloud, I still have to run the code they write somewhere.
 
-Suppose I ask one of [my AI agents]({{< ref "/post/orchestrating-orchestrators" >}}) to fix a bug.
+{{< toc >}}
+
+## The tests I added in November
+
+Last month I wrote about [how I work on up to forty things at once]({{< ref "/post/orchestrating-orchestrators" >}}) with AI coding agents.
+I included a plot of the number of lines of code I'd changed in the previous two years.
+At the time I only had data for the first twenty days of November.
+Here's the updated plot.
+
+{{< plot name="linesPerMonth" caption="Lines added and deleted in my merged pull requests and direct commits across all my projects. The lighter bar covers December through part of the 19th." >}}
+
+In November alone I touched {{< tooltip text="4,798,637 lines added and 1,300,860 deleted in November 2026." >}}about six million lines{{< /tooltip >}}.
+I counted them with [trueloc](https://github.com/basnijholt/trueloc), a little tool I wrote that looks at every commit in a pull request.[^lines]
+If an agent writes a hundred lines, deletes them and writes a hundred different ones, that's three hundred lines in the plot.
+
+I actually expected the plot to keep going up exponentially.
+I merged more pull requests in the first eighteen days of December than in the same period in November.
+I touched {{< tooltip text="1,674 vs. 1,432 merged pull requests. The line counts, including direct commits, were 2,425,442 vs. 3,845,124." >}}37% fewer lines{{< /tooltip >}}.
+
+Of course, I still have to run the tests I added in November.
+
+On October 8 I published [How to start with AI]({{< ref "/post/how-to-start-with-ai" >}}).
+One of the section headings was "Tests are cheap now, so ask for them".
+
+Suppose I can think of twenty ways to break a feature.
+If I have to write the tests myself, I might pick the three I think are most likely to break.
+If I'm going to paste the list into a chat anyway, I might as well ask for all twenty.
+
+That's seventeen extra tests I might end up running thousands of times each.
+
+Take [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)), the AI chat app I build.
+The day I published that post, its Python backend had {{< tooltip text="29,938 passed and 13 skipped on Python 3.13 on October 8, 2026." >}}about 30,000 test cases{{< /tooltip >}}.
+On December 19 it had {{< tooltip text="82,293 passed, 42 skipped and one expected failure across six Python 3.13 jobs." >}}82,336{{< /tooltip >}}.[^cases]
+
+{{< plot name="backendCases" caption="Test cases reported by five full runs of the MindRoom Python backend tests on the main branch." >}}
+
+## Before I open a pull request
+
+I've spent quite a bit of time speeding up {{< tooltip text="Continuous integration. GitHub runs these checks automatically when I open or update a pull request." >}}CI{{< /tooltip >}} for MindRoom.
+I [changed the machines that run the tests](https://github.com/mindroom-ai/mindroom/pull/5013) and started [picking tests based on what changed](https://github.com/mindroom-ai/mindroom/pull/4968) in each pull request.
+In the two samples I compared, the median wait for the Python tests on GitHub went from {{< tooltip text="16 minutes and 59 seconds in late November, compared with 4 minutes and 35 seconds in mid-December. Both include time spent waiting in the queue." >}}about 17 minutes to less than five{{< /tooltip >}}.[^times]
+
+Now suppose I ask an agent to fix a bug.
+It writes a test, runs it to make sure it fails, fixes the bug and runs the test again.
+
+We haven't even opened a pull request yet.
+
 Meanwhile, another agent is refactoring the same piece of code.
-Both are going to build the software and run the tests, probably several times.
-I'd much rather have them do that on two of those MacBooks than on the one I'm using.
+Both want to build the software and run the tests, each on its own version of the code.
+I'd much rather have them do that on two of the MacBooks in the photo than on the one I'm using.
 
 Running a test on another computer is easy enough with {{< tooltip text="SSH lets me log in to another computer and run a command there." >}}SSH{{< /tooltip >}}:
 
@@ -57,8 +104,6 @@ ssh computer-b 'cd ~/repos/app && sh test.sh'
 I could run that command on all four MacBooks, get four green check marks and still have no idea whether I fixed the bug.
 
 I'd have tested `main` four times.
-
-{{< toc >}}
 
 ## A repository of repositories
 
@@ -327,9 +372,19 @@ For browser tests on a Mac I also check that the desktop is unlocked and a displ
 If you scroll back up to the photo, all four MacBooks have their lids closed.
 On some of them I've set up a virtual display with [BetterDisplay](https://github.com/waydabber/BetterDisplay).
 
+Sometimes none of my computers at home have enough resources left to run the job.
+I have a script called `burst` for those cases.
+It can start a machine on [Hetzner Cloud](https://www.hetzner.com/cloud/) from a NixOS snapshot, run a command and delete the machine again.
+
 When I start a new project on the MacBook connected to my monitor, I don't have to go and clone it on the other four.
 I add it to `repos.txt` and push the change.
 With the example above you'd run `git pull --ff-only` in `~/repos` and then `sh sync.sh` on each computer.
 I've added an `--all` flag to my own `sync.sh` to do that for me.
 
 And when I get another MacBook out of the closet, I only have to remember how to clone one repository.
+
+[^lines]: I used `uvx trueloc count basnijholt --since 2024-11-01 --until 2026-11-20 --json` for the first 24 complete months, then reran it with `--since 2026-11-01 --until 2026-12-19` for the last two bars. This counts additions and deletions in repositories my GitHub account can see, including generated files and repeated changes. Stacked pull requests can count the same commits more than once. The last bar includes part of December 19, 2026. The comparison in the text uses only the first 18 complete days of each month.
+
+[^cases]: I summed passed, skipped and expected failures across the Python 3.13 jobs in five successful runs on `main`: [Oct 8](https://github.com/mindroom-ai/mindroom/actions/runs/37859870701), [Nov 20](https://github.com/mindroom-ai/mindroom/actions/runs/44839728856), [Nov 30](https://github.com/mindroom-ai/mindroom/actions/runs/46531682835), [Dec 9](https://github.com/mindroom-ai/mindroom/actions/runs/48433143621) and [Dec 19](https://github.com/mindroom-ai/mindroom/actions/runs/50538413679), 2026. Different inputs to a parametrized test count separately. I didn't add the separate Python 3.14 job.
+
+[^times]: GitHub Actions `pytest` workflow, from creation to last update, including queueing and setup. I took the latest 100 successful pull request runs per period, then dropped reruns. That left 100 runs from November 29 and 30 and 88 from December 17 to 19, 2026 (UTC). The medians were 16 min 59 s and 4 min 34.5 s. The machines, the tests selected and the changes under test all varied, so I can't attribute the speedup to any one of them.
