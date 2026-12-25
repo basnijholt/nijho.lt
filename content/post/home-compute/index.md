@@ -264,7 +264,7 @@ On a Mac most of it happens in the background, without moving my mouse or bringi
 
 All of this runs over [Matrix](https://matrix.org/), the open chat protocol that MindRoom is built on.
 The computer connects to the chat server like any other chat client, so it doesn't need an open port.
-Every click, command and screenshot is {{< tooltip text="Only the agent and that computer can read it. The chat server in between can't." >}}end-to-end encrypted{{< /tooltip >}} between that computer and the agent.
+Every click, command and screenshot is {{< tooltip text="The chat server in between passes it along without being able to read it." >}}end-to-end encrypted{{< /tooltip >}} between that computer and the agent.
 So an agent can fully control a machine over an encrypted chat protocol, which is kind of mind-boggling to me.
 
 It's like remote desktop use in {{< tooltip text="OpenAI's coding agent, which can also use the apps on a computer." >}}Codex{{< /tooltip >}}, but on steroids.
