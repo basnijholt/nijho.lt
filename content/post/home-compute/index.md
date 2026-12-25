@@ -300,8 +300,9 @@ It starts a temporary NixOS {{< tooltip text="A virtual machine, which is a comp
 That VM joins the same Tailscale network, where my machines can reach it and it can't reach them.
 
 The final level is {{< tooltip text="An open-source system for running and scheduling containers across a cluster of machines." >}}Kubernetes{{< /tooltip >}}, which I just finished setting up and am already using.
-I added scratch workers to MindRoom, which are temporary containers that run one job in the cloud ([#5245](https://github.com/mindroom-ai/mindroom/pull/5245), [#5259](https://github.com/mindroom-ai/mindroom/pull/5259), [#5276](https://github.com/mindroom-ai/mindroom/pull/5276)).
+I added [scratch workers](https://docs.mindroom.chat/deployment/kubernetes/#off-cluster-scratch-workers) to MindRoom, which are temporary containers that run one job in the cloud.
 An agent calls `run_worker_command` and picks how much CPU and memory the container gets and which software it starts with.
+It usually takes less than 30 seconds to go from nothing to running tests, so the overhead is small.
 Only the input files the job needs are copied over, and the outputs are copied back.
 The agent itself stays at home, and the container never sees the rest of my files or my credentials.
 
