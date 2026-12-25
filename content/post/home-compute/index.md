@@ -46,7 +46,8 @@ These are four of the five MacBooks in my office.
 {{< figure src="featured.jpg" alt="Four closed MacBooks standing upright next to each other in a rack on a white cabinet, with cables running behind them." caption="The fifth one is connected to my monitor." >}}
 
 All five are continuously running and hot to the touch.
-I also use [my AI computer]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}) and a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
+Still, most of the heat probably comes from [my AI computer]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}), which is in the same room.
+I also use a NixOS container on [my NAS]({{< ref "/post/truenas-to-nixos" >}}).
 In total I have ten computers running at home all the time, and eight of them are available for my AI agents.
 
 Even when the language models run in the cloud, I still have to build and test the code they write somewhere.
@@ -154,8 +155,7 @@ An agent types `ssh macbook-a` whether that MacBook is at home or I took it with
 Their settings come from my public [dotfiles](https://github.com/basnijholt/dotfiles).
 If I want my agents to have `rg` on my Linux machines, I add a single line, `ripgrep`, to [`packages.nix`](https://github.com/basnijholt/dotfiles/blob/main/configs/nixos/common/packages.nix).
 I push that commit, [Comin](https://github.com/nlewo/comin) picks it up, and a few minutes later `rg` is installed on my NixOS machines.
-[My Macs run Comin now too](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/comin.nix).
-The old MacBooks apply new commits on their own, and the newer ones wait for my approval first.
+[My Macs run Comin now too](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/comin.nix), so they pick up new commits the same way.
 Comin only applies commits signed with my key, so nothing happens when an agent pushes one without it.
 
 The tools for a test come from the project itself.
