@@ -144,11 +144,6 @@ That leaves an unlocked MacBook that never sleeps, and anyone who opens the lid 
 So the ones I leave unlocked run a [tamper lock](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/tamper-lock.py), a Python script that checks the hardware every second.
 When someone opens the lid, unplugs the charger or connects a screen, keyboard or mouse, it locks the Mac.
 
-Then there's the disk.
-By default macOS treats `Room.tsx` and `room.tsx` as the same file.
-My chat app had three pairs of files that only differed like that, which broke its build on a Mac.
-On the Macs, those jobs now run from a case-sensitive disk image.
-
 ## Giving every machine the same setup
 
 The four Macs, my AI computer and the container on my NAS are all on my own [Tailscale](https://tailscale.com/) network, with a [Headscale](https://headscale.net/) server on the NAS.
@@ -158,7 +153,9 @@ An agent types `ssh macbook-a` whether that MacBook is at home or I took it with
 
 Their settings come from my public [dotfiles](https://github.com/basnijholt/dotfiles).
 If I want my agents to have `rg` on my Linux machines, I add a single line, `ripgrep`, to [`packages.nix`](https://github.com/basnijholt/dotfiles/blob/main/configs/nixos/common/packages.nix).
-I push that commit, [Comin](https://github.com/nlewo/comin) picks it up, and a few minutes later `rg` is installed on every NixOS machine I have.
+I push that commit, [Comin](https://github.com/nlewo/comin) picks it up, and a few minutes later `rg` is installed on my NixOS machines.
+[My Macs run Comin now too](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/comin.nix).
+The old MacBooks apply new commits on their own, and the newer ones wait for my approval first.
 Comin only applies commits signed with my key, so nothing happens when an agent pushes one without it.
 
 The tools for a test come from the project itself.
