@@ -148,7 +148,7 @@ The four Macs, my AI computer and the container on my NAS are all on my own priv
 It runs on [Tailscale](https://tailscale.com/), which lets computers reach each other from anywhere over encrypted connections.
 Normally a server at the company behind Tailscale keeps track of which computers belong to your network.
 I run an open-source version of that server on my NAS instead, called [Headscale](https://headscale.net/).
-I explained how that works in [my homelab post]({{< ref "/post/homelab-explained" >}}).
+I explained how that works, and why I also use {{< tooltip text="An encrypted connection to my router. My phone and laptop use it to get onto my home network when I'm away." >}}WireGuard{{< /tooltip >}}, in [my homelab post]({{< ref "/post/homelab-explained" >}}).
 Each computer has one name that works from anywhere, so an agent types `ssh macbook-a` whether that MacBook is at home or I took it with me.
 
 Their settings come from my public [dotfiles](https://github.com/basnijholt/dotfiles), a Git repository with the configuration of all my machines.
