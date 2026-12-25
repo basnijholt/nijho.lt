@@ -27,7 +27,7 @@ categories:
 ---
 
 {{% tldr %}}
-I have ten computers running at home all the time, and eight of them are available for my AI agents.
+I have ten computers running at home all the time, and my AI agents can use eight of them.
 Running the agents themselves is cheap, since they're mostly streaming HTTP requests, while running all the tests and builds they trigger quickly saturates one machine.
 So instead of spreading agents across machines, I give them access to other computers across the house.
 A closed MacBook doesn't want to be a server, so my Nix config keeps it awake and can lock it when someone opens the lid.
@@ -37,9 +37,7 @@ When it needs a screen, MindRoom Desktop lets one agent use several computers fr
 When home hardware is full, jobs can spill over to temporary machines in the cloud.
 {{% /tldr %}}
 
-At some point my office started to feel extremely hot, so I grabbed a thermometer.
-
-It was 32 °C.
+At some point my office started to feel extremely hot, so I grabbed a thermometer, and it was 32 °C.
 
 These are four of the five MacBooks in my office.
 
@@ -73,7 +71,7 @@ flowchart LR
 ## Why I need this much compute
 
 Last month I wrote about [how I work on up to forty things at once]({{< ref "/post/orchestrating-orchestrators" >}}) with AI coding agents.
-All those agents write tests, and all those tests have to run somewhere.
+All those agents write tests that have to run somewhere.
 
 Take [MindRoom]({{< ref "/post/mindroom" >}}) ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)), the AI chat app I build.
 On October 8 its Python backend had {{< tooltip text="29,938 passed and 13 skipped on Python 3.13 on October 8, 2026." >}}about 30,000 test cases{{< /tooltip >}}.
@@ -90,10 +88,10 @@ So the real spec is the code, and the tests are what enforce it.
 All those tests hit {{< tooltip text="Continuous integration. GitHub runs these checks automatically on pull requests and pushes." >}}CI{{< /tooltip >}} first, where jobs sometimes waited [over an hour](https://github.com/mindroom-ai/mindroom/actions/runs/46540273414) just to start.
 Now {{< tooltip text="A proposed change to a repository on GitHub. It gets reviewed and tested, and merging it puts the change into the main code." >}}pull requests{{< /tooltip >}} only run [the affected tests](https://github.com/mindroom-ai/mindroom/pull/4968), on [cheap spare machines](https://github.com/mindroom-ai/mindroom/pull/5013) that I rent from {{< tooltip text="Amazon's cloud. It rents out capacity that nobody is using for much less, but it can take a machine back at any moment." >}}AWS{{< /tooltip >}}.
 
-That cleared the queue on GitHub, and it still left a big local compute problem.
+That cleared the queue on GitHub, but I still had a big local compute problem.
 With fifteen to forty coding sessions running at once, each agent works autonomously for hours.
 They run builds, unit tests, {{< tooltip text="Programs that check the code without running it. A typecheck finds values that are used in the wrong way, and a linter finds likely mistakes and messy code." >}}typechecks, linters{{< /tooltip >}} and browser checks in loops while iterating on code and opening pull requests on their own.
-The machine running MindRoom handles the agents themselves easily, while all those test runs quickly max it out.
+That quickly maxes out the machine that runs MindRoom.
 
 ## Pulling old laptops out of the closet
 
@@ -108,8 +106,7 @@ I just want to put {{< tooltip text="Nix installs software and sets up computers
 
 ## A MacBook doesn't want to be a server
 
-The other four MacBooks run macOS, and macOS really wants them to be laptops.
-
+The other four MacBooks run macOS.
 Close the lid and a MacBook goes to sleep, even when its settings say it never should.
 If it does stay awake, no screen is lit, and a screenshot that an agent takes over SSH comes out black.
 A laptop that's always plugged in can sit at 100% charge all day.
@@ -135,12 +132,11 @@ local.chargeLimit = 80;
 system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
 ```
 
-The charge limit took more work, because macOS only offers it in System Settings and has no command for it.
+The charge limit is only in System Settings, and macOS has no command for it.
 [My version](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/charge-limit.nix) calls the same private code that System Settings uses, and skips Macs that don't support it.
 
-{{< tooltip text="Tests that open the app in a real browser and click through it like a person would." >}}Browser tests{{< /tooltip >}} on macOS have another quirk: they need an unlocked desktop and an awake display.
-Look back at the photo and you'll notice all four MacBooks have their lids closed.
-On some of them I add a {{< tooltip text="A screen that only exists in software." >}}virtual display{{< /tooltip >}} so browser jobs can run anyway.
+{{< tooltip text="Tests that open the app in a real browser and click through it like a person would." >}}Browser tests{{< /tooltip >}} on macOS also need an unlocked desktop and an awake display.
+All four MacBooks in the photo have their lids closed, so on some of them I add a {{< tooltip text="A screen that only exists in software." >}}virtual display{{< /tooltip >}} to run browser jobs anyway.
 
 That leaves an unlocked MacBook that never sleeps, and anyone who opens the lid would be looking at my desktop.
 So the ones I leave unlocked run a [tamper lock](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/tamper-lock.py), a Python script that checks the hardware every second.
@@ -153,8 +149,7 @@ It runs on [Tailscale](https://tailscale.com/), which lets computers reach each 
 Normally a server at the company behind Tailscale keeps track of which computers belong to your network.
 I run an open-source version of that server on my NAS instead, called [Headscale](https://headscale.net/).
 I explained how that works in [my homelab post]({{< ref "/post/homelab-explained" >}}).
-What matters here is that each computer has one name that works from anywhere.
-An agent types `ssh macbook-a` whether that MacBook is at home or I took it with me.
+Each computer has one name that works from anywhere, so an agent types `ssh macbook-a` whether that MacBook is at home or I took it with me.
 
 Their settings come from my public [dotfiles](https://github.com/basnijholt/dotfiles), a Git repository with the configuration of all my machines.
 Say I want my agents to have `rg`, a fast tool for searching through code.
@@ -164,7 +159,7 @@ That's done by [Comin](https://github.com/nlewo/comin), a small program that run
 [My Macs run Comin now too](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/comin.nix), so they pick up new commits the same way.
 Comin only applies commits {{< tooltip text="A digital signature that only my private key can make. Each machine checks it before it applies a commit." >}}signed with my key{{< /tooltip >}}, so nothing happens when an agent pushes one without it.
 
-Nix doesn't give every machine the same project directories, though.
+But Nix doesn't give every machine the same project directories.
 To get that, I made `~/repos` itself a Git repository.
 It holds `repos.txt`, a plain text file with one Git URL per line, and a `sync.sh` script that clones everything in that file.
 Git ignores the clones themselves, so these aren't submodules.
@@ -213,7 +208,7 @@ flowchart TD
 ```
 
 Passing a commit ID instead of a branch name means another commit pushed to the branch won't change what gets tested.
-It also catches a common mistake: if an agent creates a file locally and forgets to add it to Git, that file is missing on the remote machine too.
+It also catches files that an agent created but forgot to add to Git, because they're missing on the other machine too.
 
 On my fastest MacBook, all of MindRoom Chat's unit tests run in {{< tooltip text="32 seconds for about a thousand test files, measured in early November 2026. An older MacBook took 61 seconds and the container on my NAS took 108 seconds." >}}about half a minute{{< /tooltip >}} that way.
 
@@ -279,19 +274,16 @@ We had a power outage that lasted four days, so we left to find some warmth some
 The power came back while we were away.
 My whole network came back too, except for these MacBooks.
 
-What happens after a reboot is the part I can't automate.
 My Macs use {{< tooltip text="The disk encryption that's built into macOS." >}}FileVault{{< /tooltip >}}, so after a restart they wait for someone to type a password.
 Until then Tailscale isn't running either, so my agents can't reach them.
 Since macOS 26 the disk can be unlocked over SSH from my home network.
-Someone still has to log in before the rest starts, though.
+But someone still has to log in before the rest starts.
 
-Every new MacBook also needs two things that I can't put in Nix.
-I have to switch on Screen Sharing in System Settings and approve the virtual display app the first time it opens.
+On every new MacBook I also have to switch on Screen Sharing in System Settings and approve the virtual display app the first time it opens, because I can't put those in Nix.
 
 ## Spilling over to the cloud
 
-Even with five MacBooks, my AI computer and a NixOS container on my NAS, every machine at home can still end up saturated or on battery.
-
+Every machine at home can still end up saturated or on battery.
 First I wrote a script called `burst` for those moments.
 It starts a temporary NixOS {{< tooltip text="A virtual machine, which is a computer that only exists in software. This one runs on a server in a data center." >}}VM{{< /tooltip >}} at [Hetzner](https://www.hetzner.com/cloud/), a German cloud provider, runs a command there and deletes the VM when it finishes.
 That VM joins the same Tailscale network, where my machines can reach it and it can't reach them.
@@ -303,9 +295,7 @@ It usually takes less than 30 seconds to go from nothing to running tests, so th
 Only the input files the job needs are copied over, and the outputs are copied back.
 The agent itself stays at home, and the container never sees the rest of my files or my credentials.
 
-Between eight home computers for my agents, temporary VMs and Kubernetes scratch workers in the cloud, I finally have somewhere to send the overflow.
 Next time I find an old laptop in the closet, I'll probably still put Nix on it and tell an agent to set up `~/repos`.
-At least until the office hits 32 °C again.
 
 [^cases]: I summed passed, skipped and expected failures across the Python 3.13 jobs in five successful runs on `main`: [Oct 8](https://github.com/mindroom-ai/mindroom/actions/runs/37859870701), [Nov 20](https://github.com/mindroom-ai/mindroom/actions/runs/44839728856), [Nov 30](https://github.com/mindroom-ai/mindroom/actions/runs/46531682835), [Dec 9](https://github.com/mindroom-ai/mindroom/actions/runs/48433143621) and [Dec 19](https://github.com/mindroom-ai/mindroom/actions/runs/50538413679), 2026. Different inputs to a parametrized test count separately. I didn't add the separate Python 3.14 job.
 
