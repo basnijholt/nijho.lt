@@ -6,7 +6,7 @@ date: 2026-12-25
 draft: false
 featured: false
 image:
-  caption: "Four of my five MacBooks in my office."
+  caption: "Kylo Ren shouting MORE! at four of my five MacBooks."
   preview_only: true
 authors:
   - admin
@@ -41,7 +41,7 @@ At some point my office started to feel extremely hot, so I grabbed a thermomete
 
 These are four of the five MacBooks in my office.
 
-{{< figure src="featured.jpg" alt="Four closed MacBooks standing upright next to each other in a rack on a white cabinet, with cables running behind them." caption="The fifth one is connected to my monitor." >}}
+{{< figure src="macbooks.jpg" alt="Four closed MacBooks standing upright next to each other in a rack on a white cabinet, with cables running behind them." caption="The fifth one is connected to my monitor." >}}
 
 All five are continuously running and hot to the touch.
 Still, most of the heat probably comes from [my AI computer]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}), which is in the same room.
