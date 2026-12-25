@@ -164,9 +164,6 @@ That's done by [Comin](https://github.com/nlewo/comin), a small program that run
 [My Macs run Comin now too](https://github.com/basnijholt/dotfiles/blob/main/configs/nix-darwin/comin.nix), so they pick up new commits the same way.
 Comin only applies commits {{< tooltip text="A digital signature that only my private key can make. Each machine checks it before it applies a commit." >}}signed with my key{{< /tooltip >}}, so nothing happens when an agent pushes one without it.
 
-The tools for a test come from the project itself.
-[MindRoom Chat](https://github.com/mindroom-ai/mindroom-chat) has a {{< tooltip text="A file in the project that lists the exact tools it needs. Nix downloads them once, without installing them for the whole computer." >}}Nix shell{{< /tooltip >}} in its repository, so every computer gets the right version of Node.js from the commit it's testing.
-
 Nix doesn't give every machine the same project directories, though.
 To get that, I made `~/repos` itself a Git repository.
 It holds `repos.txt`, a plain text file with one Git URL per line, and a `sync.sh` script that clones everything in that file.
@@ -200,7 +197,7 @@ Agents only start a job there if at least a quarter was idle in both.
 A MacBook on battery gets no work at all, and agents check that again right before each job because I might have just unplugged it.
 
 Two agents can still read the same table at the same moment and pick the same machine.
-That's why the script that runs my chat app's tests only allows one job per 5 GB of RAM.
+That's why the script that runs the tests for my chat app, [MindRoom Chat](https://github.com/mindroom-ai/mindroom-chat), only allows one job per 5 GB of RAM.
 The rest wait or go somewhere else.
 
 To test a change on another computer, the agent pushes its branch and sends over the exact full {{< tooltip text="The full hexadecimal string that identifies one specific Git commit. Unlike a branch name, it never moves to a newer commit." >}}commit ID{{< /tooltip >}}.
