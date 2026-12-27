@@ -5,6 +5,10 @@ summary: "Matrix gives MindRoom encryption and federation for free, but it wasn'
 date: 2026-12-27
 draft: false
 featured: false
+image:
+  caption: "Dark magic with Matrix: one chat message puts an agent to work on two laptops"
+  focal_point: ""
+  preview_only: true
 authors:
   - admin
 tags:
