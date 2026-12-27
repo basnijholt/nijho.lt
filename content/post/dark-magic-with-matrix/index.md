@@ -1,0 +1,203 @@
+---
+title: "Dark magic with Matrix 🪄"
+subtitle: "How I get a chat protocol to do things it wasn't made for"
+summary: "Matrix gives MindRoom encryption and federation for free, but it wasn't made for AI agents. Here's how it controls computers, carries HTTP requests, and streams live text anyway."
+date: 2026-12-27
+draft: false
+featured: false
+authors:
+  - admin
+tags:
+  - ai
+  - agents
+  - matrix
+  - mindroom
+  - open-source
+categories:
+  - AI
+  - Software Development
+  - level:intermediate
+---
+
+We've been doing a crazy amount of stuff with MindRoom and Matrix, and some of it feels like dark magic to me.
+I can fully remotely control a desktop over Matrix.
+I can call my AI agents, turn on my camera or share my screen, and they see it live.
+We even do HTTP over Matrix.
+
+[MindRoom]({{< ref "/post/mindroom" >}}) is my open-source system for AI agents that live in Matrix ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)).
+
+{{% tldr %}}
+Matrix gives me encryption, federation, and a choice of apps for free.
+When the protocol gets in the way, I work around it, and this post shows how.
+{{% /tldr %}}
+
+{{< toc >}}
+
+## What Matrix is
+
+[Matrix](https://matrix.org/) is an open standard for chat.
+It's federated the same way email is.
+Anyone can run a server, called a homeserver, and people on different servers can still talk to each other.
+You pick the app you like, and [Element](https://element.io/) is the one most people use.
+Chats can be {{< tooltip text="Only the people in the conversation can read the messages. The servers in between pass along scrambled text." >}}end-to-end encrypted{{< /tooltip >}}.
+
+It also has a few different ways to move data around, and the tricks below use all of them.
+
+- Timeline events are the messages you see, and they stay in the room's history.
+- State events hold the room's current settings, such as its name.
+- Ephemeral events are short-lived updates that don't get saved in the history.
+- To-device messages go straight from one device to another, outside any room.
+
+## The parts of MindRoom
+
+The homeserver is the Matrix server that passes messages around.
+MindRoom Chat is our own app, though Element works too.
+It runs on iOS, Android, Apple Watch, macOS, Linux, and in the browser.
+The backend is a Python program that runs the agents, and they log in like any other user.
+The agents stick around and remember things between conversations.
+By default, each thread is its own {{< tooltip text="What the model can see while answering, mainly the conversation so far." >}}context window{{< /tooltip >}}, so a new thread is a natural place to start fresh.
+
+```mermaid
+flowchart TB
+  chat["MindRoom Chat<br/>or any Matrix app"] --> server["Matrix homeserver"]
+  backend["MindRoom backend<br/>runs the agents"] --> server
+  desktop["MindRoom Desktop<br/>on your computer"] --> server
+  chat -. "HTTP, MindRoom Chat only" .-> backend
+```
+
+Your homeserver can be public or private.
+The backend doesn't need to be reachable from the internet at all.
+If you do expose it, put authentication in front of it.
+
+## Two rules
+
+I try to stick to two rules when I build on top of this.
+First, MindRoom works with any Matrix client and server, and our own apps only add extras.
+Second, as much as possible lives in Matrix, especially the conversation.
+Keeping both takes some tricks.
+
+## Controlling a computer
+
+If you've used a computer use plugin in ChatGPT, it's like that, but on steroids.
+One agent can control several of my computers at the same time.
+That's how agents get a screen on the little Mac cluster from my [home compute post]({{< ref "/post/home-compute" >}}).
+
+To-device messages usually carry things like encryption keys.
+MindRoom also uses them to send each click and command to my computer.
+Commands and replies are encrypted, and screenshots travel as encrypted files.
+The computer only connects out to the homeserver, so it needs no open port.
+By default, an agent gets only the apps and folders I picked, and shell commands need my approval.
+I can also give it full access.
+On a Mac, most of it happens in the background, and agents can use several browser tabs at once.
+
+> 🎬 Recording: I ask one agent from my phone to do something on two laptops at once.
+
+## Why we do HTTP over Matrix
+
+HTTP is the plain request and response protocol your browser uses.
+Not everything belongs in Matrix, so our app also talks HTTP straight to the backend.
+In MindRoom Chat, I can dictate a message and watch the text show up while I'm still talking.
+Doing that with Matrix events would be awkward and slow, too slow to feel live.
+
+That breaks down when the backend runs at home and I leave without a {{< tooltip text="Virtual private network. It lets a device away from home behave as if it were on the home network." >}}VPN{{< /tooltip >}}.
+My homeserver is still reachable though.
+I run [mindroom.chat](https://mindroom.chat) as a public, federated homeserver that anyone can sign up for.
+So the app falls back to HTTP over Matrix.
+It wraps each request in an encrypted to-device message, and the response comes back the same way.
+Large requests and responses go as encrypted files, up to 8 MiB.
+It's slower, because everything travels through the homeserver, but dictation and much else keep working.
+Anything that needs a {{< tooltip text="A connection that stays open, so both sides can send data at any moment." >}}WebSocket{{< /tooltip >}} still needs a direct connection.
+That includes the live view of an agent's browser (yes, you can watch it work and even take over 🤯).
+
+> 🎬 Recording: I leave the home network and dictation keeps working.
+
+The same kind of message also works as a private {{< tooltip text="Remote procedure call." >}}RPC{{< /tooltip >}}.
+That lets the app ask an agent a question and get an answer back, without posting anything in the room.
+For example, it asks which models and commands the agent has.
+You can use any model you've set up, cloud or local, and switch in the middle of a conversation.
+Typing a slash in MindRoom Chat lists commands, much like in Claude Code or Codex, and you can add your own with plugins.
+
+## Streaming text without saving every step
+
+Matrix uses ephemeral events for things like who's online, who's typing, and what you've read.
+Nobody needs those saved in a database forever.
+A half-written reply is the same kind of thing.
+
+Matrix has no built-in streaming.
+I first [faked it]({{< ref "/post/mindroom" >}}) by editing the same message over and over, and every edit is saved forever.
+Compatibility with the rest of the Matrix ecosystem matters a lot to me.
+So that still works on any homeserver, including {{< tooltip text="The most widely used Matrix server, which many people run themselves." >}}Synapse{{< /tooltip >}}.
+Our fork of [Tuwunel](https://github.com/mindroom-ai/mindroom-tuwunel), a Matrix server written in Rust, unlocks the fast version.
+In [MindRoom Chat](https://github.com/mindroom-ai/mindroom-chat), replies then stream about ten times a second as ephemeral events.
+The message itself only gets edited every five seconds and once at the end.
+Element and other apps see those edits and end up with the same final message.
+
+> 🎬 Recording: the same reply side by side in MindRoom Chat and Element.
+
+## Apps and approvals in the chat
+
+An agent can send a small web app right into the conversation.
+It might be a chart, a form, or a picker, and it runs in a {{< tooltip text="A sealed-off box in the app. The page can't reach your files, your account, or other websites." >}}sandbox{{< /tooltip >}}.
+When I submit it, I see exactly what will be sent first.
+Other apps show a short note that asks you to open it in MindRoom Chat.
+
+> 🎬 Recording: I ask for a picker, click around, and the agent acts on my choice.
+
+Before a sensitive tool runs, the agent posts an approval card.
+In MindRoom Chat, it's a proper card where I approve or deny.
+I can also react with ✅ to approve it, or reply to deny it with a reason.
+
+> 🎬 Recording: a shell command waits until I approve the card.
+
+MindRoom Chat also shows what's still working in the background.
+{{< tooltip text="Helper agents that an agent starts to handle part of a job." >}}Sub-agents{{< /tooltip >}} and long commands sit in a drop-open bar just above the message box, where I can stop them.
+
+## What lives in Matrix
+
+I want the whole conversation to live in Matrix.
+I also want MindRoom Chat to show the important things with nothing but the homeserver.
+So schedules go into room state, and so do thread tags like resolved.
+{{< tooltip text="Each thread an agent answers gets a short AI-written title, so it's easier to find the ones you care about. Threads can have tags too." >}}Thread titles{{< /tooltip >}} are ordinary messages in the thread.
+Because schedules live in the room, they survive restarts, and MindRoom only acts on ones it wrote.
+
+> 🎬 Recording: schedule a task, restart MindRoom, and watch it still fire.
+
+If my MindRoom install gets deleted, the conversation is still on the homeserver, and my own devices can still read it.
+It isn't a full backup.
+Memory, files, and encryption keys live with MindRoom, and a fresh install can't read old encrypted messages today.
+
+Tool output is where I draw the line.
+Agents can produce huge results, and I can burn through billions of tokens a day.
+Keeping all of that on the homeserver could add gigabytes every day.
+So Matrix gets a preview of up to 2,000 characters per result, and MindRoom keeps the longer version.
+Very large outputs go to temporary files that get cleaned up later.
+
+## Calling an agent
+
+I can be chatting with an agent about something, start a call from that thread, and keep going out loud.
+The agent starts with the recent messages, and the transcript normally lands back in the thread afterwards.
+
+In a private call, I can turn on my camera or share my screen and ask about what it sees.
+Matrix only sets up the call, while audio and video go over {{< tooltip text="A standard for sending live audio and video, used by most browser video calls." >}}WebRTC{{< /tooltip >}} through {{< tooltip text="An open-source media server that relays the audio and video between the people in a call." >}}LiveKit{{< /tooltip >}}.
+Live viewing uses OpenAI's GPT-Live model, so the video goes to OpenAI after I approve it.
+Screen sharing currently needs our Mac app.
+
+> 🎬 Recording: I continue a text conversation on a call and point my camera at something.
+
+## Fighting the protocol
+
+Sometimes Matrix fights back.
+An event can be at most 64 KiB, and AI answers don't always fit.
+An edit carries the text twice, so a streamed reply gets less than half of that.
+When a reply gets too big, MindRoom attaches the full content as a file and posts a preview.
+MindRoom Chat shows the whole thing inline, so it reads like any other message.
+
+This fight is well worth it, because Matrix gives me so much for free.
+I get end-to-end encryption, federation, and several well-supported servers and apps.
+The part that matters most for trust is the layer I didn't have to invent.
+I inherit the security and years of protocol design for free.
+I write a lot of code with AI, but it runs within a well-audited and well-respected security boundary.[^audit]
+My own code can still have bugs, but I didn't have to invent the encryption.
+I'd rather bend Matrix a bit than build all of that myself.
+
+[^audit]: For example, the [public audit of vodozemac](https://matrix.org/blog/2022/05/16/independent-public-audit-of-vodozemac-a-native-rust-reference-implementation-of-matrix-end-to-end-encryption/), the Rust encryption library MindRoom uses.
