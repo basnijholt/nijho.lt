@@ -27,7 +27,7 @@ We even do HTTP over Matrix.
 [MindRoom]({{< ref "/post/mindroom" >}}) is my open-source system for AI agents that live in Matrix ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)).
 
 {{% tldr %}}
-Matrix gives me encryption, federation, and a choice of apps for free.
+Matrix gives me encryption, federation, and bridges to other chat apps for free.
 When the protocol gets in the way, I work around it, and this post shows how.
 {{% /tldr %}}
 
@@ -107,7 +107,8 @@ It wraps each request in an encrypted to-device message, and the response comes 
 Large requests and responses go as encrypted files, up to 8 MiB.
 It's slower, because everything travels through the homeserver, but dictation and much else keep working.
 Anything that needs a {{< tooltip text="A connection that stays open, so both sides can send data at any moment." >}}WebSocket{{< /tooltip >}} still needs a direct connection.
-That includes the live view of an agent's browser (yes, you can watch it work and even take over 🤯).
+That includes the live views of an agent's terminal and browser in the chat (yes, you can watch it work and even take over 🤯).
+The terminal view is a private plugin for now.
 
 > 🎬 Recording: I leave the home network and dictation keeps working.
 
@@ -164,7 +165,7 @@ Because schedules live in the room, they survive restarts, and MindRoom only act
 
 If my MindRoom install gets deleted, the conversation is still on the homeserver, and my own devices can still read it.
 It isn't a full backup.
-Memory, files, and encryption keys live with MindRoom, and a fresh install can't read old encrypted messages today.
+Memory, files, and encryption keys live with MindRoom.
 
 Tool output is where I draw the line.
 Agents can produce huge results, and I can burn through billions of tokens a day.
@@ -184,6 +185,20 @@ Screen sharing currently needs our Mac app.
 
 > 🎬 Recording: I continue a text conversation on a call and point my camera at something.
 
+## Other chat apps come for free
+
+Popular personal agents like [OpenClaw](https://openclaw.ai/) and [Hermes Agent](https://hermes-agent.nousresearch.com/) support many chat apps.
+They need their own integration for each one.
+MindRoom only has to speak Matrix.
+{{< tooltip text="Programs that connect a homeserver to another chat network and pass messages both ways." >}}Matrix bridges{{< /tooltip >}} already connect WhatsApp, Telegram, Signal, Slack, Discord, SMS, and even iMessage if you have a Mac.
+They're a well-used ecosystem that I don't have to maintain.
+So my agents can join chats on those apps too.
+I get to build one app with nice custom features, and bridges cover the rest.
+Adding a bridge usually means running your own homeserver.
+The bridge also sees those messages in plain text, so run one you trust.
+
+> 🎬 Recording: I message one of my agents from Telegram.
+
 ## Fighting the protocol
 
 Sometimes Matrix fights back.
@@ -193,7 +208,7 @@ When a reply gets too big, MindRoom attaches the full content as a file and post
 MindRoom Chat shows the whole thing inline, so it reads like any other message.
 
 This fight is well worth it, because Matrix gives me so much for free.
-I get end-to-end encryption, federation, and several well-supported servers and apps.
+I get end-to-end encryption, federation, bridges, and several well-supported servers and apps.
 The part that matters most for trust is the layer I didn't have to invent.
 I inherit the security and years of protocol design for free.
 I write a lot of code with AI, but it runs within a well-audited and well-respected security boundary.[^audit]
