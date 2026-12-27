@@ -57,13 +57,7 @@ The backend is a Python program that runs the agents, and they log in like any o
 The agents stick around and remember things between conversations.
 By default, each thread is its own {{< tooltip text="What the model can see while answering, mainly the conversation so far." >}}context window{{< /tooltip >}}, so a new thread is a natural place to start fresh.
 
-```mermaid
-flowchart TB
-  chat["MindRoom Chat<br/>or any Matrix app"] --> server["Matrix homeserver"]
-  backend["MindRoom backend<br/>runs the agents"] --> server
-  desktop["MindRoom Desktop<br/>on your computer"] --> server
-  chat -. "HTTP, MindRoom Chat only" .-> backend
-```
+{{< figure src="parts.svg" caption="Everything connects to the homeserver. MindRoom Chat can also talk to the backend directly, when it can reach it." alt="Diagram with the Matrix homeserver in the middle. MindRoom Chat or any other Matrix app, the MindRoom backend that runs the agents, and MindRoom Desktop on your computers all connect to it. A dashed arrow shows that MindRoom Chat can also talk to the backend directly over HTTP." >}}
 
 Your homeserver can be public or private.
 The backend doesn't need to be reachable from the internet at all.
