@@ -146,7 +146,7 @@ Other apps show a short note that asks you to open it in MindRoom Chat.
 
 Before a sensitive tool runs, the agent posts an approval card.
 In MindRoom Chat, it's a proper card where I approve or deny.
-I can also react with ✅ to approve it, or reply to deny it with a reason.
+Other Matrix apps don't show that card yet, and I'm fixing that.
 
 > 🎬 Recording: a shell command waits until I approve the card.
 
