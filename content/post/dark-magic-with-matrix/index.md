@@ -82,6 +82,10 @@ If you've used a computer use plugin in ChatGPT, it's like that, but on steroids
 One agent can control several of my computers at the same time, like in the recording at the top.
 That's how agents get a screen on the little Mac cluster from my [home compute post]({{< ref "/post/home-compute" >}}).
 
+In the browser, agents work with the page's own buttons and fields through an extension.
+In Mac apps, they use the accessibility information that screen readers also rely on.
+Clicking on a spot in a screenshot is only the fallback.
+
 To-device messages usually carry things like encryption keys.
 MindRoom also uses them to send each click and command to my computer.
 Commands and replies are encrypted, and screenshots travel as encrypted files.
