@@ -6,6 +6,9 @@ projects: []
 date: "2026-12-29T00:00:00Z"
 draft: false
 featured: false
+image:
+  caption: "The title page of Descartes' Discourse on the Method from 1637"
+  preview_only: true
 
 authors:
   - admin
@@ -60,6 +63,8 @@ I do it the other way around.
 I use the thing, something bugs me, I fix it, and the fix shows me the next thing.
 After thousands of those steps, I've ended up somewhere I couldn't have planned.
 
+{{< plot name="steps" caption="My merged pull requests in MindRoom and its chat app, added up from February 2 through December 29, 2026. I merged something on 314 of those 331 days. Hover over or tap a day to see its first step. The code only moved to GitHub in January, so anything I merged before that isn't counted." >}}
+
 ## I'm the user
 
 MindRoom is how I talk to my agents, how I run my coding sessions, and how I keep track of my life.
@@ -112,6 +117,8 @@ Buildings designed and finished by a single architect, he says, are usually more
 Same for cities: old towns that grew out of villages are a mess of crooked streets, while a town laid out by one engineer on an open plain comes out coherent.
 His conclusion is that there's often less perfection in works made of many pieces by many hands than in work done by one person alone.
 
+{{< figure src="discours-1637.jpg" width="380" alt="Title page of the first edition of Descartes' Discours de la méthode, with an engraving of a man digging, printed in Leiden by Ian Maire in 1637." caption="The first edition from 1637. It was printed in Leiden, of all places. Scan: [Gallica / BnF](https://gallica.bnf.fr/ark:/12148/btv1b86069594/f5)." >}}
+
 It's funny to make the same argument about chat software almost 400 years later.
 But I find it reassuring.
 If this were just a quirk of modern software teams, I'd suspect I got lucky.
@@ -121,6 +128,10 @@ His engineer has a plan for the whole town before he starts.
 I don't.
 One person, yes, but no blueprint.
 The coherence comes from the same person making every small decision, not from a design made upfront.
+
+<figure class="towns">
+<figcaption>Descartes compares the first two. MindRoom is the third.</figcaption>
+</figure>
 
 ## Keeping millions of lines in shape
 
@@ -222,3 +233,5 @@ I still wonder how MindRoom got this far, but I've stopped taking that as a reas
 My best guess is pretty boring.
 I didn't have a roadmap.
 I just kept doing the next thing for over a year.
+
+<script src="towns.js" defer></script>
