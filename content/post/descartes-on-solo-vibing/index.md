@@ -1,7 +1,7 @@
 ---
 title: "Descartes on Solo Vibing a Massive Project"
 subtitle: "MindRoom: a vision, no roadmap, and when it's ready for a team"
-summary: "I keep doubting MindRoom: how could something I built alone be nicer to use than products made by hundreds of engineers? My honest answer is that I never had a big picture. I just keep improving it, one step at a time. Don't cringe when I get René Descartes involved."
+summary: "I keep wondering how it's possible that I like using something I built mostly alone more than products made by hundreds of engineers. My honest answer is that I never had a roadmap. I just keep improving it, one step at a time. Somehow, René Descartes gets involved."
 projects: []
 date: "2026-12-29T00:00:00Z"
 draft: false
@@ -29,6 +29,7 @@ There's a thought I can't shake: *I don't know if I'm kidding anyone.*
 
 I built [MindRoom]({{< ref "/post/mindroom" >}}) mostly by myself.
 Evenings, weekends, on planes, in the two hours after the twins go to bed, literally every free minute for 18 months (and full-time at work too for about a year).
+Before AI, I think something this size would've needed a large team and probably years of work.
 And when I compare it to competing products, built by companies with hundreds of engineers, I like using mine more.
 Other people do too, which is harder to explain away (I wrote about that in [MindRoom at IonQ](https://www.nijho.lt/post/mindroom-at-ionq/)).
 
@@ -56,7 +57,7 @@ It's whatever I'm struggling with at that moment.
 A company with a hundred engineers can't do this.
 To coordinate a hundred people, you have to decide upfront where you're going.
 You write the roadmap, you split it into quarters, and you hand out the pieces.
-That makes sense, because it's the only way to point that many people in the same direction.
+That makes sense, because it's the usual way to point that many people in the same direction.
 But it means the product is designed before anyone has used it.
 
 I do it the other way around.
@@ -98,11 +99,12 @@ So if I specify everything, I've already done the work.
 
 ## One person, one mental model
 
-In a large team, everybody has their own ideas, and that means a lot of discussions.
-Those lead to friction or to compromises.
+In a large team, everybody has their own ideas, and that's a good thing.
+But in a traditional software team, those ideas have to be discussed and approved before anyone builds them.
+That takes time, and it often ends in a compromise.
 Sometimes the product gets better because of that, but not always.
 
-With one person, every decision comes from the same mental model.
+Up to a point, there's a big advantage to working alone: every decision comes from the same mental model.
 You don't end up with features that feel like they belong to three different apps, and that consistency is a big part of what makes something pleasant to use.
 In MindRoom, agents live in chat rooms and threads just like people, and each thread is an agent's context window.
 Talking to one agent, pulling in a few more, or bringing another person into the same conversation all work the same way, and I never had to convince anyone to stick with that model.
@@ -121,13 +123,12 @@ His conclusion is that there's often less perfection in works made of many piece
 
 It's funny to make the same argument about chat software almost 400 years later.
 But I find it reassuring.
-If this were just a quirk of modern software teams, I'd suspect I got lucky.
 
-There's one place where I think he's only half right, though.
-His engineer has a plan for the whole town before he starts.
-I don't.
-One person, yes, but no blueprint.
-The coherence comes from the same person making every small decision, not from a design made upfront.
+I think his comparison still holds, with one difference.
+His engineer draws up the whole town before anything gets built.
+I do the drawing too, but building is close to free now, so the drawing is where my time goes.
+I draw one street, it appears in front of me, and that shows me what to draw next.
+The coherence comes from one person doing all of that drawing.
 
 <figure class="towns">
 <figcaption>Descartes compares the first two. MindRoom is the third.</figcaption>
@@ -184,16 +185,14 @@ But my taste also evolved to be better at working with AI.
 
 ## What agents actually changed
 
-It would be easy to write the triumphant version of this story, and it wouldn't be true.
-
 I didn't out-engineer a hundred people.
-I have leverage that most of them aren't allowed to use yet.
-I run agents in [YOLO mode]({{< ref "/post/agentic-coding" >}}) all day, on a good day forty of them [in parallel]({{< ref "/post/parallel-agentic-coding" >}}).
+I have a lot of leverage, but everybody can have the same, and it gets cheaper every month.
+Part of mine comes from MindRoom itself, which lets me work on {{< tooltip text="40 on a good day" >}}dozens of things{{< /tooltip >}} [at the same time]({{< ref "/post/parallel-agentic-coding" >}}).
+I run agents in [YOLO mode]({{< ref "/post/agentic-coding" >}}) all day.
 There's a night shift too: I almost never go to bed without at least twenty agents running.
 That's how the chart at the top gets so steep.
 
-But that leverage is available to everyone, and it gets cheaper every month.
-What it rewards is knowing what the next step should be.
+What all that leverage rewards is knowing what the next step should be.
 Agents build whatever you point them at, fast.
 
 When you're the actual user, knowing the next step is the easy part.
@@ -211,7 +210,7 @@ Once there's a solid base and this many moving parts, a team is much better, and
 The catch is the same one from "the ticket is the build": if I have to tell someone else exactly what to build, I might as well build it myself with AI.
 I already have a team for that.
 Its current members are Astra, Opus, and Neon.
-A team really beats one person when people bring their own ideas and set their own direction.
+A team really beats one person when people share a vision, bring their own ideas, and can build them without waiting for approval.
 That's when the whole gets bigger than the sum of its parts.
 
 A big reason I started building MindRoom in the first place was to collaborate with AI effectively, together with other people.
