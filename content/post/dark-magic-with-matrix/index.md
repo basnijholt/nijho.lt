@@ -26,7 +26,7 @@ categories:
 Matrix is a chat protocol.
 I've been doing things with it that feel like they should be illegal.
 I can fully [remotely control a desktop](https://docs.mindroom.chat/tools/desktop/) over Matrix.
-I can [call my AI agents](https://docs.mindroom.chat/voice-calls/), turn on my camera or share my screen, and they see it live.
+I can [call my AI agents](https://docs.mindroom.chat/voice-calls/), turn on my camera or share my screen, and they {{< tooltip text="Matrix only sets up the call. The audio and video go over WebRTC, just like in Element Call." >}}see it live{{< /tooltip >}}.
 I even do HTTP over Matrix.
 Its creators meant it to carry [any kind of data](https://spec.matrix.org/latest/), not just chat, and they designed it so well that all of this works.
 
@@ -107,7 +107,7 @@ I can be chatting with an agent about something, [start a call from that thread]
 The agent starts with the recent messages, and the [transcript](https://docs.mindroom.chat/voice-calls/#call-transcripts) normally lands back in the thread afterwards.
 
 In a private call, I can [turn on my camera or share my screen](https://docs.mindroom.chat/voice-calls/#sharing-a-screen-or-camera-with-the-agent) and ask about what it sees.
-Matrix only [sets up the call](https://github.com/matrix-org/matrix-spec-proposals/pull/4143), while audio and video go over {{< tooltip text="A standard for sending live audio and video, used by most browser video calls." >}}WebRTC{{< /tooltip >}} through {{< tooltip text="An open-source media server that relays the audio and video between the people in a call." >}}LiveKit{{< /tooltip >}}.
+Matrix only [sets up the call](https://github.com/matrix-org/matrix-spec-proposals/pull/4143), while audio and video go over {{< tooltip text="A standard for sending live audio and video, used by most browser video calls." >}}WebRTC{{< /tooltip >}} through {{< tooltip text="An open-source media server that relays the audio and video between the people in a call." >}}LiveKit{{< /tooltip >}}, just like in [Element Call](https://github.com/element-hq/element-call).
 Live viewing uses OpenAI's [GPT-Live](https://openai.com/index/introducing-gpt-live/) model, so the video goes to OpenAI after I approve it.
 Screen sharing works in our Mac, iPhone, and iPad apps, and the camera also works in the browser.
 
