@@ -209,11 +209,16 @@ In the beginning, when you're laying the groundwork and figuring out what the th
 Once there's a solid base and this many moving parts, a team is much better, and I think MindRoom has reached that point.
 
 The catch is the same one from "the ticket is the build": if I have to tell someone else exactly what to build, I might as well build it myself with AI.
+I already have a team for that.
+Its current members are Astra, Opus, and Neon.
 A team really beats one person when people bring their own ideas and set their own direction.
+That's when the whole gets bigger than the sum of its parts.
 
 A big reason I started building MindRoom in the first place was to collaborate with AI effectively, together with other people.
 Any user, any AI, any team, any company, working in the same rooms.
 So even though I built most of it alone, I do believe there's a lot of value in teamwork.
+Getting people and their agents to work as one team is the problem we're working on at [All Purpose](https://allpurpose.com/), and it's the biggest reason I joined.
+John Dickerson, our CTO, [calls 2027 the year AI becomes a team sport](https://jpdickerson.com/blog/predictions-for-2027/).
 
 And of course MindRoom isn't completely a solo effort.
 Hundreds of people have used it, their feedback shaped a lot of it, and more than a dozen others have contributed code.
