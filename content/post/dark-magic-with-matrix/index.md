@@ -26,8 +26,7 @@ categories:
 Matrix is a chat protocol.
 I've been doing things with it that feel like they should be illegal.
 I can fully [remotely control a desktop](https://docs.mindroom.chat/tools/desktop/) over Matrix.
-I can [call my AI agents](https://docs.mindroom.chat/voice-calls/), turn on my camera or share my screen, and they see it live.
-(Yes, I know, Matrix only sets up the call, and the video itself [takes another route](#calling-an-agent).)
+I can [call my AI agents](https://docs.mindroom.chat/voice-calls/), turn on my camera or share my screen, and they {{< tooltip text="Matrix only sets up the call. The audio and video go over WebRTC, just like in Element Call." >}}see it live{{< /tooltip >}}.
 I even do HTTP over Matrix.
 Its creators meant it to carry [any kind of data](https://spec.matrix.org/latest/), not just chat, and they designed it so well that all of this works.
 
