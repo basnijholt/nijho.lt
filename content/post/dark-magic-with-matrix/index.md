@@ -2,8 +2,8 @@
 title: "Dark magic with Matrix 🪄"
 subtitle: "How I get a chat protocol to do much more than chat"
 summary: "Matrix gives MindRoom encryption and federation for free, but it wasn't made for AI agents. Here's how it controls computers, carries HTTP requests, and streams live text anyway."
-date: 2026-12-27
-draft: true
+date: 2026-12-28
+draft: false
 featured: false
 image:
   caption: "Dark magic with Matrix: one chat message puts an agent to work on two laptops"
