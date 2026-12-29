@@ -25,7 +25,7 @@ categories:
 There's a thought I can't shake: *I don't know if I'm kidding anyone.*
 
 I built [MindRoom]({{< ref "/post/mindroom" >}}) mostly by myself.
-Evenings, weekends, on planes, in the two hours after the twins go to bed, literally every free minute for 18 months.
+Evenings, weekends, on planes, in the two hours after the twins go to bed, literally every free minute for 18 months (and full-time at work too for about a year).
 And when I compare it to competing products, built by companies with hundreds of engineers, I like using mine more.
 Other people do too, which is harder to explain away (I wrote about that in [MindRoom at IonQ](https://www.nijho.lt/post/mindroom-at-ionq/)).
 
