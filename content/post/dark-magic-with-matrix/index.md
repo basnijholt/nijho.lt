@@ -28,7 +28,11 @@ I can fully remotely control a desktop over Matrix.
 I can call my AI agents, turn on my camera or share my screen, and they see it live.
 We even do HTTP over Matrix.
 
-> 🎬 Recording: I ask one agent from my phone to do something on two laptops at once.
+Here I ask one agent from my phone to book a trip, and it works on two of my computers at once.
+
+{{< video autoplay="true" loop="true" controls="yes" src="computer-use.mp4" >}}
+
+*The recordings in this post are staged. MindRoom Chat and Element are the real apps, but the messages are scripted, everything around them is made up, and long waits are sped up.*
 
 [MindRoom]({{< ref "/post/mindroom" >}}) is my open-source system for AI agents that live in Matrix ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom)).
 
@@ -104,7 +108,9 @@ Matrix only sets up the call, while audio and video go over {{< tooltip text="A 
 Live viewing uses OpenAI's GPT-Live model, so the video goes to OpenAI after I approve it.
 Screen sharing works in our Mac, iPhone, and iPad apps, and the camera also works in the browser.
 
-> 🎬 Recording: I continue a text conversation on a call and point my camera at something.
+Here I ask about my chess game in a thread, then call the agent and point my camera at the board.
+
+{{< video autoplay="true" loop="true" controls="yes" src="call-with-camera.mp4" >}}
 
 ## Why we do HTTP over Matrix
 
@@ -126,7 +132,9 @@ Anything that needs a {{< tooltip text="A connection that stays open, so both si
 That includes the live views of an agent's terminal and browser in the chat (yes, you can watch it work and even take over 🤯).
 The terminal view is a private plugin for now.
 
-> 🎬 Recording: I leave the home network and dictation keeps working.
+On this walk I leave my Wi-Fi in the middle of dictating, and the words keep coming.
+
+{{< video autoplay="true" loop="true" controls="yes" src="dictation-on-a-walk.mp4" >}}
 
 The same kind of message also works as a private {{< tooltip text="Remote procedure call." >}}RPC{{< /tooltip >}}.
 That lets the app ask an agent a question and get an answer back, without posting anything in the room.
@@ -149,7 +157,9 @@ In [MindRoom Chat](https://github.com/mindroom-ai/mindroom-chat), replies then s
 The message itself only gets edited every five seconds and once at the end.
 Element and other apps see those edits and end up with the same final message.
 
-> 🎬 Recording: the same reply side by side in MindRoom Chat and Element.
+This is the same reply in MindRoom Chat and in Element.
+
+{{< video autoplay="true" loop="true" controls="yes" src="chat-and-element.mp4" >}}
 
 {{< tooltip text="Helper agents that an agent starts to handle part of a job." >}}Sub-agents{{< /tooltip >}} and long commands can run in the background.
 MindRoom Chat lists them in a drop-open bar just above the message box, where I can stop them.
@@ -162,13 +172,17 @@ It might be a chart, a form, or a picker, and it runs in a {{< tooltip text="A s
 When I submit it, I see exactly what will be sent first.
 Other apps show a short note that asks you to open it in MindRoom Chat.
 
-> 🎬 Recording: I ask for a picker, click around, and the agent acts on my choice.
+Here I ask for a picker and choose the colors of the living room lights.
+
+{{< video autoplay="true" loop="true" controls="yes" src="light-picker.mp4" >}}
 
 Before a sensitive tool runs, the agent posts an approval card.
 In MindRoom Chat, it's a proper card where I approve or deny.
 In other Matrix apps, it's a plain message that I approve with ✅ or deny by replying.
 
-> 🎬 Recording: a shell command waits until I approve the card.
+Here a command that deletes old backups waits until I approve it.
+
+{{< video autoplay="true" loop="true" controls="yes" src="approval-card.mp4" >}}
 
 ## What lives in Matrix
 
@@ -178,7 +192,9 @@ So schedules go into room state, and so do thread tags like resolved.
 {{< tooltip text="Each thread an agent answers gets a short AI-written title, so it's easier to find the ones you care about. Threads can have tags too." >}}Thread titles{{< /tooltip >}} are ordinary messages in the thread.
 Because schedules live in the room, they survive restarts, and MindRoom only acts on ones it wrote.
 
-> 🎬 Recording: schedule a task, restart MindRoom, and watch it still fire.
+In this one the power goes out overnight, and the agent still wakes me at 4.
+
+{{< video autoplay="true" loop="true" controls="yes" src="power-cut.mp4" >}}
 
 If my MindRoom install gets deleted, the conversation is still on the homeserver, and my own devices can still read it.
 It isn't a full backup.
@@ -202,7 +218,9 @@ I get to build one app with nice custom features, and bridges cover the rest.
 Adding a bridge usually means running your own homeserver.
 The bridge also sees those messages in plain text, so run one you trust.
 
-> 🎬 Recording: I message one of my agents from Telegram.
+Here I ask an agent for an invitation from a group in Telegram.
+
+{{< video autoplay="true" loop="true" controls="yes" src="telegram.mp4" >}}
 
 ## Fighting the protocol
 
