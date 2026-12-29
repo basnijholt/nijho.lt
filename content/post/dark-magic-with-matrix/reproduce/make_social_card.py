@@ -12,6 +12,7 @@ The SVG filename intentionally omits "featured" so Hugo's
 from __future__ import annotations
 
 import argparse
+import base64
 import glob
 import math
 import shutil
@@ -21,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SVG_PATH = HERE / "social-card.svg"
 PNG_PATH = HERE.parent / "featured.png"
+MINDROOM_PATH = HERE / "mindroom.png"  # rendered from assets/logo/logo-mark.svg in mindroom-ai/mindroom
 
 SANS = "'Inter', 'DejaVu Sans', system-ui, sans-serif"
 MONO = "'JetBrains Mono', 'JetBrainsMono Nerd Font', 'DejaVu Sans Mono', monospace"
@@ -36,6 +38,28 @@ PANEL = "#151d29"
 CARD_X, CARD_W = 640, 496
 LAPTOP_W = 224
 LAPTOPS = ((CARD_X, 0.72), (CARD_X + CARD_W - LAPTOP_W, 0.46))
+
+
+# The Matrix logo on a 24x24 grid, from Simple Icons (CC0).
+MATRIX = (
+    "M.632.55v22.9H2.28V24H0V0h2.28v.55zm7.043 7.26v1.157h.033a3.3 3.3 0 0 1 1.117-1.024c.433-.245.936-.3"
+    "65 1.5-.365q.81.002 1.481.314c.448.208.785.582 1.02 1.108q.382-.562 1.034-.992.651-.43 1.546-.43.679"
+    " 0 1.26.167c.388.11.716.286.993.53.276.245.489.559.646.951q.229.587.23 1.417v5.728h-2.349V11.52q0-.4"
+    "3-.032-.812a1.8 1.8 0 0 0-.18-.66 1.1 1.1 0 0 0-.438-.448q-.292-.165-.785-.166-.498 0-.803.189a1.4 1"
+    ".4 0 0 0-.48.499 2 2 0 0 0-.231.696 5.6 5.6 0 0 0-.06.785v4.768h-2.35v-4.8q.002-.38-.018-.752a2.1 2."
+    "1 0 0 0-.143-.688 1.05 1.05 0 0 0-.415-.503c-.194-.125-.476-.19-.854-.19q-.168 0-.439.074c-.18.051-."
+    "36.143-.53.282a1.64 1.64 0 0 0-.439.595q-.18.39-.18 1.02v4.966H5.46V7.81zm15.693 15.64V.55H21.72V0H2"
+    "4v24h-2.28v-.55z"
+)
+
+
+def matrix_icon(x: float, y: float, size: float) -> str:
+    return f'  <path d="{MATRIX}" transform="translate({x} {y}) scale({size / 24:.4f})" fill="{TEXT}"/>'
+
+
+def mindroom_icon(x: float, y: float, size: float) -> str:
+    data = base64.b64encode(MINDROOM_PATH.read_bytes()).decode()
+    return f'  <image x="{x}" y="{y}" width="{size}" height="{size}" href="data:image/png;base64,{data}"/>'
 
 
 def sparkle(cx: float, cy: float, r: float, color: str = GOLD) -> str:
@@ -121,6 +145,12 @@ def build_svg() -> str:
     <text x="64" y="424">How I get a chat protocol to do</text>
     <text x="64" y="454">things it wasn't made for</text>
   </g>
+
+{mindroom_icon(58, 500, 76)}
+  <text x="146" y="548" font-family="{SANS}" font-size="28" font-weight="700" fill="{TEXT}">MindRoom</text>
+  <line x1="318" y1="512" x2="318" y2="564" stroke="#334155" stroke-width="2"/>
+{matrix_icon(342, 510, 56)}
+  <text x="414" y="548" font-family="{SANS}" font-size="28" font-weight="700" fill="{TEXT}">Matrix</text>
 
   <rect x="{CARD_X}" y="{card_y}" width="{CARD_W}" height="{card_h}" rx="18" fill="{PANEL}" stroke="{VIOLET}" stroke-opacity="0.55" stroke-width="2"/>
   <circle cx="{CARD_X + 50}" cy="{card_y + card_h / 2}" r="24" fill="{VIOLET}"/>
