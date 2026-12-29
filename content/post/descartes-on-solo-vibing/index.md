@@ -182,16 +182,6 @@ Those make things explicit that used to live only in my head, and an agent can't
 So yes, in the end taste matters.
 But my taste also evolved to be better at working with AI.
 
-## The numbers
-
-I have a small tool called [`trueloc`](https://github.com/basnijholt/trueloc) that counts every line I touch, and I shared its chart in [my post about orchestrating orchestrators]({{< ref "/post/orchestrating-orchestrators#about-those-lines-of-code" >}}).
-From November 2024 through October 2025, I touched about 1.4 million lines of code across 848 merged PRs.
-In the twelve months after that, it was about 10 million lines across 5,148 PRs, and nearly 4 million more in the first twenty days of November alone.
-
-Lines of code aren't a measure of quality.
-Most of that is churn, refactors, tests, and agents rewriting their own work.
-Still, that's roughly a 7x jump in a single year, and it gives a sense of the volume of work in flight.
-
 ## What agents actually changed
 
 It would be easy to write the triumphant version of this story, and it wouldn't be true.
@@ -200,7 +190,7 @@ I didn't out-engineer a hundred people.
 I have leverage that most of them aren't allowed to use yet.
 I run agents in [YOLO mode]({{< ref "/post/agentic-coding" >}}) all day, on a good day forty of them [in parallel]({{< ref "/post/parallel-agentic-coding" >}}).
 There's a night shift too: I almost never go to bed without at least twenty agents running.
-The numbers above are what that looks like.
+That's how the chart at the top gets so steep.
 
 But that leverage is available to everyone, and it gets cheaper every month.
 What it rewards is knowing what the next step should be.
