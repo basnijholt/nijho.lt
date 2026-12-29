@@ -34,7 +34,8 @@ Here I ask one agent from my phone to book a trip, and it works on two of my com
 
 {{< video autoplay="true" loop="true" controls="yes" src="computer-use.mp4" >}}
 
-*The recordings in this post are staged. MindRoom Chat and Element are the real apps, but the messages are scripted, everything around them is made up, and long waits are sped up.*
+*Every feature in this post is real, and these are recordings of the real MindRoom Chat and Element apps.
+For the demos, I scripted the conversations, mocked up everything around the apps, and sped up the long waits.*
 
 [MindRoom]({{< ref "/post/mindroom" >}}) is my open-source system for AI agents that live in Matrix ([GitHub <i class="fab fa-github"></i>](https://github.com/mindroom-ai/mindroom), [docs](https://docs.mindroom.chat/)).
 
