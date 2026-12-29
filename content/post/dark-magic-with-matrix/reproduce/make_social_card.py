@@ -143,7 +143,7 @@ def build_svg() -> str:
 {wand(516, 236)}
   <g font-family="{SANS}" font-size="22" fill="{MUTED}">
     <text x="64" y="424">How I get a chat protocol to do</text>
-    <text x="64" y="454">things it wasn't made for</text>
+    <text x="64" y="454">much more than chat</text>
   </g>
 
 {mindroom_icon(58, 500, 76)}

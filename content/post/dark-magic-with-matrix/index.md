@@ -1,6 +1,6 @@
 ---
 title: "Dark magic with Matrix 🪄"
-subtitle: "How I get a chat protocol to do things it wasn't made for"
+subtitle: "How I get a chat protocol to do much more than chat"
 summary: "Matrix gives MindRoom encryption and federation for free, but it wasn't made for AI agents. Here's how it controls computers, carries HTTP requests, and streams live text anyway."
 date: 2026-12-27
 draft: true
@@ -28,6 +28,7 @@ I've been doing things with it that feel like they should be illegal.
 I can fully [remotely control a desktop](https://docs.mindroom.chat/tools/desktop/) over Matrix.
 I can [call my AI agents](https://docs.mindroom.chat/voice-calls/), turn on my camera or share my screen, and they see it live.
 I even do HTTP over Matrix.
+Its creators meant it to carry [any kind of data](https://spec.matrix.org/latest/), not just chat, and they designed it so well that all of this works.
 
 Here I ask one agent from my phone to book a trip, and it works on two of my computers at once.
 
