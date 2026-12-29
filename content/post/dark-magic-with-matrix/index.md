@@ -23,10 +23,11 @@ categories:
   - level:intermediate
 ---
 
-We've been doing a crazy amount of stuff with MindRoom and Matrix, and some of it feels like dark magic to me.
+Matrix is a chat protocol.
+I've been doing things with it that feel like they should be illegal.
 I can fully [remotely control a desktop](https://docs.mindroom.chat/tools/desktop/) over Matrix.
 I can [call my AI agents](https://docs.mindroom.chat/voice-calls/), turn on my camera or share my screen, and they see it live.
-We even do HTTP over Matrix.
+I even do HTTP over Matrix.
 
 Here I ask one agent from my phone to book a trip, and it works on two of my computers at once.
 
