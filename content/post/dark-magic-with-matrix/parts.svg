@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 408" width="480" height="408" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The Matrix homeserver sits in the middle. MindRoom Chat or any other Matrix app, the MindRoom backend, and MindRoom Desktop all connect to it. MindRoom Chat can also talk to the backend directly over HTTP.">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="478" height="406" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <!-- Direct HTTP, only from MindRoom Chat -->
+  <text x="240" y="34" text-anchor="middle" font-size="15" fill="#475569">HTTP, MindRoom Chat only</text>
+  <path d="M120,74 V58 Q120,46 132,46 H348 Q360,46 360,58 V67" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+
+  <!-- MindRoom Chat -->
+  <rect x="20" y="76" width="200" height="68" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="120" y="105" text-anchor="middle" font-size="17" font-weight="600" fill="#1e3a8a">MindRoom Chat</text>
+  <text x="120" y="128" text-anchor="middle" font-size="15" fill="#1e293b">or any Matrix app</text>
+
+  <!-- MindRoom backend -->
+  <rect x="260" y="76" width="200" height="68" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="360" y="105" text-anchor="middle" font-size="17" font-weight="600" fill="#14532d">MindRoom backend</text>
+  <text x="360" y="128" text-anchor="middle" font-size="15" fill="#1e293b">runs the agents</text>
+
+  <!-- Everything connects to the homeserver -->
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <line x1="120" y1="146" x2="120" y2="189"/>
+    <line x1="360" y1="146" x2="360" y2="189"/>
+    <line x1="240" y1="308" x2="240" y2="271"/>
+  </g>
+
+  <!-- Homeserver -->
+  <rect x="20" y="196" width="440" height="68" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="240" y="225" text-anchor="middle" font-size="18" font-weight="700" fill="#78350f">Matrix homeserver</text>
+  <text x="240" y="248" text-anchor="middle" font-size="15" fill="#1e293b">passes messages around</text>
+
+  <!-- MindRoom Desktop, one per computer -->
+  <g fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5">
+    <rect x="152" y="322" width="200" height="68" rx="12"/>
+    <rect x="146" y="316" width="200" height="68" rx="12"/>
+    <rect x="140" y="310" width="200" height="68" rx="12"/>
+  </g>
+  <text x="240" y="339" text-anchor="middle" font-size="17" font-weight="600" fill="#334155">MindRoom Desktop</text>
+  <text x="240" y="362" text-anchor="middle" font-size="15" fill="#1e293b">on your computers</text>
+</svg>
