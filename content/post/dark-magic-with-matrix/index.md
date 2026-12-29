@@ -56,10 +56,10 @@ Chats can be {{< tooltip text="Only the people in the conversation can read the 
 
 It also has a few different ways to move data around, and the tricks below use all of them.
 
-- Timeline events are the messages you see, and they stay in the room's history.
+- [Timeline events](https://spec.matrix.org/latest/client-server-api/#types-of-room-events) are the messages you see, and they stay in the room's history.
 - State events hold the room's current settings, such as its name.
 - Ephemeral events are short-lived updates that don't get saved in the history.
-- To-device messages go straight from one device to another, outside any room.
+- [To-device messages](https://spec.matrix.org/latest/client-server-api/#send-to-device-messaging) go straight from one device to another, outside any room.
 
 ## The parts of MindRoom
 
@@ -107,8 +107,8 @@ I can be chatting with an agent about something, [start a call from that thread]
 The agent starts with the recent messages, and the [transcript](https://docs.mindroom.chat/voice-calls/#call-transcripts) normally lands back in the thread afterwards.
 
 In a private call, I can [turn on my camera or share my screen](https://docs.mindroom.chat/voice-calls/#sharing-a-screen-or-camera-with-the-agent) and ask about what it sees.
-Matrix only sets up the call, while audio and video go over {{< tooltip text="A standard for sending live audio and video, used by most browser video calls." >}}WebRTC{{< /tooltip >}} through {{< tooltip text="An open-source media server that relays the audio and video between the people in a call." >}}LiveKit{{< /tooltip >}}.
-Live viewing uses OpenAI's GPT-Live model, so the video goes to OpenAI after I approve it.
+Matrix only [sets up the call](https://github.com/matrix-org/matrix-spec-proposals/pull/4143), while audio and video go over {{< tooltip text="A standard for sending live audio and video, used by most browser video calls." >}}WebRTC{{< /tooltip >}} through {{< tooltip text="An open-source media server that relays the audio and video between the people in a call." >}}LiveKit{{< /tooltip >}}.
+Live viewing uses OpenAI's [GPT-Live](https://openai.com/index/introducing-gpt-live/) model, so the video goes to OpenAI after I approve it.
 Screen sharing works in our Mac, iPhone, and iPad apps, and the camera also works in the browser.
 
 Here I ask about my chess game in a thread, then call the agent and point my camera at the board.
@@ -128,7 +128,7 @@ That breaks down when I leave the house without a {{< tooltip text="Virtual priv
 My homeserver is still reachable though.
 I run [mindroom.chat](https://mindroom.chat) as a public, federated homeserver that anyone can sign up for.
 So the app falls back to HTTP over Matrix.
-It wraps each request in an encrypted to-device message, and the response comes back the same way.
+It [wraps each request](https://github.com/mindroom-ai/mindroom/blob/cac1fb7e41fb074cbe88ee9e3e9d0db83adf443b/src/mindroom/matrix/http_protocol.py) in an encrypted to-device message, and the response comes back the same way.
 Large requests and responses go as encrypted files, up to 8 MiB.
 It's a bit slower that way, but dictation and much else keep working.
 Anything that needs a {{< tooltip text="A connection that stays open, so both sides can send data at any moment." >}}WebSocket{{< /tooltip >}} still needs a direct connection.
@@ -147,16 +147,16 @@ Typing a slash in MindRoom Chat lists [commands](https://docs.mindroom.chat/chat
 
 ## Streaming text without saving every step
 
-Matrix uses ephemeral events for things like who's online, who's typing, and what you've read.
+Matrix uses ephemeral events for things like [who's online](https://spec.matrix.org/latest/client-server-api/#presence), [who's typing](https://spec.matrix.org/latest/client-server-api/#typing-notifications), and [what you've read](https://spec.matrix.org/latest/client-server-api/#receipts).
 Nobody needs those saved in a database forever.
 A half-written reply is the same kind of thing.
 
 Matrix has no built-in streaming.
-I first [faked it]({{< ref "/post/mindroom" >}}) by editing the same message over and over, and every edit is saved forever.
+I first [faked it]({{< ref "/post/mindroom" >}}) by [editing the same message](https://spec.matrix.org/latest/client-server-api/#event-replacements) over and over, and every edit is saved forever.
 Compatibility with the rest of the Matrix ecosystem matters a lot to me.
 So that still works on any homeserver, including {{< tooltip text="The most widely used Matrix server, which many people run themselves." >}}Synapse{{< /tooltip >}}.
-Our fork of [Tuwunel](https://github.com/mindroom-ai/mindroom-tuwunel), a Matrix server written in Rust, unlocks the fast version.
-In [MindRoom Chat](https://github.com/mindroom-ai/mindroom-chat), replies then [stream](https://docs.mindroom.chat/streaming/) about ten times a second as ephemeral events.
+[Our fork](https://github.com/mindroom-ai/mindroom-tuwunel) of [Tuwunel](https://github.com/matrix-construct/tuwunel), a Matrix server written in Rust, unlocks the fast version.
+In [MindRoom Chat](https://github.com/mindroom-ai/mindroom-chat), replies then [stream](https://docs.mindroom.chat/streaming/#live-updates) about ten times a second as ephemeral events.
 The message itself only gets edited every five seconds and once at the end.
 Element and other apps see those edits and end up with the same final message.
 
@@ -215,7 +215,7 @@ Popular personal agents like [OpenClaw](https://openclaw.ai/) and [Hermes Agent]
 They need their own integration for each one.
 MindRoom only has to speak Matrix.
 {{< tooltip text="Programs that connect a homeserver to another chat network and pass messages both ways." >}}Matrix bridges{{< /tooltip >}} already connect WhatsApp, [Telegram](https://docs.mindroom.chat/deployment/bridges/telegram/), Signal, Slack, Discord, SMS, and even iMessage if you have a Mac.
-They're a well-used ecosystem that I don't have to maintain.
+They're a [well-used ecosystem](https://matrix.org/ecosystem/bridges/) that I don't have to maintain.
 So my agents can join chats on those apps too.
 I get to build one app with nice custom features, and bridges cover the rest.
 [Adding a bridge](https://docs.mindroom.chat/deployment/bridges/) usually means running your own homeserver.
@@ -228,13 +228,13 @@ Here I ask an agent for an invitation from a group in Telegram.
 ## Fighting the protocol
 
 Sometimes Matrix fights back.
-An event can be at most 64 KiB, and AI answers don't always fit.
+An event can be [at most 64 KiB](https://spec.matrix.org/latest/client-server-api/#size-limits), and AI answers don't always fit.
 An edit carries the text twice, so a streamed reply gets less than half of that.
 When a reply gets too big, MindRoom [attaches the full content as a file](https://docs.mindroom.chat/streaming/#large-messages) and posts a preview.
 MindRoom Chat shows the whole thing inline, so it reads like any other message.
 
 This fight is well worth it.
-I get federation, bridges, and several well-supported servers and apps.
+I get federation, bridges, and several well-supported [servers](https://matrix.org/ecosystem/servers/) and [apps](https://matrix.org/ecosystem/clients/).
 What matters most for trust is the layer I didn't have to invent, because I inherit its security and years of protocol design for free.
 I write a lot of code with AI, but in an [encrypted room](https://docs.mindroom.chat/matrix/#end-to-end-encryption), my prompts and the agent's answers travel within a well-audited and well-respected security boundary.[^audit]
 I'd rather bend Matrix a bit than build all of that myself.
