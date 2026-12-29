@@ -186,7 +186,7 @@ But my taste also evolved to be better at working with AI.
 ## What agents actually changed
 
 I didn't out-engineer a hundred people.
-I have a lot of leverage, but everybody can have the same, and it gets cheaper every month.
+I have a lot of leverage (a large LLM budget), but everybody can have the same, and it gets cheaper every month.
 Part of mine comes from MindRoom itself, which lets me work on {{< tooltip text="40 on a good day" >}}dozens of things{{< /tooltip >}} [at the same time]({{< ref "/post/parallel-agentic-coding" >}}).
 I run agents in [YOLO mode]({{< ref "/post/agentic-coding" >}}) all day.
 There's a night shift too: I almost never go to bed without at least twenty agents running.
