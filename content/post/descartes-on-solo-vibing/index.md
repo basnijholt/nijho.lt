@@ -25,6 +25,13 @@ categories:
   - level:intermediate
 ---
 
+{{% tldr %}}
+I have a high-level vision for MindRoom: decentralized AI and human collaboration.
+I never had a roadmap.
+I just keep improving it, and every time I finish something, I naturally feel what the next step is.
+I think that's exactly why it's good.
+{{% /tldr %}}
+
 There's a thought I can't shake: *I don't know if I'm kidding anyone.*
 
 I built [MindRoom]({{< ref "/post/mindroom" >}}) mostly by myself.
@@ -35,13 +42,6 @@ Other people do too, which is harder to explain away (I wrote about that in [Min
 
 So either I'm fooling myself, or I'm missing something.
 This post is my attempt to figure out which.
-
-{{% callout note %}}
-**TL;DR:** I have a high-level vision for MindRoom: decentralized AI and human collaboration.
-I never had a roadmap.
-I just keep improving it, and every time I finish something, I naturally feel what the next step is.
-I think that's exactly why it's good.
-{{% /callout %}}
 
 {{< toc >}}
 
