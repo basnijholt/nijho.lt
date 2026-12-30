@@ -219,11 +219,6 @@ I already have an AI team for that: Astra, Opus, and Neon.
 A team of people really beats one person when they share a vision, bring their own ideas, and can build them without waiting for approval.
 That's when the whole gets bigger than the sum of its parts.
 
-[Klaus Steiner](https://github.com/klausgoaugment) already showed me what that looks like.
-When a model hit its usage limit, every agent on it stopped working until the limit reset.
-He opened [a pull request](https://github.com/mindroom-ai/mindroom/pull/4323) that lets a model [fall back](https://docs.mindroom.chat/configuration/models/#fallback-models) to another one, even from a different provider.
-I merged it that same day, and now I use it all the time.
-
 A big reason I started building MindRoom in the first place was to collaborate with AI effectively, together with other people.
 Any user, any AI, any team, any company, working in the same rooms.
 So even though I built most of it alone, I do believe there's a lot of value in teamwork.
@@ -232,6 +227,7 @@ John Dickerson, our CTO, [calls 2027 the year AI becomes a team sport](https://j
 
 And of course MindRoom isn't completely a solo effort.
 Hundreds of people have used it, their feedback shaped a lot of it, and more than a dozen others have contributed code.
+My friend [Klaus Steiner](https://github.com/klausgoaugment), for example, made it possible to [fall back to another model](https://docs.mindroom.chat/configuration/models/#fallback-models) when one hits its usage limit, and I use that all the time now.
 If you want to [join in](https://github.com/mindroom-ai/mindroom), you're very welcome, especially with ideas I wouldn't have come up with myself.
 
 I still wonder how MindRoom got this far.
