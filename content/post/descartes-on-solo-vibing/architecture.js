@@ -13,11 +13,15 @@ style.textContent = `
   .arch-date { font-weight: 600; min-width: 7.5em; color: var(--text); border: 0 solid var(--accent); }
   .arch-counts { font-size: var(--fs-sm); color: var(--muted); }
   .arch canvas { display: block; width: 100%; aspect-ratio: 3 / 2; margin: .5rem 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
-  .arch-foot { display: flex; gap: 1rem; justify-content: space-between; align-items: start; }
-  .arch-foot figcaption { margin: 0; font-size: .85em; color: var(--muted); }
+  .arch-controls { display: flex; gap: .8rem; align-items: start; }
+  .arch-slider { flex: 1; min-width: 0; }
+  .arch-slider input { display: block; width: 100%; height: 1.4rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .arch-months { display: flex; padding: 0 8px; font-size: var(--fs-xs); line-height: 1.2; color: var(--muted); }
+  .arch-months span { flex-basis: 0; min-width: 0; text-align: center; }
+  .arch figcaption { margin: .6rem 0 0; font-size: .85em; color: var(--muted); }
   .arch button { flex: none; min-width: 5.2rem; padding: .25rem .7rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
   .arch button:hover { border-color: var(--accent); }
-  @media (max-width: 480px) { .arch canvas { aspect-ratio: 1; } }`;
+  @media (max-width: 480px) { .arch canvas { aspect-ratio: 1; } .arch-months { font-size: .6rem; } }`;
 document.head.append(style);
 
 // Everything that happens, in order: a file appears, moves to a folder, is changed, or is deleted.
@@ -32,6 +36,7 @@ FILES.forEach(([gone, weeks, ...homes], id) => {
 });
 events.sort((a, b) => a.day - b.day);
 
+const dateOf = (day) => new Date(Date.parse(START) + Math.floor(day) * 864e5);
 const name = (folder) => (folder === LOOSE ? "not in a folder" : FOLDERS[folder]);
 
 function createMap() {
@@ -67,7 +72,8 @@ function createMap() {
     for (; map.next < events.length && events[map.next].day <= map.day; map.next++) {
       const event = events[map.next];
       const dot = dots[event.id];
-      if (event.changed) dot.heat = Math.max(dot.heat, 0.5);
+      const recent = event.day > map.day - 3; // after a jump, only light up the last few days
+      if (event.changed) dot.heat = Math.max(dot.heat, recent ? 0.5 : 0);
       else if (event.deleted) {
         leave(dot);
         dot.alive = false;
@@ -79,9 +85,25 @@ function createMap() {
           map.moved++;
         }
         enter(dot, folders[event.folder]);
-        if (event.day > 0) dot.heat = 1;
+        if (event.day > 0 && recent) dot.heat = 1;
       }
     }
+  };
+
+  // Going back replays everything up to that day, but what's on screen moves there from where it is now.
+  map.goTo = (day) => {
+    if (day >= map.day) return map.advance(day);
+    const places = folders.map(({ x, y, r, files }) => ({ x, y, r: files.length ? r : 0 }));
+    const before = dots.map(({ x, y, alive }) => ({ x, y, alive }));
+    for (const folder of folders) folder.files = [];
+    for (const dot of dots) Object.assign(dot, { alive: false, heat: 0 });
+    map.next = map.moved = map.deleted = 0;
+    map.advance(day);
+    folders.forEach((folder, i) => Object.assign(folder, places[i]));
+    dots.forEach((dot, i) => {
+      const { x, y } = before[i].alive || !dot.alive ? before[i] : dot.folder;
+      Object.assign(dot, { x, y });
+    });
   };
 
   // Folders are pulled to the middle and push each other away. Dots are pulled to their place in the folder.
@@ -125,18 +147,33 @@ function createMap() {
 
 function setup(figure) {
   const make = (tag, className) => Object.assign(document.createElement(tag), { className });
-  const head = make("div", "arch-head"), foot = make("div", "arch-foot");
+  const head = make("div", "arch-head"), controls = make("div", "arch-controls");
   const date = make("span", "arch-date"), counts = make("span", "arch-counts");
   const canvas = document.createElement("canvas"), button = document.createElement("button");
+  const timeline = make("div", "arch-slider"), slider = document.createElement("input"), months = make("div", "arch-months");
   const context = canvas.getContext("2d");
   button.type = "button";
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", figure.dataset.label);
   head.append(date, counts);
-  foot.append(figure.querySelector("figcaption"), button);
-  figure.append(head, canvas, foot);
+  Object.assign(slider, { type: "range", min: 0, max: DAYS, step: 1, value: 0 });
+  slider.setAttribute("aria-label", "Date");
+  months.setAttribute("aria-hidden", "true");
+  for (let day = 0; day < DAYS; ) {
+    const from = dateOf(day), next = (Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1) - Date.parse(START)) / 864e5;
+    const month = document.createElement("span");
+    month.textContent = from.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+    month.style.flexGrow = Math.min(next, DAYS) - day; // as wide as the month is long
+    months.append(month);
+    day = next;
+  }
+  timeline.append(slider, months);
+  controls.append(button, timeline);
+  figure.prepend(head, canvas, controls);
 
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let map, playing = false, started = false, visible = false, rest = 0, last = 0, frame = 0, pointer = null;
+  let resume = false, awake = 0; // awake: until when to keep drawing, so that everything gets to its place
   const aspect = () => canvas.clientWidth / canvas.clientHeight || 1.5;
 
   const restart = (day = 0) => {
@@ -203,8 +240,9 @@ function setup(figure) {
       context.fillText(full, x, Y(folder.y));
     }
 
-    const today = new Date(Date.parse(START) + Math.floor(map.day) * 864e5);
-    date.textContent = today.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+    date.textContent = dateOf(map.day).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+    slider.value = map.day;
+    slider.setAttribute("aria-valuetext", date.textContent);
     const total = shown.reduce((sum, folder) => sum + folder.files.length, 0);
     counts.textContent = `${total.toLocaleString("en-US")} files, ${shown.length - 1} folders, ${map.moved} moved, ${map.deleted} deleted`;
     button.textContent = playing ? "Pause" : map.day >= DAYS ? "Replay" : "Play";
@@ -218,11 +256,10 @@ function setup(figure) {
       if (playing) map.advance(map.day + (DAYS / SECONDS) * TICK);
       map.settle(aspect());
     }
+    if (playing) awake = now + 4000;
     if (map.day >= DAYS) playing = false;
-    // Once it has stopped, keep going for a moment until everything is in place.
-    const busy = playing || map.dots.some((dot) => dot.heat > 0.02);
     draw();
-    if (busy && visible) request();
+    if (now < awake && visible) request();
   };
   const request = () => {
     if (frame) return;
@@ -237,6 +274,22 @@ function setup(figure) {
     draw();
     request();
   });
+  slider.addEventListener("input", () => {
+    resume ||= playing;
+    playing = false;
+    started = true;
+    map.goTo(slider.valueAsNumber);
+    if (still) for (let i = 0; i < 300; i++) map.settle(aspect());
+    awake = performance.now() + (still ? 0 : 4000);
+    draw();
+    request();
+  });
+  slider.addEventListener("change", () => {
+    playing = resume; // it was playing before the drag, so continue from the new date
+    resume = false;
+    draw();
+    request();
+  });
   canvas.addEventListener("pointermove", (event) => {
     pointer = [event.offsetX, event.offsetY];
     draw();
@@ -248,7 +301,6 @@ function setup(figure) {
   new ResizeObserver(draw).observe(canvas);
   new MutationObserver(draw).observe(document.documentElement, { attributes: true });
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   restart(still ? DAYS : 0);
   if (still) started = true;
   draw();
