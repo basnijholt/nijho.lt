@@ -132,7 +132,7 @@ The design always missed something, and you only find out what once you start bu
 So I build iteratively.
 I design the next piece, agents make the implementation appear, and using it shows me what the design missed.
 That's how I'm slowly working towards one unified architecture.
-The coherence comes from one person doing all of the designing.
+I don't come up with every idea myself, but I do decide what fits.
 
 <figure class="arch" data-label="Animation of the MindRoom backend from February 2 through December 29, 2026. It grows from 146 to 1,916 files. Loose files pile up until October, when more than a hundred of them move into folders. The number of files that import each other in a loop grows to 183 in late November, and then drops to 6 within two days.">
 <figcaption>Every dot is a file in the MindRoom backend: bigger means more lines of code, and it glows when I change it. The circles are folders, and the lines are imports. Red files import each other in a loop, which makes them hard to change separately. In October, I finally moved more than a hundred of the loose files into folders, and in November I got rid of almost all of the loops.</figcaption>
