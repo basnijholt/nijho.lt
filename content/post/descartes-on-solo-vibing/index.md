@@ -126,8 +126,9 @@ But I find it reassuring.
 
 I think his comparison still holds, with one difference.
 His engineer draws up the whole town before anything gets built.
-I do the drawing too (deciding what to build), but building (writing the code) is close to free now, so the drawing is where my time goes.
-I draw one street (a single feature), agents build it in front of me, and using it shows me what to draw next.
+I do the drawing too, but for me that means deciding what to build.
+Agents write the code, so the drawing is where my time goes.
+I draw one street, a single feature, they build it in front of me, and using it shows me what to draw next.
 The coherence comes from one person doing all of that drawing.
 
 <figure class="towns">
@@ -211,9 +212,8 @@ In the beginning, when you're laying the groundwork and figuring out what the th
 Once there's a solid base and this many moving parts, a team is much better, and I think MindRoom has reached that point.
 
 The catch is the same one from "the ticket is the build": if I have to tell someone else exactly what to build, I might as well build it myself with AI.
-I already have a team for that.
-Its current members are Astra, Opus, and Neon.
-A team really beats one person when people share a vision, bring their own ideas, and can build them without waiting for approval.
+I already have an AI team for that: Astra, Opus, and Neon.
+A team of people really beats one person when they share a vision, bring their own ideas, and can build them without waiting for approval.
 That's when the whole gets bigger than the sum of its parts.
 
 A big reason I started building MindRoom in the first place was to collaborate with AI effectively, together with other people.
@@ -229,6 +229,6 @@ If you want to [join in](https://github.com/mindroom-ai/mindroom), you're very w
 I still wonder how MindRoom got this far, but I've stopped taking that as a reason to doubt it.
 My best guess is pretty boring.
 I didn't have a roadmap.
-I just kept doing the next thing for over a year.
+I just kept doing the next thing for 18 months.
 
 <script src="towns.js" defer></script>
