@@ -225,7 +225,8 @@ And of course MindRoom isn't completely a solo effort.
 Hundreds of people have used it, their feedback shaped a lot of it, and more than a dozen others have contributed code.
 If you want to [join in](https://github.com/mindroom-ai/mindroom), you're very welcome, especially with ideas I wouldn't have come up with myself.
 
-I still wonder how MindRoom got this far, but I've stopped taking that as a reason to doubt it.
+I still wonder how MindRoom got this far.
 My best guess is pretty boring.
+It's a ton of hard work and an insane amount of AI leverage.
 I didn't have a roadmap.
 I just kept doing the next thing for 18 months.
