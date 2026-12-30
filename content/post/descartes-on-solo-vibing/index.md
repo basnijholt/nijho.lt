@@ -227,7 +227,7 @@ John Dickerson, our CTO, [calls 2027 the year AI becomes a team sport](https://j
 
 And of course MindRoom isn't completely a solo effort.
 Hundreds of people have used it, their feedback shaped a lot of it, and more than a dozen others have contributed code.
-My friend [Klaus Steiner](https://github.com/klausgoaugment), for example, made it possible to [fall back to another model](https://docs.mindroom.chat/configuration/models/#fallback-models) when one hits its usage limit, and I use that all the time now.
+My friend Klaus Steiner, for example, [made it possible](https://github.com/mindroom-ai/mindroom/pull/4323) to [fall back to another model](https://docs.mindroom.chat/configuration/models/#fallback-models) when one hits its usage limit, and I use that all the time now.
 If you want to [join in](https://github.com/mindroom-ai/mindroom), you're very welcome, especially with ideas I wouldn't have come up with myself.
 
 I still wonder how MindRoom got this far.
