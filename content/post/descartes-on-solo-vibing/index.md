@@ -126,8 +126,8 @@ But I find it reassuring.
 
 I think his comparison still holds, with one difference.
 His engineer draws up the whole town before anything gets built.
-I do the drawing too, but building is close to free now, so the drawing is where my time goes.
-I draw one street, it appears in front of me, and that shows me what to draw next.
+I do the drawing too (deciding what to build), but building (writing the code) is close to free now, so the drawing is where my time goes.
+I draw one street (a single feature), agents build it in front of me, and using it shows me what to draw next.
 The coherence comes from one person doing all of that drawing.
 
 <figure class="towns">
@@ -189,7 +189,7 @@ I didn't out-engineer a hundred people.
 I just have a lot of leverage.
 Part of it is money: I have a large LLM budget.
 Not everybody can afford that, but tokens get cheaper every month.
-The other part is MindRoom itself, which lets me work on {{< tooltip text="40 on a good day" >}}dozens of things{{< /tooltip >}} [at the same time]({{< ref "/post/parallel-agentic-coding" >}}).
+The other part is MindRoom itself, which lets me work on {{< tooltip text="40 on a good day" >}}dozens of things{{< /tooltip >}} [at the same time]({{< ref "/post/orchestrating-orchestrators" >}}).
 I run [mostly autonomous]({{< ref "/post/agentic-coding" >}}) agents all day.
 I try to keep them working at all times, the night shift included.
 I hardly ever go to bed without at least twenty agents running.
