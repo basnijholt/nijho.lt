@@ -186,14 +186,17 @@ But my taste also evolved to be better at working with AI.
 ## What agents actually changed
 
 I didn't out-engineer a hundred people.
-I have a lot of leverage (a large LLM budget) that not everybody can afford, but it gets cheaper every month.
-Part of mine comes from MindRoom itself, which lets me work on {{< tooltip text="40 on a good day" >}}dozens of things{{< /tooltip >}} [at the same time]({{< ref "/post/parallel-agentic-coding" >}}).
-I run agents in [YOLO mode]({{< ref "/post/agentic-coding" >}}) all day.
-There's a night shift too: I almost never go to bed without at least twenty agents running.
+I just have a lot of leverage.
+Part of it is money: I have a large LLM budget.
+Not everybody can afford that, but tokens get cheaper every month.
+The other part is MindRoom itself, which lets me work on {{< tooltip text="40 on a good day" >}}dozens of things{{< /tooltip >}} [at the same time]({{< ref "/post/parallel-agentic-coding" >}}).
+I run [mostly autonomous]({{< ref "/post/agentic-coding" >}}) agents all day.
+I try to keep them working at all times, the night shift included.
+I hardly ever go to bed without at least twenty agents running.
 That's how the chart at the top gets so steep.
 
-What all that leverage rewards is knowing what the next step should be.
 Agents build whatever you point them at, fast.
+So what matters is knowing what the next step should be.
 
 When you're the actual user, knowing the next step is the easy part.
 You just feel it.
