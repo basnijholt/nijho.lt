@@ -32,16 +32,15 @@ I just keep improving it, and every time I finish something, I naturally feel wh
 I think that's exactly why it's good.
 {{% /tldr %}}
 
-There's a thought I can't shake: *I don't know if I'm kidding anyone.*
-
-I built [MindRoom]({{< ref "/post/mindroom" >}}) mostly by myself.
+I built [MindRoom]({{< ref "/post/mindroom" >}}), a chat app where people and AI agents work together, mostly by myself.
 Evenings, weekends, on planes, in the two hours after the twins go to bed, literally every free minute for 18 months (and full-time at work too for about a year).
 Before AI, I think something this size would've needed a large team and probably years of work.
 And when I compare it to competing products, built by companies with hundreds of engineers, I like using mine more.
-Other people do too, which is harder to explain away (I wrote about that in [MindRoom at IonQ](https://www.nijho.lt/post/mindroom-at-ionq/)).
+Other people do too (I wrote about that in [MindRoom at IonQ](https://www.nijho.lt/post/mindroom-at-ionq/)).
 
-So either I'm fooling myself, or I'm missing something.
-This post is my attempt to figure out which.
+I honestly don't get how that's possible.
+It almost feels like I'm fooling people somehow.
+This post is my attempt to figure it out.
 
 {{< toc >}}
 
