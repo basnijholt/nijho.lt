@@ -134,6 +134,10 @@ I design the next piece, agents make the implementation appear, and using it sho
 That's how I'm slowly working towards one unified architecture.
 The coherence comes from one person doing all of the designing.
 
+<figure class="arch" data-label="Animation of the MindRoom backend from February 2 through December 29, 2026. It grows from 146 to 1,916 files. Loose files pile up until October, when more than a hundred of them move into folders.">
+<figcaption>Every dot is a file in the MindRoom backend, and every circle is a folder. A dot lights up when I change that file. In October, I finally moved more than a hundred of the loose files into folders.</figcaption>
+</figure>
+
 ## Keeping millions of lines in shape
 
 One person making every decision only works if the codebase doesn't fall apart.
@@ -230,3 +234,5 @@ My best guess is pretty boring.
 It's a ton of hard work and an insane amount of AI leverage.
 I didn't have a roadmap.
 I just kept doing the next thing for 18 months.
+
+<script type="module" src="architecture.js"></script>
