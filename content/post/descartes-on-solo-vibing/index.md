@@ -125,14 +125,14 @@ But I find it reassuring.
 
 I think his comparison still holds, with one difference.
 His engineer draws up the whole town before anything gets built.
-I do the drawing too, but for me that means deciding what to build.
-Agents write the code, so the drawing is where my time goes.
-I draw one street, a single feature, they build it in front of me, and using it shows me what to draw next.
-The coherence comes from one person doing all of that drawing.
+In my experience as a professional software engineer, that almost never works.
+I've never seen software get designed on paper first and then end up the way it was designed.
+The design always missed something, and you only find out what once you start building.
 
-<figure class="towns">
-<figcaption>Descartes compares the first two. MindRoom is the third.</figcaption>
-</figure>
+So I build iteratively.
+I design the next piece, agents make the implementation appear, and using it shows me what the design missed.
+That's how I'm slowly working towards one unified architecture.
+The coherence comes from one person doing all of the designing.
 
 ## Keeping millions of lines in shape
 
@@ -229,5 +229,3 @@ I still wonder how MindRoom got this far, but I've stopped taking that as a reas
 My best guess is pretty boring.
 I didn't have a roadmap.
 I just kept doing the next thing for 18 months.
-
-<script src="towns.js" defer></script>
