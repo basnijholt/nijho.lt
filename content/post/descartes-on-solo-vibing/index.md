@@ -197,7 +197,7 @@ The other part is MindRoom itself, which lets me work on {{< tooltip text="40 on
 I run [mostly autonomous]({{< ref "/post/agentic-coding" >}}) agents all day.
 I try to keep them working at all times, the night shift included.
 I hardly ever go to bed without at least twenty agents running.
-That's how the chart at the top gets so steep.
+That's how the chart above gets so steep.
 
 Agents build whatever you point them at, fast.
 So what matters is knowing what the next step should be.
@@ -210,7 +210,7 @@ You just feel it.
 I started writing this post three months ago, trying to understand how building MindRoom mostly by myself could work at all.
 Coming back to it now, both MindRoom and my thinking have changed.
 
-The amount a single person can do with AI is exponentially more than before, but it still has its limits.
+With AI, one person can do exponentially more than before, but there are still limits.
 In the beginning, when you're laying the groundwork and figuring out what the thing even is, one person can move much faster.
 Once there's a solid base and this many moving parts, a team is much better, and I think MindRoom has reached that point.
 
