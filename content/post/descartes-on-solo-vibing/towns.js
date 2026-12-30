@@ -58,27 +58,34 @@
     return { houses, plan: houses };
   }
 
-  // The same house every time, always next to one that's already there.
-  function noPlan() {
-    const r = random(12), taken = new Map([["0,0", [0, 0]]]), houses = [square(0, 0)];
-    while (houses.length < 74) {
-      const options = [];
-      for (const [col, row] of taken.values())
+  // One street gets drawn, its houses go up, and the next street branches off from what's there.
+  function streetByStreet() {
+    const line = (col, row, dc, dr, n) => Array.from({ length: n }, (_, i) => [col + dc * i, row + dr * i]);
+    const streets = [
+      line(-3, 0, 1, 0, 6), line(2, -1, 0, -1, 4), line(-3, 1, 0, 1, 4), line(-2, 3, 1, 0, 7), line(1, -3, -1, 0, 6), line(3, 0, 1, 0, 2),
+    ];
+    const taken = new Set(streets.flat().map(String)), houses = [], plan = [];
+    let slot = 0;
+    for (const street of streets) {
+      const lots = [];
+      for (const [col, row] of street)
         for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const c = col + dc, w = row + dr;
-          if (Math.abs(c) <= 5 && Math.abs(w) <= 5 && !taken.has(`${c},${w}`)) options.push([c, w]);
+          const lot = [col + dc, row + dr];
+          if (Math.max(...lot.map(Math.abs)) > 5 || taken.has(String(lot))) continue;
+          taken.add(String(lot));
+          lots.push(square(...lot));
         }
-      const [c, w] = options[Math.floor(r() * options.length)];
-      taken.set(`${c},${w}`, [c, w]);
-      houses.push(square(c, w));
+      plan.push(...lots.map((lot) => ({ ...lot, slot })));
+      slot += 5; // the drawing is there for a moment before its first house
+      houses.push(...lots.map((lot) => ({ ...lot, slot: slot++ })));
     }
-    return { houses };
+    return { houses, plan };
   }
 
   const TOWNS = [
     ["Many hands", "Everyone patches in what they need", manyHands],
     ["One engineer", "The whole plan comes first", planned],
-    ["One person, no plan", "The next house goes where it fits", noPlan],
+    ["Street by street", "One person, and each street shows the next", streetByStreet],
   ];
 
   const style = document.createElement("style");
@@ -116,18 +123,22 @@
       const svg = document.createElementNS(NS, "svg");
       svg.setAttribute("viewBox", `0 0 ${SIZE} ${SIZE}`);
       svg.setAttribute("aria-hidden", "true");
+      const parts = [];
+      // `slot` is when something appears. The engineer's plan has none, so it is there from the start.
       for (const house of plan ?? []) {
-        const [g, el] = rect({ ...house, w: house.w - 1, h: house.h - 1, fill: "none" });
+        const [g, el] = rect({ ...house, w: house.w - 1, h: house.h - 1, fill: "none" }, "towns-house");
         el.style.stroke = "var(--muted)";
         el.style.strokeDasharray = "2 2";
         el.style.strokeWidth = ".8";
         svg.append(g);
+        parts.push({ el, slot: house.slot ?? -1 });
       }
-      const built = houses.map((house) => {
+      houses.forEach((house, i) => {
         const [g, el] = rect(house, "towns-house");
         svg.append(g);
-        return el;
+        parts.push({ el, slot: house.slot ?? i });
       });
+      const slots = Math.max(...parts.map((part) => part.slot)) + 1;
       const cell = document.createElement("div");
       const label = document.createElement("p"), detail = document.createElement("p");
       label.className = "towns-name";
@@ -136,12 +147,13 @@
       detail.textContent = how;
       cell.append(svg, label, detail);
       row.append(cell);
-      return built;
+      return { parts, slots };
     });
 
     const show = (progress) => {
-      for (const houses of towns) houses.forEach((el, i) => el.classList.toggle("built", i < progress * houses.length));
+      for (const { parts, slots } of towns) for (const { el, slot } of parts) el.classList.toggle("built", slot < progress * slots);
     };
+    show(0);
     let frame;
     const play = () => {
       cancelAnimationFrame(frame);
