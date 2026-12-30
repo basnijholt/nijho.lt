@@ -2,7 +2,7 @@
 import { DAYS, FILES, FOLDERS, START } from "./files.js";
 
 const SECONDS = 28; // for the whole replay
-const SPREAD = 1.45; // distance between dots, in dot radii
+const GAP = 0.45; // between dots
 const TICK = 1 / 60;
 const LOOSE = 0; // index of the files that aren't in any folder
 
@@ -12,7 +12,7 @@ style.textContent = `
   .arch-head { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; align-items: baseline; font-variant-numeric: tabular-nums; }
   .arch-date { font-weight: 600; min-width: 7.5em; color: var(--text); border: 0 solid var(--accent); }
   .arch-counts { font-size: var(--fs-sm); color: var(--muted); }
-  .arch canvas { display: block; width: 100%; aspect-ratio: 3 / 2; margin: .5rem 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  .arch canvas { display: block; width: 100%; aspect-ratio: 5 / 4; margin: .5rem 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
   .arch-controls { display: flex; gap: .8rem; align-items: start; }
   .arch-slider { flex: 1; min-width: 0; }
   .arch-slider input { display: block; width: 100%; height: 1.4rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
@@ -24,15 +24,23 @@ style.textContent = `
   @media (max-width: 480px) { .arch canvas { aspect-ratio: 1; } .arch-months { font-size: .6rem; } }`;
 document.head.append(style);
 
-// Everything that happens, in order: a file appears, moves to a folder, is changed, or is deleted.
+// Strings in the data hold one number per character.
+const decode = (text) => Array.from(text, (c) => c.charCodeAt(0) - (c > "\\" ? 36 : 35));
+const groups = (list, size) => Array.from({ length: list.length / size }, (_, i) => list.slice(i * size, (i + 1) * size));
+
+// Everything that happens, in order: a file appears, moves to a folder, changes, gets in or out of a loop, or is deleted.
 const events = [];
-FILES.forEach(([gone, weeks, ...homes], id) => {
-  for (let i = 0; i < homes.length; i += 2) events.push({ day: homes[i], id, folder: homes[i + 1] });
-  const mask = BigInt(`0x${weeks}`);
-  // The data only has the week of a change, so spread the changes over that week.
-  for (let week = 0; week * 7 <= DAYS; week++)
-    if ((mask >> BigInt(week)) & 1n) events.push({ day: week * 7 + ((id * 13) % 70) / 10, id, changed: true });
+const links = []; // every import, with the weeks in which it was there
+FILES.forEach(([, gone, homes, sizes, loops, imports], id) => {
+  for (const [day, folder] of groups(homes, 2)) events.push({ day, id, folder });
+  groups(decode(sizes), 3).forEach(([week, high, low], i) => {
+    // The data only has the week of a change, so spread the changes over that week.
+    const day = i ? Math.min(week * 7 + ((id * 13) % 70) / 10, DAYS) : homes[0];
+    events.push({ day, id, lines: high * 90 + low });
+  });
+  loops.forEach((day, i) => events.push({ day, id, loop: i % 2 === 0 }));
   if (gone) events.push({ day: gone, id, deleted: true });
+  for (const [high, low, first, end] of groups(decode(imports), 4)) links.push({ from: id, to: high * 90 + low, first, end });
 });
 events.sort((a, b) => a.day - b.day);
 
@@ -41,17 +49,10 @@ const name = (folder) => (folder === LOOSE ? "not in a folder" : FOLDERS[folder]
 
 function createMap() {
   const folders = FOLDERS.map((_, index) => ({ index, files: [], x: 0, y: 0, r: 0 }));
-  const dots = FILES.map(() => ({ folder: null, x: 0, y: 0, size: 0, heat: 0, alive: false }));
-  const map = { folders, dots, day: 0, next: 0, moved: 0, deleted: 0, scale: 0 };
+  const dots = FILES.map(() => ({ folder: null, x: 0, y: 0, lines: 0, r: 0, heat: 0, loop: false, red: 0, alive: false }));
+  const map = { folders, dots, day: 0, next: 0, links: [], scale: 0 };
 
-  const leave = (dot) => {
-    const { files } = dot.folder;
-    const last = files.pop();
-    if (last !== dot) {
-      files[dot.slot] = last; // the last dot fills the gap, so the others stay where they are
-      last.slot = dot.slot;
-    }
-  };
+  const leave = (dot) => dot.folder.files.splice(dot.folder.files.indexOf(dot), 1);
   const enter = (dot, folder) => {
     if (!folder.files.length) {
       // A new folder starts where its first file is, or somewhere around the edge.
@@ -61,9 +62,12 @@ function createMap() {
       folder.y = dot.alive ? dot.y * 1.3 : Math.sin(angle) * edge * 0.7;
       folder.r = 0;
     }
-    if (!dot.alive) [dot.x, dot.y] = [folder.x, folder.y];
+    if (!dot.alive) {
+      const angle = folder.files.length * 2.4, edge = 0.8 * Math.sqrt(folder.files.length); // never two in the same spot
+      Object.assign(dot, { x: folder.x + edge * Math.cos(angle), y: folder.y + edge * Math.sin(angle), r: 0 });
+    }
     dot.folder = folder;
-    dot.slot = folder.files.push(dot) - 1;
+    folder.files.push(dot);
     dot.alive = true;
   };
 
@@ -73,49 +77,51 @@ function createMap() {
       const event = events[map.next];
       const dot = dots[event.id];
       const recent = event.day > map.day - 3; // after a jump, only light up the last few days
-      if (event.changed) dot.heat = Math.max(dot.heat, recent ? 0.5 : 0);
+      if (event.lines !== undefined) {
+        dot.lines = event.lines;
+        if (event.day > 0 && recent) dot.heat = Math.max(dot.heat, 0.6);
+      } else if (event.loop !== undefined) dot.loop = event.loop;
       else if (event.deleted) {
         leave(dot);
         dot.alive = false;
-        map.deleted++;
       } else {
-        const moving = dot.alive;
-        if (moving) {
-          leave(dot);
-          map.moved++;
-        }
+        if (dot.alive) leave(dot);
         enter(dot, folders[event.folder]);
         if (event.day > 0 && recent) dot.heat = 1;
       }
     }
+    const week = Math.floor(map.day / 7);
+    map.links = links.filter((link) => link.first <= week && week < link.end && dots[link.from].alive && dots[link.to].alive);
   };
 
   // Going back replays everything up to that day, but what's on screen moves there from where it is now.
   map.goTo = (day) => {
     if (day >= map.day) return map.advance(day);
     const places = folders.map(({ x, y, r, files }) => ({ x, y, r: files.length ? r : 0 }));
-    const before = dots.map(({ x, y, alive }) => ({ x, y, alive }));
+    const before = dots.map(({ x, y, r, alive }) => ({ x, y, r: alive ? r : 0, alive }));
     for (const folder of folders) folder.files = [];
-    for (const dot of dots) Object.assign(dot, { alive: false, heat: 0 });
-    map.next = map.moved = map.deleted = 0;
+    for (const dot of dots) Object.assign(dot, { alive: false, heat: 0, loop: false });
+    map.next = 0;
     map.advance(day);
     folders.forEach((folder, i) => Object.assign(folder, places[i]));
     dots.forEach((dot, i) => {
       const { x, y } = before[i].alive || !dot.alive ? before[i] : dot.folder;
-      Object.assign(dot, { x, y });
+      Object.assign(dot, { x, y, r: before[i].r });
     });
   };
 
-  // Folders are pulled to the middle and push each other away. Dots are pulled to their place in the folder.
+  // Folders are pulled to the middle and push each other away. So are the dots in a folder.
   map.settle = (aspect) => {
     const shown = folders.filter((folder) => folder.files.length);
+    const before = shown.map(({ x, y }) => [x, y]);
     for (const folder of shown) {
-      folder.r += (SPREAD * Math.sqrt(folder.files.length) + 1.6 - folder.r) * 0.1;
-      const pull = 0.004 + 0.0012 * Math.sqrt(folder.files.length);
+      const area = folder.files.reduce((sum, dot) => sum + (dot.r + GAP / 2) ** 2, 0);
+      folder.r += (1.12 * Math.sqrt(area) + 0.7 - folder.r) * 0.1;
+      const pull = 0.0004 + 0.00005 * folder.r;
       folder.x -= folder.x * pull;
       folder.y -= folder.y * pull * aspect * aspect;
     }
-    for (let round = 0; round < 3; round++)
+    for (let round = 0; round < 6; round++)
       for (let i = 0; i < shown.length; i++)
         for (let j = i + 1; j < shown.length; j++) {
           const a = shown[i], b = shown[j];
@@ -128,18 +134,42 @@ function createMap() {
           b.x += dx * push * (1 - share);
           b.y += dy * push * (1 - share);
         }
+    shown.forEach((folder, i) => {
+      // The dots move along with their folder.
+      for (const dot of folder.files) {
+        dot.x += folder.x - before[i][0];
+        dot.y += folder.y - before[i][1];
+      }
+    });
     let halfWidth = 10;
     for (const folder of shown)
       halfWidth = Math.max(halfWidth, Math.abs(folder.x) + folder.r, (Math.abs(folder.y) + folder.r) * aspect);
     const scale = 1 / (halfWidth + 2);
-    map.scale += (scale - map.scale) * (map.scale ? 0.04 : 1);
+    map.scale += (scale - map.scale) * (map.scale ? (scale < map.scale ? 0.2 : 0.04) : 1); // zoom out in time
     for (const dot of dots) {
       dot.heat *= 0.975;
-      dot.size += ((dot.alive ? 1 : 0) - dot.size) * 0.12;
-      if (!dot.alive) continue;
-      const radius = SPREAD * Math.sqrt(dot.slot + 0.5), angle = dot.slot * 2.39996;
-      dot.x += (dot.folder.x + radius * Math.cos(angle) - dot.x) * 0.075;
-      dot.y += (dot.folder.y + radius * Math.sin(angle) - dot.y) * 0.075;
+      dot.red += ((dot.loop ? 1 : 0) - dot.red) * 0.06;
+      dot.r += ((dot.alive ? 0.3 + Math.sqrt(dot.lines) / 15 : 0) - dot.r) * 0.1; // the area shows the number of lines
+    }
+    for (const { files, x, y, r } of shown) {
+      for (const dot of files) {
+        // Quickly to a new folder, but gently once inside, or the dots would be squeezed together.
+        const pull = Math.hypot(x - dot.x, y - dot.y) > r ? 0.05 : 0.006;
+        dot.x += (x - dot.x) * pull;
+        dot.y += (y - dot.y) * pull;
+      }
+      for (let round = 0; round < 2; round++) for (let i = 0; i < files.length; i++)
+        for (let j = i + 1; j < files.length; j++) {
+          const a = files[i], b = files[j], reach = a.r + b.r + GAP, dx = b.x - a.x, dy = b.y - a.y;
+          const square = dx * dx + dy * dy;
+          if (square >= reach * reach) continue;
+          const distance = Math.sqrt(square) || 0.01, push = ((reach - distance) * 0.45) / distance;
+          const share = (b.r * b.r) / (a.r * a.r + b.r * b.r + 0.001);
+          a.x -= dx * push * share;
+          a.y -= dy * push * share;
+          b.x += dx * push * (1 - share);
+          b.y += dy * push * (1 - share);
+        }
     }
   };
   return map;
@@ -201,6 +231,9 @@ function setup(figure) {
     context.clearRect(0, 0, width, height);
 
     const shown = map.folders.filter((folder) => folder.files.length);
+    const away = ({ x, y }) => Math.hypot(X(x) - pointer[0], Y(y) - pointer[1]);
+    const hovered = pointer && shown.find((folder) => away(folder) < folder.r * zoom);
+    const hoveredDot = hovered && hovered.files.find((dot) => away(dot) < dot.r * zoom + 2);
     context.fillStyle = "#438acb";
     context.globalAlpha = 0.1;
     for (const folder of shown) {
@@ -209,15 +242,58 @@ function setup(figure) {
       context.arc(X(folder.x), Y(folder.y), folder.r * zoom, 0, 7);
       context.fill();
     }
-    for (const [color, alpha] of [["#438acb", (dot) => 0.85 * (1 - dot.heat)], [accent, (dot) => dot.heat]]) {
+    // Imports between folders: the more there are, the thicker the line.
+    const between = new Map();
+    for (const { from, to } of map.links) {
+      const a = map.dots[from].folder, b = map.dots[to].folder;
+      if (a === b) continue;
+      const key = Math.min(a.index, b.index) * 1000 + Math.max(a.index, b.index);
+      between.set(key, (between.get(key) ?? 0) + 1);
+    }
+    const line = (a, b) => {
+      context.beginPath();
+      context.moveTo(X(a.x), Y(a.y));
+      context.lineTo(X(b.x), Y(b.y));
+      context.stroke();
+    };
+    context.strokeStyle = "#438acb";
+    context.globalAlpha = hoveredDot ? 0.08 : 0.22;
+    for (const [key, count] of between) {
+      context.lineWidth = Math.min(Math.sqrt(count) * 0.45, 8);
+      line(map.folders[Math.floor(key / 1000)], map.folders[key % 1000]);
+    }
+
+    for (const dot of map.dots) {
+      if (dot.r < 0.05 || dot.heat < 0.03) continue;
+      context.globalAlpha = dot.heat * 0.45;
+      context.beginPath();
+      context.arc(X(dot.x), Y(dot.y), (dot.r + 1.3 * dot.heat) * zoom, 0, 7);
+      context.fill();
+    }
+    context.globalAlpha = 0.85;
+    for (const color of ["#438acb", accent]) {
       context.fillStyle = color;
       for (const dot of map.dots) {
-        if (dot.size < 0.02 || alpha(dot) < 0.02) continue;
-        context.globalAlpha = alpha(dot);
+        if (dot.r < 0.05 || (color === accent && dot.red < 0.03)) continue;
+        if (color === accent) context.globalAlpha = dot.red;
         context.beginPath();
-        context.arc(X(dot.x), Y(dot.y), dot.size * zoom, 0, 7);
+        context.arc(X(dot.x), Y(dot.y), dot.r * zoom, 0, 7);
         context.fill();
       }
+    }
+    context.strokeStyle = accent;
+    context.lineWidth = 1;
+    for (const { from, to } of map.links) {
+      const a = map.dots[from], b = map.dots[to], red = Math.min(a.red, b.red);
+      if (red < 0.03) continue;
+      context.globalAlpha = red * (hoveredDot ? 0.1 : 0.5);
+      line(a, b);
+    }
+    if (hoveredDot) {
+      context.strokeStyle = text;
+      context.globalAlpha = 0.6;
+      for (const { from, to } of map.links)
+        if (map.dots[from] === hoveredDot || map.dots[to] === hoveredDot) line(map.dots[from], map.dots[to]);
     }
 
     context.globalAlpha = 1;
@@ -228,23 +304,32 @@ function setup(figure) {
     context.lineWidth = 4;
     context.strokeStyle = surface;
     context.fillStyle = text;
-    const hovered = pointer && shown.find((f) => Math.hypot(X(f.x) - pointer[0], Y(f.y) - pointer[1]) < f.r * zoom);
+    const write = (label, x, y) => {
+      const half = context.measureText(label).width / 2 + 4;
+      const left = Math.min(Math.max(x, half), width - half);
+      context.strokeText(label, left, y);
+      context.fillText(label, left, y);
+    };
     for (const folder of shown) {
       const label = name(folder.index);
-      const fits = context.measureText(label).width < folder.r * zoom * 1.6 && folder.r * zoom > 20;
-      if (folder !== hovered && (!fits || hovered)) continue;
-      const full = folder === hovered ? `${label}: ${folder.files.length}` : label;
-      const half = context.measureText(full).width / 2 + 4;
-      const x = Math.min(Math.max(X(folder.x), half), width - half);
-      context.strokeText(full, x, Y(folder.y));
-      context.fillText(full, x, Y(folder.y));
+      if (hovered || folder.r * zoom < 20 || context.measureText(label).width > folder.r * zoom * 1.8) continue;
+      write(label, X(folder.x), Y(folder.y));
     }
+    const amount = (number, what) => `${number.toLocaleString("en-US")} ${what}${number === 1 ? "" : "s"}`;
+    if (hoveredDot) {
+      const id = map.dots.indexOf(hoveredDot), file = FILES[id][0].split("/").pop();
+      const uses = map.links.filter((link) => link.from === id).length, used = map.links.filter((link) => link.to === id).length;
+      const top = Math.max(Y(hoveredDot.y) - hoveredDot.r * zoom - 30, 12);
+      write(`${hovered.index === LOOSE ? "" : `${name(hovered.index)}/`}${file}: ${amount(hoveredDot.lines, "line")}`, X(hoveredDot.x), top);
+      write(`imports ${uses}, imported by ${used}`, X(hoveredDot.x), top + 17);
+    } else if (hovered) write(`${name(hovered.index)}: ${amount(hovered.files.length, "file")}`, X(hovered.x), Y(hovered.y));
 
     date.textContent = dateOf(map.day).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
     slider.value = map.day;
     slider.setAttribute("aria-valuetext", date.textContent);
-    const total = shown.reduce((sum, folder) => sum + folder.files.length, 0);
-    counts.textContent = `${total.toLocaleString("en-US")} files, ${shown.length - 1} folders, ${map.moved} moved, ${map.deleted} deleted`;
+    const files = map.dots.filter((dot) => dot.alive);
+    const lines = files.reduce((sum, dot) => sum + dot.lines, 0), looped = files.filter((dot) => dot.loop).length;
+    counts.textContent = `${amount(files.length, "file")}, ${amount(Math.round(lines / 1000) * 1000, "line")}, ${amount(looped, "file")} in import loops`;
     button.textContent = playing ? "Pause" : map.day >= DAYS ? "Replay" : "Play";
   };
 
