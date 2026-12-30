@@ -243,6 +243,9 @@ function setup(figure) {
   let map, playing = false, started = false, visible = false, rest = 0, last = 0, frame = 0, pointer = null;
   let resume = false, awake = 0; // awake: until when to keep drawing, so that everything gets to its place
   const aspect = () => canvas.clientWidth / canvas.clientHeight || 1.5;
+  const settleStillFrame = () => {
+    for (let i = 0; i < 300; i++) map.settle(aspect());
+  };
 
   const restart = (day = 0) => {
     map = createMap();
@@ -442,7 +445,7 @@ function setup(figure) {
     playing = false;
     started = true;
     map.goTo(slider.valueAsNumber);
-    if (still) for (let i = 0; i < 300; i++) map.settle(aspect());
+    if (still) settleStillFrame();
     awake = performance.now() + (still ? 0 : 4000);
     draw();
     request();
@@ -468,7 +471,10 @@ function setup(figure) {
   new MutationObserver(draw).observe(document.documentElement, { attributes: true });
 
   restart(still ? DAYS : 0);
-  if (still) started = true;
+  if (still) {
+    settleStillFrame();
+    started = true;
+  }
   draw();
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
