@@ -136,12 +136,14 @@ I don't come up with every idea myself, but I do decide what fits.
 
 <figure class="arch" data-label="Animation of the MindRoom backend from February 2 through December 30, 2026.
 It grows from 146 to 1,925 files.
+File sizes and imports are grouped by week, but the red dots track import loops day by day.
 Loose files pile up until October, when more than a hundred of them move into folders.
 The number of files that import each other in a loop grows to 183 in late November, and then drops to 6 within two days.
 The animation shows 8 files in loops on December 28 and none on December 29 or 30.
 On December 30, another 35 loose files move into folders, leaving 187 outside folders.">
 <figcaption>Every dot is a file in the MindRoom backend: bigger means more lines of code, and it glows when I change it and slowly fades when I don't.
 The circles are folders, and the lines are imports.
+File sizes are weekly estimates, and the lines show any imports seen that week.
 Red files import each other in a loop, which makes them hard to change separately.
 In October, I finally moved more than a hundred of the loose files into folders, and in November I got rid of almost all of the loops.
 On December 29, I <a href="https://github.com/mindroom-ai/mindroom/commit/ace0a649363b32e3232ecb104a1c3f65baf7f2bb">got rid of the last eight red dots</a>.
