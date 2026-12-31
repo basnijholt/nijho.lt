@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 import networkx as nx
 
-START, END = date(2026, 2, 2), date(2026, 12, 29)
+START, END = date(2026, 2, 2), date(2026, 12, 30)
 ROOT = "src/mindroom/"
 LIST_OF_TOOLS = ROOT + "tools/__init__.py"
 OUT = Path(__file__).resolve().parent.parent / "files.js"
@@ -129,10 +129,12 @@ for line in [*git("log", *options, "origin/main", "--", ROOT).splitlines(), "@en
     status, *paths = line.split("\t")
     old, new = paths[0], paths[-1]
     if status[0] == "R" and is_source(new) and old in live:
-        live[new] = live.pop(old)
-        live[new]["name"] = new
+        file = live[new] = live.pop(old)
+        file["name"] = new
+        if day:  # only the last name before the start matters
+            file.setdefault("renames", []).append((day, old.removeprefix(ROOT)))
         if folder(old) != folder(new):
-            live[new]["homes"].append((day, folder(new)))
+            file["homes"].append((day, folder(new)))
     elif status[0] == "D":
         if old in live:
             live.pop(old)["gone"] = day
@@ -178,13 +180,15 @@ rows = [
         "".join(encode(week, *divmod(size, BASE)) for week, size in f["sizes"].items()),
         f["loops"],
         targets[f["id"]],
+        *([f["renames"]] if "renames" in f else []),
     ]
     for f in files
 ]
 OUT.write_text(
     "// Written by reproduce/trace_files.py. Each file: its last name, the day it was deleted (0: still there), days and\n"
     "// folders where it was, weeks it changed and its lines, days it got in and out of an import loop, and its imports\n"
-    "// with the first and last week. Strings hold one number per character.\n"
+    "// with the first and last week, plus optional [day, old path] pairs for renames in chronological order.\n"
+    "// Paths are relative to src/mindroom/. Strings hold one number per character.\n"
     f'export const START = "{START}", DAYS = {(END - START).days};\n'
     f"export const FOLDERS = {json.dumps(folders)};\n"
     f"export const FILES = {json.dumps(rows, separators=(',', ':'))};\n"
