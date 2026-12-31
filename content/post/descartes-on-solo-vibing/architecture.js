@@ -40,23 +40,24 @@ document.head.append(style);
 const decode = (text) => Array.from(text, (c) => c.charCodeAt(0) - (c > "\\" ? 36 : 35));
 const groups = (list, size) => Array.from({ length: list.length / size }, (_, i) => list.slice(i * size, (i + 1) * size));
 
+// The data has whole days. Not everything on a day happens at once, but it's all done at the end of it.
+const during = (day, id) => day && day - ((id * 7) % 10) / 10;
+
 // Everything that happens, in order: a file appears, moves to a folder, changes, gets in or out of a loop, or is deleted.
 const events = [];
 const links = []; // every import, with the weeks in which it was there
 const looped = Array(DAYS + 1).fill(0); // the number of files in a loop on each day
 FILES.forEach(([, gone, homes, sizes, loops, imports], id) => {
-  // The data has whole days. Not everything on a day happens at once, but it's all done at the end of it.
-  const during = (day) => day && day - ((id * 7) % 10) / 10;
-  for (const [day, folder] of groups(homes, 2)) events.push({ day: during(day), id, folder });
+  for (const [day, folder] of groups(homes, 2)) events.push({ day: during(day, id), id, folder });
   groups(decode(sizes), 3).forEach(([week, high, low], i) => {
     // The data only has the week of a change, so spread the changes over that week.
-    const day = i ? Math.min(week * 7 + ((id * 13) % 70) / 10, DAYS) : during(homes[0]);
+    const day = i ? Math.min(week * 7 + ((id * 13) % 70) / 10, DAYS) : during(homes[0], id);
     events.push({ day, id, lines: high * 90 + low });
   });
-  loops.forEach((day, i) => events.push({ day: during(day), id, loop: i % 2 === 0 }));
+  loops.forEach((day, i) => events.push({ day: during(day, id), id, loop: i % 2 === 0 }));
   for (const [first, end = gone || DAYS + 1] of groups([...loops, ...(loops.length % 2 ? [undefined] : [])], 2))
     for (let day = first; day < end; day++) looped[day]++;
-  if (gone) events.push({ day: during(gone), id, deleted: true });
+  if (gone) events.push({ day: during(gone, id), id, deleted: true });
   for (const [high, low, first, end] of groups(decode(imports), 4)) links.push({ from: id, to: high * 90 + low, first, end });
 });
 events.sort((a, b) => a.day - b.day);
@@ -372,10 +373,11 @@ function setup(figure) {
     context.strokeStyle = surface;
     context.fillStyle = text;
     const write = (label, x, y) => {
-      const half = context.measureText(label).width / 2 + 4;
-      const left = Math.min(Math.max(x, half), width - half);
-      context.strokeText(label, left, y);
-      context.fillText(label, left, y);
+      const maxWidth = width - 8;
+      const half = Math.min(context.measureText(label).width, maxWidth) / 2 + 4;
+      const center = Math.min(Math.max(x, half), width - half);
+      context.strokeText(label, center, y, maxWidth);
+      context.fillText(label, center, y, maxWidth);
     };
     for (const folder of shown) {
       const label = name(folder.index);
@@ -384,10 +386,12 @@ function setup(figure) {
     }
     const amount = (number, what) => `${number.toLocaleString("en-US")} ${what}${number === 1 ? "" : "s"}`;
     if (hoveredDot) {
-      const id = map.dots.indexOf(hoveredDot), file = FILES[id][0].split("/").pop();
+      const id = map.dots.indexOf(hoveredDot);
+      const { 0: lastPath, 6: renames } = FILES[id];
+      const path = renames?.find(([day]) => during(day, id) > map.day)?.[1] ?? lastPath;
       const uses = map.links.filter((link) => link.from === id).length, used = map.links.filter((link) => link.to === id).length;
       const top = Math.max(Y(hoveredDot.y) - hoveredDot.r * zoom - 30, 12);
-      write(`${hovered.index === LOOSE ? "" : `${name(hovered.index)}/`}${file}: ${amount(hoveredDot.lines, "line")}`, X(hoveredDot.x), top);
+      write(`${path}: ${amount(hoveredDot.lines, "line")}`, X(hoveredDot.x), top);
       write(`imports ${uses}, imported by ${used}`, X(hoveredDot.x), top + 17);
     } else if (hovered) {
       const uses = new Set(), used = new Set();
