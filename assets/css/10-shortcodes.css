@@ -204,3 +204,8 @@ html:has(.demo-clips), body:has(.demo-clips) {
     font-size: var(--fs-xs);
   }
 }
+
+/* X embeds: a frame whose color scheme differs from the page gets an opaque white backdrop. */
+.twitter-tweet iframe {
+  color-scheme: normal;
+}
