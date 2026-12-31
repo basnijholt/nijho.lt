@@ -1,5 +1,5 @@
 ---
-title: "They're deleting their mistakes but keeping everything else 🗄️"
+title: "Deleting your diffs means nothing if they keep everything else 🗄️"
 subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing compared to your prompts and tool calls."
 summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But everything your coding agent reads or runs also goes to their servers, and for Codex I couldn't find out how long it stays there. Even if both companies mean well, that data is a target."
 date: 2026-12-31
@@ -43,7 +43,7 @@ They've since removed it, apologized, and say they're deleting the data.
 
 Then on December 31, OpenAI [explained](https://x.com/thsottiaux/status/2138705110570336332) that a bug in the Codex app had sent local code changes to their servers.
 It shipped in June and did this even with analytics turned off.
-[Testing by Mooth](https://www.unite.ai/openai-disables-codex-analytics-feature-after-git-diff-uploads/) found that the standalone CLI wasn't affected.
+[Testing by Mooth](https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass) found that the standalone CLI wasn't affected.
 They say the data went unused and that [they're deleting all of it](https://x.com/thsottiaux/status/2138708920264990785).
 
 ## It's not just your prompts
@@ -67,11 +67,12 @@ That asks OpenAI not to save the response for you to retrieve later.
 It doesn't tell you how long they keep their own logs.
 
 With an API key, OpenAI [documents](https://developers.openai.com/api/docs/guides/your-data) that abuse monitoring logs are kept for up to 30 days by default.
-For Codex on a ChatGPT subscription, I couldn't find a number, short of deleting your whole account.
+For Codex on a ChatGPT subscription, I couldn't find a number.
+You can delete single ChatGPT chats, but I found nothing saying that this also covers your local Codex sessions.
 The [privacy policy](https://openai.com/policies/us-privacy-policy/) says they keep personal data "for only as long as we need".
 I assume leaving out a number is intentional, since very likely many lawyers looked at that text.
 You can turn off training, and then they say they won't train on it.
-So I assume they keep everything in perpetuity.
+But that says nothing about how long they keep it, so I assume they keep everything in perpetuity.
 
 Anthropic keeps your prompts and tool calls too, but it at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
 On a personal plan it's 30 days with training turned off and five years with it turned on.
@@ -110,4 +111,4 @@ But deleting the diffs doesn't delete your prompts and tool calls.
 
 If your code is private, the prompts and tool calls matter a lot more than the diffs.
 
-Both companies are deleting their mistakes, but they're keeping everything else.
+Both companies are deleting their mistakes, but that doesn't cover your prompts and tool calls.
