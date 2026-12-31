@@ -5,6 +5,7 @@ const PACE = 12, SLOW = 1.2; // days per second, normally and during the moments
 const MOMENTS = [
   { from: 249.5, until: 253, text: "121 loose files move into folders" },
   { from: 297, until: 300.5, text: "Import loops: from 183 files to 6 in two days" },
+  { from: 330.01, until: 331, text: "35 more loose files move into folders" },
 ];
 const GAP = 0.45; // between dots
 const TICK = 1 / 60;
@@ -403,7 +404,9 @@ function setup(figure) {
     slider.value = map.day;
     slider.setAttribute("aria-valuetext", date.textContent);
     history.style.setProperty("--at", `${(map.day / DAYS) * 100}%`);
-    const now = MOMENTS.find(({ from, until }) => map.day >= from && map.day < until + PACE);
+    const now = (map.day < DAYS || performance.now() < awake) && MOMENTS.find(
+      ({ from, until }) => map.day >= from && map.day < until + PACE,
+    );
     if (now) moment.textContent = now.text;
     moment.classList.toggle("on", Boolean(now));
     const files = map.dots.filter((dot) => dot.alive);

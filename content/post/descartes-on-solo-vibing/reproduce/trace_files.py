@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 import networkx as nx
 
-START, END = date(2026, 2, 2), date(2026, 12, 29)
+START, END = date(2026, 2, 2), date(2026, 12, 30)
 ROOT = "src/mindroom/"
 LIST_OF_TOOLS = ROOT + "tools/__init__.py"
 OUT = Path(__file__).resolve().parent.parent / "files.js"
