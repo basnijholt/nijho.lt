@@ -146,8 +146,7 @@ The circles are folders, and the lines are imports.
 File sizes are weekly estimates, and the lines show any imports seen that week.
 Red files import each other in a loop, which makes them hard to change separately.
 In October, I finally moved more than a hundred of the loose files into folders, and in November I got rid of almost all of the loops.
-On December 29, I <a href="https://github.com/mindroom-ai/mindroom/commit/ace0a649363b32e3232ecb104a1c3f65baf7f2bb">got rid of the last eight red dots</a>.
-The next day I moved another 35 loose files into folders, <a href="https://github.com/mindroom-ai/mindroom/commit/9b882b44b09fe07ae252ad735500e153501ec87f">first 13</a> and <a href="https://github.com/mindroom-ai/mindroom/commit/2db16ade5286ed44bcd8f66ba492a71f1cafffd7">then 22</a>.</figcaption>
+On December 29, I <a href="https://github.com/mindroom-ai/mindroom/commit/ace0a649363b32e3232ecb104a1c3f65baf7f2bb">got rid of the last eight red dots</a>.</figcaption>
 </figure>
 
 ## Keeping millions of lines in shape
