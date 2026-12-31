@@ -1,5 +1,5 @@
 ---
-title: "They already have your prompts 🗄️"
+title: "They're deleting their mistakes but keeping everything else 🗄️"
 subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing compared to your prompts and tool calls."
 summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But everything your coding agent reads or runs also goes to their servers, and for Codex I couldn't find out how long it stays there. Even if both companies mean well, that data is a target."
 date: 2026-12-31
@@ -18,18 +18,19 @@ categories:
 
 {{% tldr %}}
 
-1. There's a lot of commotion about Codex storing your diffs, and OpenAI says it's deleting them.
+1. There's a lot of commotion about Codex storing your diffs and Claude scanning your computer, and both companies say they're deleting that data.
 2. That matters less than it sounds, because they have your prompts and tool calls too.
 3. Those contain everything the agent read or ran, from your source code and file layout to your network.
-4. For Codex on a ChatGPT subscription, I couldn't find how long they keep any of it, so I assume they keep everything in perpetuity.
+4. Claude Code keeps it for 30 days or five years, and for Codex on a ChatGPT subscription I couldn't find a number, so I assume in perpetuity.
 5. AI is now very good at hacking, so stored data is a risk even if nobody at these companies means harm.
 
 {{% /tldr %}}
 
-There's a bunch of commotion about OpenAI accidentally storing your diffs, and they say they're going to delete them.
+There's a bunch of commotion about OpenAI accidentally storing your diffs and Anthropic scanning your computer.
+Both say they're deleting that data.
 In my opinion that's kind of moot, because they already have your prompts and tool calls.
 Through those, they effectively have your source code and know a lot about your computer.
-And I assume they keep all of it in perpetuity.
+Where they don't give a number, I assume they keep it in perpetuity.
 
 ## A rough week for both labs
 
@@ -72,7 +73,7 @@ I assume leaving out a number is intentional, since very likely many lawyers loo
 You can turn off training, and then they say they won't train on it.
 So I assume they keep everything in perpetuity.
 
-Anthropic at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
+Anthropic keeps your prompts and tool calls too, but it at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
 On a personal plan it's 30 days with training turned off and five years with it turned on.
 
 ## Even if they mean well
@@ -109,4 +110,4 @@ But deleting the diffs doesn't delete your prompts and tool calls.
 
 If your code is private, the prompts and tool calls matter a lot more than the diffs.
 
-OpenAI is deleting what it shouldn't have received, and I'd like to know how long they keep everything else.
+Both companies are deleting their mistakes, but they're keeping everything else.
