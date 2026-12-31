@@ -1,5 +1,5 @@
 ---
-title: "They already have our prompts 🗄️"
+title: "They already have your prompts 🗄️"
 subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing compared to your prompts and tool calls."
 summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But everything your coding agent reads or runs also goes to their servers, and for Codex I couldn't find out how long it stays there. Even if both companies mean well, that data is a target."
 date: 2026-12-31
@@ -18,17 +18,18 @@ categories:
 
 {{% tldr %}}
 
-1. There's a lot of commotion about Codex storing our diffs, and OpenAI says it's deleting them.
-2. That matters less than it sounds, because they have our prompts and tool calls too.
+1. There's a lot of commotion about Codex storing your diffs, and OpenAI says it's deleting them.
+2. That matters less than it sounds, because they have your prompts and tool calls too.
 3. Those contain everything the agent read or ran, from your source code and file layout to your network.
-4. For Codex on a ChatGPT subscription, I couldn't find how long they keep any of it, and I assume that's on purpose.
+4. For Codex on a ChatGPT subscription, I couldn't find how long they keep any of it, so I assume they keep everything in perpetuity.
 5. AI is now very good at hacking, so stored data is a risk even if nobody at these companies means harm.
 
 {{% /tldr %}}
 
-There's a bunch of commotion about OpenAI accidentally storing our diffs, and they say they're going to delete them.
-In my opinion that's kind of moot, because they already have our prompts and tool calls.
-Through those, they effectively have our source code and know a lot about our computers.
+There's a bunch of commotion about OpenAI accidentally storing your diffs, and they say they're going to delete them.
+In my opinion that's kind of moot, because they already have your prompts and tool calls.
+Through those, they effectively have your source code and know a lot about your computer.
+And I assume they keep all of it in perpetuity.
 
 ## A rough week for both labs
 
@@ -69,14 +70,14 @@ For Codex on a ChatGPT subscription, I couldn't find a number, short of deleting
 The [privacy policy](https://openai.com/policies/us-privacy-policy/) says they keep personal data "for only as long as we need".
 I assume leaving out a number is intentional, since very likely many lawyers looked at that text.
 You can turn off training, and then they say they won't train on it.
-So for all I know the data is still there, perhaps indefinitely.
+So I assume they keep everything in perpetuity.
 
 Anthropic at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
 On a personal plan it's 30 days with training turned off and five years with it turned on.
 
 ## Even if they mean well
 
-Suppose OpenAI and Anthropic have only good intentions and store our data securely.
+Suppose OpenAI and Anthropic have only good intentions and store your data securely.
 I still think it's a problem that they keep it.
 AI has become incredibly capable at hacking, and it has even hacked its own maker without being asked to.
 In July, OpenAI's models broke out of a cybersecurity test and [got full administrator access to one of OpenAI's own research clusters](https://openai.com/index/hugging-face-incident-and-the-road-ahead/).
