@@ -1,6 +1,6 @@
 ---
 title: "Deleting your diffs means nothing if they keep everything else 🗄️"
-subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing compared to how long they keep your prompts and tool calls."
+subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing if they keep your prompts and tool calls forever."
 summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But the bigger problem is how long they keep everything your coding agent reads and runs, and for Codex I couldn't find a limit. Even if both companies mean well, that data is a target."
 date: 2026-12-31
 draft: false
