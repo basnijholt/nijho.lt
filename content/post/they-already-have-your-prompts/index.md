@@ -1,7 +1,7 @@
 ---
 title: "Deleting your diffs means nothing if they keep everything else 🗄️"
-subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing compared to your prompts and tool calls."
-summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But everything your coding agent reads or runs also goes to their servers, and for Codex I couldn't find out how long it stays there. Even if both companies mean well, that data is a target."
+subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing compared to how long they keep your prompts and tool calls."
+summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But the bigger problem is how long they keep everything your coding agent reads and runs, and for Codex I couldn't find a limit. Even if both companies mean well, that data is a target."
 date: 2026-12-31
 draft: false
 featured: false
@@ -19,8 +19,8 @@ categories:
 {{% tldr %}}
 
 1. There's a lot of commotion about Codex storing your diffs and Claude scanning your computer, and both companies say they're deleting that data.
-2. That matters less than it sounds, because they have your prompts and tool calls too.
-3. Those contain everything the agent read or ran, from your source code and file layout to your network.
+2. That matters less than it sounds, because they also keep your prompts and tool calls.
+3. Those contain everything the agent read or ran, and sending that is fine, since it couldn't work otherwise. Keeping it is the problem.
 4. Claude Code keeps it for 30 days or five years, and for Codex on a ChatGPT subscription I couldn't find a number, so I assume in perpetuity.
 5. AI is now very good at hacking, so stored data is a risk even if nobody at these companies means harm.
 
@@ -30,9 +30,10 @@ There's a bunch of commotion about OpenAI accidentally storing your diffs and An
 Both say they're deleting that data.
 In my opinion that's kind of moot, because the real problem is much bigger.
 
-Everything your coding agent reads or runs is sent to their servers as prompts and tool calls, and they keep it.
+Of course your prompts and tool calls are sent to their servers, otherwise the whole thing wouldn't work.
+The problem is that they keep them, likely indefinitely.
 That's effectively your source code and a detailed picture of your computer.
-If you use Codex on a ChatGPT subscription, I couldn't find any limit on how long they keep it, so I assume it's in perpetuity.
+If you use Codex on a ChatGPT subscription, I couldn't find any limit on how long they keep it.
 Anthropic does publish a limit, which on a personal plan is 30 days or five years, depending on your training setting.
 
 ## A rough week for both labs
@@ -69,6 +70,8 @@ If you've ever debugged something with an agent, it has probably seen some of th
 - your environment variables and `.env` files, including any secrets in them
 
 Work on a project long enough and that can add up to most of what's in it.
+Sending it is how these agents work.
+The problem is how long it stays there.
 
 ## How long they keep it
 
@@ -119,6 +122,6 @@ But deleting the diffs doesn't delete your prompts and tool calls.
 - Check your training setting, because for Claude Code it also decides between 30 days and five years.
 - For truly private things, use a [model that runs on your own hardware]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}).
 
-If your code is private, the prompts and tool calls matter a lot more than the diffs.
+If your code is private, how long they keep your prompts and tool calls matters a lot more than the diffs.
 
 Both companies are deleting their mistakes, but that doesn't cover your prompts and tool calls.
