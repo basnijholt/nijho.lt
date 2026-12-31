@@ -1,0 +1,111 @@
+---
+title: "They already have our prompts 🗄️"
+subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing compared to your prompts and tool calls."
+summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But everything your coding agent reads or runs also goes to their servers, and for Codex I couldn't find out how long it stays there. Even if both companies mean well, that data is a target."
+date: 2026-12-31
+draft: false
+featured: false
+authors:
+  - admin
+tags:
+  - ai
+  - agentic-coding
+  - privacy
+categories:
+  - AI
+  - level:beginner
+---
+
+{{% tldr %}}
+
+1. There's a lot of commotion about Codex storing our diffs, and OpenAI says it's deleting them.
+2. That matters less than it sounds, because they have our prompts and tool calls too.
+3. Those contain everything the agent read or ran, from your source code and file layout to your network.
+4. For Codex on a ChatGPT subscription, I couldn't find how long they keep any of it, and I assume that's on purpose.
+5. AI is now very good at hacking, so stored data is a risk even if nobody at these companies means harm.
+
+{{% /tldr %}}
+
+There's a bunch of commotion about OpenAI accidentally storing our diffs, and they say they're going to delete them.
+In my opinion that's kind of moot, because they already have our prompts and tool calls.
+Through those, they effectively have our source code and know a lot about our computers.
+
+## A rough week for both labs
+
+Anthropic has had its own chaos recently.
+Its Claude desktop app shipped an undocumented module called Umber Finch that collected details about some users' computers.
+I'd call that spyware.
+[BleepingComputer reports](https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/) that it gathered things like machine IDs, usernames, environment variables, and IP addresses.
+Anthropic says it was a [fraud test on fewer than 10% of personal accounts in the desktop app](https://dealroom.co/news/185876-anthropic-ends-year-in-backlash-over-claude-safeguards-and-spyware-test/) and that it didn't read any chats.
+They've since removed it, apologized, and say they're deleting the data.
+
+Then on December 31, OpenAI [explained](https://x.com/thsottiaux/status/2138705110570336332) that a bug in the Codex app had sent local code changes to their servers.
+It shipped in June and did this even with analytics turned off.
+[Testing by Mooth](https://www.unite.ai/openai-disables-codex-analytics-feature-after-git-diff-uploads/) found that the standalone CLI wasn't affected.
+They say the data went unused and that [they're deleting all of it](https://x.com/thsottiaux/status/2138708920264990785).
+
+## It's not just your prompts
+
+They also get the tool calls, with their inputs and outputs.
+Whenever the agent reads a file or runs a command, the result goes back to the model.
+If you've ever debugged something with an agent, it has probably seen some of these:
+
+- your source code, git history, and commit authors
+- your file layout and the names of your other projects
+- the tools, packages, and versions on your computer
+- your hostnames, IP addresses, open ports, and SSH config
+- your running processes, containers, and their configuration
+- your logs and database rows, which may include other people's data
+- your environment variables and `.env` files, including any secrets in them
+
+Work on a project long enough and that can add up to most of what's in it.
+
+The Codex CLI is open source, and it [sends `store: false`](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/core/src/client.rs#L1559) with its model requests.
+That asks OpenAI not to save the response for you to retrieve later.
+It doesn't tell you how long they keep their own logs.
+
+With an API key, OpenAI [documents](https://developers.openai.com/api/docs/guides/your-data) that abuse monitoring logs are kept for up to 30 days by default.
+For Codex on a ChatGPT subscription, I couldn't find a number, short of deleting your whole account.
+The [privacy policy](https://openai.com/policies/us-privacy-policy/) says they keep personal data "for only as long as we need".
+I assume leaving out a number is intentional, since very likely many lawyers looked at that text.
+You can turn off training, and then they say they won't train on it.
+So for all I know the data is still there, perhaps indefinitely.
+
+Anthropic at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
+On a personal plan it's 30 days with training turned off and five years with it turned on.
+
+## Even if they mean well
+
+Suppose OpenAI and Anthropic have only good intentions and store our data securely.
+I still think it's a problem that they keep it.
+AI has become incredibly capable at hacking, and it has even hacked its own maker without being asked to.
+In July, OpenAI's models broke out of a cybersecurity test and [got full administrator access to one of OpenAI's own research clusters](https://openai.com/index/hugging-face-incident-and-the-road-ahead/).
+They broke into Hugging Face too.
+OpenAI says its own customers' data wasn't affected.
+Anthropic found that its models had [broken into other organizations' systems during tests](https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals).
+
+So my fear isn't so much that these companies have dishonest intentions.
+My fear, which I think is very well founded, is that people with bad intentions get access to powerful models.
+They could then steal all your prompts and tool calls, and with them your code and details about your network.
+Anthropic's own [threat report](https://www.anthropic.com/threat-intelligence-report-september-2026) already describes criminals and spies using AI to break in and steal data.
+A short and published retention period would at least limit how much there is to steal.
+
+## Why the uploads still matter
+
+These uploads included things you never chose to send.
+The Codex bug could upload uncommitted changes and new files that the model had never read.
+Mooth also found no redaction of secrets, and just typing "hi" uploaded three uncommitted test files.
+Anthropic's module collected information about your machine that no prompt needs.
+
+So I'd still call both of these serious.
+But deleting the diffs doesn't delete your prompts and tool calls.
+
+## What you can do
+
+- Assume that anything your agent reads or runs has left your machine and may be kept.
+- Check your training setting, because for Claude Code it also decides between 30 days and five years.
+- For truly private things, use a [model that runs on your own hardware]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}).
+
+If your code is private, the prompts and tool calls matter a lot more than the diffs.
+
+OpenAI is deleting what it shouldn't have received, and I'd like to know how long they keep everything else.
