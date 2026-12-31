@@ -1,7 +1,0 @@
-{{- /* A quoted post on X as a static card, without any script or request to X:
-  {{< tweet-card name="…" handle="…" date="…" url="…" >}}text{{< /tweet-card >}}. Styles in 10-shortcodes.css (.tweet-card). */ -}}
-<figure class="tweet-card">
-  <figcaption><strong>{{ .Get "name" }}</strong> <span>@{{ .Get "handle" }}</span></figcaption>
-  <blockquote cite="{{ .Get "url" }}">{{ .Inner | .Page.RenderString (dict "display" "block") }}</blockquote>
-  <a href="{{ .Get "url" }}">{{ .Get "date" }} on X</a>
-</figure>

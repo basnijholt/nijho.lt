@@ -1,0 +1,12 @@
+{{- /* A post on X as X's own embed: {{< x-post url="https://x.com/…" by="Name" >}}quoted text{{< /x-post >}}.
+  The quoted text is what readers see if X's script is blocked. */ -}}
+<blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-align="center">
+  <p>{{ .Inner }}</p>
+  <a href="{{ replace (.Get "url") "https://x.com/" "https://twitter.com/" }}">{{ .Get "by" }} on X</a>
+</blockquote>
+<script>{
+  const theme = document.documentElement.dataset.theme;
+  if (theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches))
+    document.currentScript.previousElementSibling.dataset.theme = "dark";
+}</script>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>

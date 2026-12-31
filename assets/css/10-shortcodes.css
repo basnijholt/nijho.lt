@@ -204,32 +204,3 @@ html:has(.demo-clips), body:has(.demo-clips) {
     font-size: var(--fs-xs);
   }
 }
-
-/* Quoted posts on X (tweet-card shortcode). */
-.tweet-card {
-  margin-block: 1.6em;
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-
-  & figcaption {
-    margin: 0;
-    text-align: left;
-    font-size: var(--fs-md);
-    color: var(--text);
-
-    & span {
-      color: var(--muted);
-    }
-  }
-  & blockquote {
-    margin-block: .5em;
-    padding: 0;
-    border: 0;
-    color: var(--text);
-  }
-  & > a {
-    font-size: var(--fs-xs);
-  }
-}
