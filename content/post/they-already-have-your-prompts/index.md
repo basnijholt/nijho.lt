@@ -1,7 +1,7 @@
 ---
 title: "Deleting your diffs means nothing if they keep everything else 🗄️"
 subtitle: "Upset about Anthropic's Umber Finch spyware or OpenAI storing your diffs? That's nothing if they keep your prompts and tool calls forever."
-summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But the bigger problem is how long they keep everything your coding agent reads and runs, and for Codex I couldn't find a limit. Even if both companies mean well, that data is a target."
+summary: "The Codex app uploaded local code changes by mistake, and Claude's desktop app shipped a device scanner. Both are serious. But the bigger problem is how long they keep everything your coding agent reads and runs, and Codex keeps your chats until you delete them. Even if both companies mean well, that data is a target."
 date: 2026-12-31
 draft: false
 featured: false
@@ -21,7 +21,7 @@ categories:
 1. There's a lot of commotion about Codex storing your diffs and Claude scanning your computer, and both companies say they're deleting that data.
 2. That matters less than it sounds, because they also keep your prompts and tool calls.
 3. Those contain everything the agent read or ran, and sending that is fine, since it couldn't work otherwise. Keeping it is the problem.
-4. Claude Code keeps it for 30 days or five years, and for Codex on a ChatGPT subscription I couldn't find a number, so I assume in perpetuity.
+4. Claude Code keeps it for 30 days or five years, and Codex on a ChatGPT subscription keeps your chats until you delete them.
 5. AI is now very good at hacking, so stored data is a risk even if nobody at these companies means harm.
 
 {{% /tldr %}}
@@ -33,7 +33,7 @@ In my opinion that's kind of moot, because the real problem is much bigger.
 Of course your prompts and tool calls are sent to their servers, otherwise the whole thing wouldn't work.
 The problem is that they keep them, likely indefinitely.
 That's effectively your source code and a detailed picture of your computer.
-If you use Codex on a ChatGPT subscription, I couldn't find any limit on how long they keep it.
+If you use Codex on a ChatGPT subscription, OpenAI's own [help page](https://help.openai.com/en/articles/20001333-archiving-and-deleting-codex-chats-in-the-chatgpt-app) says your chats are saved until you delete them.
 Anthropic does publish a limit, which on a personal plan is 30 days or five years, depending on your training setting.
 
 ## A rough week for both labs
@@ -80,12 +80,14 @@ That asks OpenAI not to save the response for you to retrieve later.
 It doesn't tell you how long they keep their own logs.
 
 With an API key, OpenAI [documents](https://developers.openai.com/api/docs/guides/your-data) that abuse monitoring logs are kept for up to 30 days by default.
-For Codex on a ChatGPT subscription, I couldn't find a number.
-You can delete single ChatGPT chats, but I found nothing saying that this also covers your local Codex sessions.
+For Codex on a ChatGPT subscription, OpenAI [says](https://help.openai.com/en/articles/20001333-archiving-and-deleting-codex-chats-in-the-chatgpt-app) that chats you keep, archived or not, are saved in your account until you delete them.
+When you delete one in the app, it's scheduled for removal from their systems within 30 days, with exceptions for security, safety, legal obligations, and data already de-identified for training.
+That page is about the ChatGPT app, and I couldn't find the same promise for the CLI.
 The [privacy policy](https://openai.com/policies/us-privacy-policy/) says they keep personal data "for only as long as we need".
-I assume leaving out a number is intentional, since very likely many lawyers looked at that text.
+I assume leaving out an end date is intentional, since very likely many lawyers looked at that text.
 You can turn off training, and then they say they won't train on it.
-But that says nothing about how long they keep it, so I assume they keep everything in perpetuity.
+But that doesn't change how long they keep it.
+Unless you delete it yourself, they keep it in perpetuity.
 
 Anthropic keeps your prompts and tool calls too, but it at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
 On a personal plan it's 30 days with training turned off and five years with it turned on.
@@ -119,6 +121,7 @@ But deleting the diffs doesn't delete your prompts and tool calls.
 ## What you can do
 
 - Assume that anything your agent reads or runs has left your machine and may be kept.
+- Delete Codex chats you no longer need, since otherwise they stay in your account.
 - Check your training setting, because for Claude Code it also decides between 30 days and five years.
 - For truly private things, use a [model that runs on your own hardware]({{< ref "/post/self-hosting-ai-is-not-cheaper" >}}).
 
