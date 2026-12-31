@@ -37,14 +37,26 @@ Where they don't give a number, I assume they keep it in perpetuity.
 Anthropic has had its own chaos recently.
 Its Claude desktop app shipped an undocumented module called Umber Finch that collected details about some users' computers.
 I'd call that spyware.
-[BleepingComputer reports](https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/) that it gathered things like machine IDs, usernames, environment variables, and IP addresses.
-Anthropic says it was a [fraud test on fewer than 10% of personal accounts in the desktop app](https://dealroom.co/news/185876-anthropic-ends-year-in-backlash-over-claude-safeguards-and-spyware-test/) and that it didn't read any chats.
+[Reverse engineering by LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/README.en.md) showed that it could collect things like machine IDs, usernames, environment variables, and IP addresses.
+Anthropic says it was a [fraud test on fewer than 10% of personal accounts](https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude) and that it didn't read any chats.
 They've since removed it, apologized, and say they're deleting the data.
 
-Then on December 31, OpenAI [explained](https://x.com/thsottiaux/status/2138705110570336332) that a bug in the Codex app had sent local code changes to their servers.
+{{< tweet-card name="Addy Osmani (Anthropic)" handle="addyosmani" date="December 28, 2026" url="https://x.com/addyosmani/status/2137782466043654191" >}}
+I want to say that we're sorry.
+
+This system fingerprinting check in the Claude apps is something we should have been way more transparent about and the code was broader than it needed to be.
+{{< /tweet-card >}}
+
+Then on December 31, after a [report on GitHub](https://github.com/openai/codex/issues/71902), OpenAI [explained](https://x.com/thsottiaux/status/2138705110570336332) that a bug in the Codex app had sent local code changes to their servers.
 It shipped in June and did this even with analytics turned off.
 [Testing by Mooth](https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass) found that the standalone CLI wasn't affected.
 They say the data went unused and that [they're deleting all of it](https://x.com/thsottiaux/status/2138708920264990785).
+
+{{< tweet-card name="Tibo (OpenAI)" handle="thsottiaux" date="December 31, 2026" url="https://x.com/thsottiaux/status/2138708920264990785" >}}
+All data that unintentionally made it to our servers is in the process of being deleted and that deletion will be completed today.
+{{< /tweet-card >}}
+
+This just feels like theater to me.
 
 ## It's not just your prompts
 

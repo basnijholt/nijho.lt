@@ -39,6 +39,7 @@ Images and other switches:
 |---|---|
 | `{{% callout note %}}…{{% /callout %}}` | A highlighted note; `warning` for a warning |
 | `{{< figure src="x.png" caption="…" >}}` | An image with a caption; images in Markdown get the same treatment |
+| `{{< tweet-card name="…" handle="…" date="…" url="…" >}}…{{< /tweet-card >}}` | A static quote of a post on X, without scripts from X |
 | `{{< video src="clip.mp4" >}}` | A video, with `clip.jpg` as its poster; add `controls="true"`, `autoplay="true"` or `loop="true"` |
 | `{{< plot name="cost" >}}` | An [Observable Plot](https://observablehq.com/plot/) chart from the page's `plots.js` |
 | `{{< gallery album="name" >}}` | Thumbnails of `assets/media/albums/name/` |
