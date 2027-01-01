@@ -18,7 +18,7 @@ categories:
 
 {{% tldr %}}
 
-1. There's a lot of commotion about Codex storing your diffs, Claude scanning your computer, and Anthropic sharing chat titles with an outside company, and both companies say that data is being deleted.
+1. There's a lot of commotion about Codex storing your diffs, Claude scanning your computer, and Anthropic sending chat titles, some quoting prompts, to an outside company, and both companies say that data is being deleted.
 2. That matters less than it sounds, because they also keep your prompts and tool calls.
 3. Those contain what the agent read or ran, and sending that is fine, since it couldn't work otherwise. Keeping it is the problem.
 4. Claude Code keeps it for 30 days or five years, and the Codex app keeps your chats until you delete them.
@@ -55,11 +55,12 @@ This just feels like theater to me.
 
 {{< x-post url="https://x.com/thsottiaux/status/2138705110570336332" by="Tibo (OpenAI)" >}}In June, we shipped a bug in the Codex app that caused it to send local code changes after a turn to our servers even when analytics was turned off.{{< /x-post >}}
 
-Later that day, Anthropic disclosed a [second mistake](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider).
-Since June 2024, it had been sending chat titles from the Claude website and desktop app to Sift, a company it uses to detect fraud.
-Anthropic says those titles can quote your prompts word-for-word.
-In some limited cases, it also shared phone location data.
-Full conversations weren't shared, Claude Code in the terminal wasn't affected, and Sift is helping delete the data.
+Later that day, Anthropic admitted that [parts of people's prompts had gone to Sift](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider), an outside company it uses to detect fraud.
+Since June 2024, the Claude website and desktop app had been sending it chat titles.
+Most titles are short summaries, but they can also quote your prompts word-for-word.
+If you opened Claude from a link with a pre-filled prompt, that prompt may have been sent along in the page address.
+In some limited cases, Sift also got phone locations.
+Full conversations weren't shared, and Claude Code was affected in the desktop app and on the web, but not in the terminal.
 
 {{< x-post url="https://x.com/AnthropicAI/status/2138823724597948788" by="Anthropic" >}}We disclosed two privacy incidents in the past week, you probably read about them somewhere else before you heard from us directly, and we were too slow in our communication with you.{{< /x-post >}}
 
