@@ -18,7 +18,7 @@ categories:
 
 {{% tldr %}}
 
-1. There's a lot of commotion about Codex storing your diffs and Claude scanning your computer, and both companies say they're deleting that data.
+1. There's a lot of commotion about Codex storing your diffs, Claude scanning your computer, and Anthropic sharing chat titles with an outside company, and both companies say that data is being deleted.
 2. That matters less than it sounds, because they also keep your prompts and tool calls.
 3. Those contain what the agent read or ran, and sending that is fine, since it couldn't work otherwise. Keeping it is the problem.
 4. Claude Code keeps it for 30 days or five years, and the Codex app keeps your chats until you delete them.
@@ -54,6 +54,14 @@ They say the data went unused and that [they're deleting all of it](https://x.co
 This just feels like theater to me.
 
 {{< x-post url="https://x.com/thsottiaux/status/2138705110570336332" by="Tibo (OpenAI)" >}}In June, we shipped a bug in the Codex app that caused it to send local code changes after a turn to our servers even when analytics was turned off.{{< /x-post >}}
+
+Later that day, Anthropic disclosed a [second mistake](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider).
+Since June 2024, it had been sending chat titles from the Claude website and desktop app to Sift, a company it uses to detect fraud.
+Anthropic says those titles can quote your prompts word-for-word.
+In some limited cases, it also shared phone location data.
+Full conversations weren't shared, Claude Code in the terminal wasn't affected, and Sift is helping delete the data.
+
+{{< x-post url="https://x.com/AnthropicAI/status/2138823724597948788" by="Anthropic" >}}We disclosed two privacy incidents in the past week, you probably read about them somewhere else before you heard from us directly, and we were too slow in our communication with you.{{< /x-post >}}
 
 ## It's not just your prompts
 
