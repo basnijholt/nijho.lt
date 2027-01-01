@@ -55,8 +55,7 @@ This just feels like theater to me.
 
 {{< x-post url="https://x.com/thsottiaux/status/2138705110570336332" by="Tibo (OpenAI)" >}}In June, we shipped a bug in the Codex app that caused it to send local code changes after a turn to our servers even when analytics was turned off.{{< /x-post >}}
 
-Later that day, Anthropic admitted that [parts of people's prompts had gone to Sift](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider), an outside company it uses to detect fraud.
-Since June 2024, the Claude website and desktop app had been sending it chat titles.
+Later that day, Anthropic [admitted](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider) that since June 2024 the Claude website and desktop app had been sending chat titles to Sift, an outside company it uses to detect fraud.
 Most titles are short summaries, but they can also quote your prompts word-for-word.
 If you opened Claude from a link with a pre-filled prompt, that prompt may have been sent along in the page address.
 In some limited cases, Sift also got phone locations.
