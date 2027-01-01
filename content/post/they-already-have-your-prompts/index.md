@@ -5,6 +5,10 @@ summary: "There's a lot of commotion about OpenAI storing your diffs and Anthrop
 date: 2026-12-31
 draft: false
 featured: false
+image:
+  caption: "A printout where the diff is blacked out, while the same lines are still readable in the tool output around it"
+  focal_point: ""
+  preview_only: true
 authors:
   - admin
 tags:
