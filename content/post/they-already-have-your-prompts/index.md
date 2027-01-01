@@ -38,7 +38,7 @@ Those titles can quote your prompts word-for-word.
 
 Then, after a [report on GitHub](https://github.com/openai/codex/issues/71902), OpenAI explained that a bug in the Codex app had sent local code changes to its servers.
 They say [they're deleting all of it](https://x.com/thsottiaux/status/2138708920264990785).
-But that only covers the diffs.
+This just feels like theater to me.
 
 {{< x-post url="https://x.com/thsottiaux/status/2138705110570336332" by="Tibo (OpenAI)" >}}In June, we shipped a bug in the Codex app that caused it to send local code changes after a turn to our servers even when analytics was turned off.{{< /x-post >}}
 
