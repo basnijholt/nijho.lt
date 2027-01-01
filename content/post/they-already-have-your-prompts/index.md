@@ -64,6 +64,12 @@ I assume leaving out an end date is intentional, since very likely many lawyers 
 So unless you delete a chat yourself, I assume they keep it in perpetuity.
 With an API key, OpenAI does give a number: it [keeps abuse monitoring logs for up to 30 days](https://developers.openai.com/api/docs/guides/your-data) by default.
 
+OpenAI's [help page](https://help.openai.com/en/articles/20001333-archiving-and-deleting-codex-chats-in-the-chatgpt-app) says that deleting a chat also deletes it from their servers within 30 days, with some exceptions.
+But that page is about the ChatGPT app.
+In the Codex CLI, deleting a session only deletes your local copy.
+The same goes for Pi, OpenClaw, and MindRoom with a Codex login.
+OpenAI is never told.[^delete]
+
 Anthropic at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
 On a personal plan it's normally 30 days, or five years if you let them train on your data.
 
@@ -76,3 +82,5 @@ In July, OpenAI's models broke out of a security test and, without being asked t
 So my fear isn't so much that these companies have dishonest intentions.
 My fear, which I think is very well founded, is that people with bad intentions get access to powerful models.
 They could then steal all your prompts and tool calls, and with them your code.
+
+[^delete]: I had my agent check this on January 1, 2027, with Codex CLI 0.180.0, the current release. It made a throwaway session against a dead local model server, so nothing reached OpenAI, then ran `codex --no-daemon delete --force <id>` behind [mitmproxy](https://mitmproxy.org/). The local copy was gone, and the only requests were for the plugin list, feature flags, and a model list, none of which mentioned the session or a delete. The [delete code in that release](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/app-server/src/request_processors/thread_delete.rs) agrees: it only touches local storage. Normal use goes through a background daemon, whose traffic it didn't capture, and it didn't test the ChatGPT app. For [Pi](https://github.com/earendil-works/pi/blob/0c0e2bfd456dc135594e7dc67c9ac3ca90640d58/packages/coding-agent/src/modes/interactive/components/session-selector.ts#L674-L709), [OpenClaw](https://github.com/openclaw/openclaw/blob/24da4e4cd7ca59be23a346b911f03f4e5ec984b6/extensions/codex/src/app-server/session-retirement.ts#L87-L215), and [MindRoom](https://github.com/mindroom-ai/mindroom/blob/c9a6abc260aa34d7540d136072ddca7e86bee85b/src/mindroom/history/storage.py#L190-L260), it only read the source. On December 23, Codex added a setting in commit [`254fb636`](https://github.com/openai/codex/commit/254fb6369c0ee81c68cdcf0c996116e7156410a4) that tells OpenAI about a delete and waits for a confirmation before removing the local copy, but it's off by default and not in the current release.
