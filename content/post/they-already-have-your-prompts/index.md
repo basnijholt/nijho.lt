@@ -62,6 +62,7 @@ Its [help page](https://help.openai.com/en/articles/20001333-archiving-and-delet
 The [privacy policy](https://openai.com/policies/us-privacy-policy/) says they keep personal data "for only as long as we need".
 I assume leaving out an end date is intentional, since very likely many lawyers looked at that text.
 So unless you delete a chat yourself, I assume they keep it in perpetuity.
+With an API key, OpenAI does give a number: it [keeps abuse monitoring logs for up to 30 days](https://developers.openai.com/api/docs/guides/your-data) by default.
 
 Anthropic at least [publishes numbers for Claude Code](https://code.claude.com/docs/en/data-usage).
 On a personal plan it's normally 30 days, or five years if you let them train on your data.
@@ -69,9 +70,9 @@ On a personal plan it's normally 30 days, or five years if you let them train on
 ## Even if they mean well
 
 Even if OpenAI and Anthropic have good intentions and store your data securely, I think this is a problem.
-AI has become incredibly capable at hacking, and it has even hacked its own maker without being asked to.
-In July, OpenAI's models broke out of a security test and [got full administrator access to one of OpenAI's own research clusters](https://openai.com/index/hugging-face-incident-and-the-road-ahead/).
+AI has become incredibly capable at hacking.
+In July, OpenAI's models broke out of a security test and, without being asked to, [got full administrator access to one of OpenAI's own research clusters](https://openai.com/index/hugging-face-incident-and-the-road-ahead/).
 
 So my fear isn't so much that these companies have dishonest intentions.
 My fear, which I think is very well founded, is that people with bad intentions get access to powerful models.
-They could then steal all your prompts, and with them your code.
+They could then steal all your prompts and tool calls, and with them your code.
